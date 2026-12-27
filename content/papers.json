@@ -25,7 +25,34 @@
   "P22": "The nuclear atom",
   "P23": "Radioactivity",
   "P24": "Earth and the Solar System",
-  "P25": "Stars and the universe"
+  "P25": "Stars and the universe",
+  "A1": "Physical quantities and units",
+  "A2": "Kinematics",
+  "A3": "Dynamics",
+  "A4": "Forces, density and pressure",
+  "A5": "Work, energy and power",
+  "A6": "Deformation of solids",
+  "A7": "Waves",
+  "A8": "Superposition",
+  "A9": "Electricity",
+  "A10": "D.C. circuits",
+  "A11": "Particle physics",
+  "AP1": "AS Level practical skills",
+  "A12": "Motion in a circle",
+  "A13": "Gravitational fields",
+  "A14": "Temperature",
+  "A15": "Ideal gases",
+  "A16": "Thermodynamics",
+  "A17": "Oscillations",
+  "A18": "Electric fields",
+  "A19": "Capacitance",
+  "A20": "Magnetic fields",
+  "A21": "Alternating currents",
+  "A22": "Quantum physics",
+  "A23": "Nuclear physics",
+  "A24": "Medical physics",
+  "A25": "Astronomy and cosmology",
+  "AP2": "A Level practical skills"
  },
  "papers": [
   {
@@ -2370,570 +2397,402 @@
    }
   },
   {
-   "code": "0625/22/F/M/26",
+   "code": "9702/12/F/M/26",
+   "year": 2026,
+   "series": "Feb/Mar",
+   "paper": 1,
+   "variant": "12",
+   "topics": {
+    "A3": 6,
+    "A4": 4,
+    "A5": 4,
+    "A7": 4,
+    "A8": 4,
+    "A1": 3,
+    "A2": 3,
+    "A6": 3,
+    "A9": 3,
+    "A10": 3,
+    "A11": 3
+   }
+  },
+  {
+   "code": "9702/22/F/M/26",
    "year": 2026,
    "series": "Feb/Mar",
    "paper": 2,
    "variant": "22",
    "topics": {
-    "P3": 4,
-    "P13": 4,
-    "P10": 3,
-    "P21": 3,
-    "P22": 3,
-    "P2": 2,
-    "P5": 2,
-    "P11": 2,
-    "P12": 2,
-    "P18": 2,
-    "P19": 2,
-    "P20": 2,
-    "P1": 1,
-    "P8": 1,
-    "P9": 1,
-    "P14": 1,
-    "P15": 1,
-    "P16": 1,
-    "P23": 1,
-    "P24": 1,
-    "P25": 1
+    "A1": 1,
+    "A3": 1,
+    "A5": 1,
+    "A4": 1,
+    "A8": 1,
+    "A10": 1,
+    "A11": 1
    }
   },
   {
-   "code": "0625/21/M/J/26",
+   "code": "9702/33/F/M/26",
+   "year": 2026,
+   "series": "Feb/Mar",
+   "paper": 3,
+   "variant": "33",
+   "topics": {
+    "AP1": 2
+   }
+  },
+  {
+   "code": "9702/42/F/M/26",
+   "year": 2026,
+   "series": "Feb/Mar",
+   "paper": 4,
+   "variant": "42",
+   "topics": {
+    "A16": 2,
+    "A12": 1,
+    "A18": 1,
+    "A15": 1,
+    "A17": 1,
+    "A21": 1,
+    "A25": 1,
+    "A23": 1,
+    "A24": 1
+   }
+  },
+  {
+   "code": "9702/52/F/M/26",
+   "year": 2026,
+   "series": "Feb/Mar",
+   "paper": 5,
+   "variant": "52",
+   "topics": {
+    "AP2": 2
+   }
+  },
+  {
+   "code": "9702/11/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 1,
+   "variant": "11",
+   "topics": {
+    "A2": 5,
+    "A1": 4,
+    "A3": 4,
+    "A4": 4,
+    "A7": 4,
+    "A8": 4,
+    "A10": 4,
+    "A6": 3,
+    "A9": 3,
+    "A11": 3,
+    "A5": 2
+   }
+  },
+  {
+   "code": "9702/12/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 1,
+   "variant": "12",
+   "topics": {
+    "A4": 5,
+    "A2": 4,
+    "A3": 4,
+    "A7": 4,
+    "A8": 4,
+    "A9": 4,
+    "A10": 4,
+    "A1": 3,
+    "A6": 3,
+    "A11": 3,
+    "A5": 2
+   }
+  },
+  {
+   "code": "9702/13/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 1,
+   "variant": "13",
+   "topics": {
+    "A1": 4,
+    "A3": 4,
+    "A4": 4,
+    "A5": 4,
+    "A7": 4,
+    "A8": 4,
+    "A9": 4,
+    "A2": 3,
+    "A6": 3,
+    "A10": 3,
+    "A11": 3
+   }
+  },
+  {
+   "code": "9702/14/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 1,
+   "variant": "14",
+   "topics": {
+    "A7": 5,
+    "A1": 4,
+    "A3": 4,
+    "A4": 4,
+    "A6": 4,
+    "A8": 4,
+    "A10": 4,
+    "A2": 3,
+    "A5": 3,
+    "A11": 3,
+    "A9": 2
+   }
+  },
+  {
+   "code": "9702/21/M/J/26",
    "year": 2026,
    "series": "May/June",
    "paper": 2,
    "variant": "21",
    "topics": {
-    "P3": 3,
-    "P9": 3,
-    "P11": 3,
-    "P13": 3,
-    "P20": 3,
-    "P19": 3,
-    "P23": 3,
-    "P14": 2,
-    "P15": 2,
-    "P18": 2,
-    "P22": 2,
-    "P1": 1,
-    "P6": 1,
-    "P2": 1,
-    "P4": 1,
-    "P7": 1,
-    "P5": 1,
-    "P10": 1,
-    "P12": 1,
-    "P16": 1,
-    "P24": 1,
-    "P25": 1
+    "A3": 1,
+    "A6": 1,
+    "A8": 1,
+    "A9": 1,
+    "A11": 1
    }
   },
   {
-   "code": "0625/22/M/J/26",
+   "code": "9702/22/M/J/26",
    "year": 2026,
    "series": "May/June",
    "paper": 2,
    "variant": "22",
    "topics": {
-    "P13": 4,
-    "P23": 4,
-    "P9": 3,
-    "P10": 3,
-    "P3": 2,
-    "P4": 2,
-    "P12": 2,
-    "P16": 2,
-    "P18": 2,
-    "P19": 2,
-    "P20": 2,
-    "P1": 1,
-    "P2": 1,
-    "P6": 1,
-    "P7": 1,
-    "P5": 1,
-    "P11": 1,
-    "P14": 1,
-    "P15": 1,
-    "P21": 1,
-    "P22": 1,
-    "P24": 1,
-    "P25": 1
+    "A2": 1,
+    "A4": 1,
+    "A8": 1,
+    "A5": 1,
+    "A10": 1,
+    "A11": 1
    }
   },
   {
-   "code": "0625/23/M/J/26",
+   "code": "9702/23/M/J/26",
    "year": 2026,
    "series": "May/June",
    "paper": 2,
    "variant": "23",
    "topics": {
-    "P9": 4,
-    "P23": 4,
-    "P11": 3,
-    "P13": 3,
-    "P19": 3,
-    "P3": 2,
-    "P5": 2,
-    "P12": 2,
-    "P15": 2,
-    "P20": 2,
-    "P1": 1,
-    "P2": 1,
-    "P4": 1,
-    "P6": 1,
-    "P8": 1,
-    "P14": 1,
-    "P16": 1,
-    "P17": 1,
-    "P18": 1,
-    "P21": 1,
-    "P22": 1,
-    "P24": 1,
-    "P25": 1
+    "A3": 1,
+    "A6": 1,
+    "A8": 1,
+    "A10": 1,
+    "A11": 1
    }
   },
   {
-   "code": "0625/41/O/N/25",
-   "year": 2025,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "41",
+   "code": "9702/24/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 2,
+   "variant": "24",
    "topics": {
-    "P3": 2,
-    "P7": 1,
-    "P11": 1,
-    "P12": 1,
-    "P13": 1,
-    "P19": 1,
-    "P20": 1,
-    "P25": 1,
-    "P24": 1
+    "A5": 1,
+    "A6": 1,
+    "A8": 1,
+    "A4": 1,
+    "A10": 1,
+    "A9": 1,
+    "A11": 1
    }
   },
   {
-   "code": "0625/42/O/N/25",
-   "year": 2025,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "42",
+   "code": "9702/31/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "31",
    "topics": {
-    "P3": 2,
-    "P7": 1,
-    "P9": 1,
-    "P10": 1,
-    "P14": 1,
-    "P19": 1,
-    "P21": 1,
-    "P23": 1,
-    "P24": 1
+    "AP1": 2
    }
   },
   {
-   "code": "0625/43/O/N/25",
-   "year": 2025,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "43",
+   "code": "9702/32/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "32",
    "topics": {
-    "P2": 1,
-    "P3": 1,
-    "P7": 1,
-    "P5": 1,
-    "P15": 1,
-    "P19": 1,
-    "P21": 1,
-    "P22": 1,
-    "P25": 1,
-    "P24": 1
+    "AP1": 2
    }
   },
   {
-   "code": "0625/42/F/M/24",
-   "year": 2024,
-   "series": "Feb/Mar",
-   "paper": 4,
-   "variant": "42",
+   "code": "9702/33/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "33",
    "topics": {
-    "P6": 1,
-    "P3": 1,
-    "P9": 1,
-    "P10": 1,
-    "P15": 1,
-    "P13": 1,
-    "P19": 1,
-    "P20": 1,
-    "P22": 1,
-    "P24": 1,
-    "P25": 1
+    "AP1": 2
    }
   },
   {
-   "code": "0625/41/M/J/24",
-   "year": 2024,
+   "code": "9702/34/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "34",
+   "topics": {
+    "AP1": 2
+   }
+  },
+  {
+   "code": "9702/35/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "35",
+   "topics": {
+    "AP1": 2
+   }
+  },
+  {
+   "code": "9702/37/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "37",
+   "topics": {
+    "AP1": 2
+   }
+  },
+  {
+   "code": "9702/38/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 3,
+   "variant": "38",
+   "topics": {
+    "AP1": 2
+   }
+  },
+  {
+   "code": "9702/41/M/J/26",
+   "year": 2026,
    "series": "May/June",
    "paper": 4,
    "variant": "41",
    "topics": {
-    "P2": 1,
-    "P3": 1,
-    "P11": 1,
-    "P13": 1,
-    "P14": 1,
-    "P17": 1,
-    "P19": 1,
-    "P23": 1,
-    "P25": 1
+    "A13": 1,
+    "A15": 1,
+    "A16": 1,
+    "A18": 1,
+    "A19": 1,
+    "A20": 1,
+    "A21": 1,
+    "A24": 1,
+    "A23": 1,
+    "A25": 1
    }
   },
   {
-   "code": "0625/42/M/J/24",
-   "year": 2024,
+   "code": "9702/42/M/J/26",
+   "year": 2026,
    "series": "May/June",
    "paper": 4,
    "variant": "42",
    "topics": {
-    "P3": 2,
-    "P6": 1,
-    "P11": 1,
-    "P13": 1,
-    "P12": 1,
-    "P21": 1,
-    "P19": 1,
-    "P23": 1,
-    "P24": 1,
-    "P25": 1
+    "A12": 1,
+    "A13": 1,
+    "A16": 1,
+    "A15": 1,
+    "A17": 1,
+    "A18": 1,
+    "A20": 1,
+    "A21": 1,
+    "A22": 1,
+    "A23": 1
    }
   },
   {
-   "code": "0625/43/M/J/24",
-   "year": 2024,
-   "series": "May/June",
-   "paper": 4,
-   "variant": "43",
-   "topics": {
-    "P2": 1,
-    "P7": 1,
-    "P4": 1,
-    "P10": 1,
-    "P11": 1,
-    "P13": 1,
-    "P17": 1,
-    "P12": 1,
-    "P21": 1,
-    "P23": 1,
-    "P25": 1
-   }
-  },
-  {
-   "code": "0625/41/O/N/24",
-   "year": 2024,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "41",
-   "topics": {
-    "P5": 1,
-    "P2": 1,
-    "P4": 1,
-    "P10": 1,
-    "P12": 1,
-    "P19": 1,
-    "P21": 1,
-    "P23": 1,
-    "P25": 1
-   }
-  },
-  {
-   "code": "0625/42/O/N/24",
-   "year": 2024,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "42",
-   "topics": {
-    "P2": 1,
-    "P3": 1,
-    "P7": 1,
-    "P9": 1,
-    "P11": 1,
-    "P14": 1,
-    "P19": 1,
-    "P12": 1,
-    "P21": 1,
-    "P23": 1,
-    "P24": 1
-   }
-  },
-  {
-   "code": "0625/43/O/N/24",
-   "year": 2024,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "43",
-   "topics": {
-    "P25": 2,
-    "P3": 1,
-    "P5": 1,
-    "P11": 1,
-    "P13": 1,
-    "P17": 1,
-    "P19": 1,
-    "P20": 1,
-    "P22": 1
-   }
-  },
-  {
-   "code": "0625/42/F/M/23",
-   "year": 2023,
-   "series": "Feb/Mar",
-   "paper": 4,
-   "variant": "42",
-   "topics": {
-    "P3": 1,
-    "P5": 1,
-    "P7": 1,
-    "P10": 1,
-    "P13": 1,
-    "P12": 1,
-    "P18": 1,
-    "P20": 1,
-    "P22": 1,
-    "P24": 1
-   }
-  },
-  {
-   "code": "0625/41/M/J/23",
-   "year": 2023,
-   "series": "May/June",
-   "paper": 4,
-   "variant": "41",
-   "topics": {
-    "P3": 2,
-    "P9": 1,
-    "P10": 1,
-    "P13": 1,
-    "P15": 1,
-    "P19": 1,
-    "P21": 1,
-    "P23": 1,
-    "P24": 1
-   }
-  },
-  {
-   "code": "0625/42/M/J/23",
-   "year": 2023,
-   "series": "May/June",
-   "paper": 4,
-   "variant": "42",
-   "topics": {
-    "P3": 1,
-    "P6": 1,
-    "P5": 1,
-    "P9": 1,
-    "P10": 1,
-    "P14": 1,
-    "P13": 1,
-    "P17": 1,
-    "P23": 1,
-    "P24": 1
-   }
-  },
-  {
-   "code": "0625/43/M/J/23",
-   "year": 2023,
+   "code": "9702/43/M/J/26",
+   "year": 2026,
    "series": "May/June",
    "paper": 4,
    "variant": "43",
    "topics": {
-    "P13": 2,
-    "P3": 1,
-    "P7": 1,
-    "P9": 1,
-    "P18": 1,
-    "P21": 1,
-    "P23": 1,
-    "P24": 1,
-    "P25": 1
+    "A13": 1,
+    "A15": 1,
+    "A16": 1,
+    "A18": 1,
+    "A19": 1,
+    "A20": 1,
+    "A21": 1,
+    "A24": 1,
+    "A23": 1,
+    "A25": 1
    }
   },
   {
-   "code": "0625/41/O/N/23",
-   "year": 2023,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "41",
-   "topics": {
-    "P3": 1,
-    "P11": 1,
-    "P5": 1,
-    "P4": 1,
-    "P7": 1,
-    "P13": 1,
-    "P17": 1,
-    "P18": 1,
-    "P23": 1,
-    "P25": 1
-   }
-  },
-  {
-   "code": "0625/42/O/N/23",
-   "year": 2023,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "42",
-   "topics": {
-    "P2": 1,
-    "P10": 1,
-    "P3": 1,
-    "P9": 1,
-    "P13": 1,
-    "P19": 1,
-    "P15": 1,
-    "P22": 1,
-    "P24": 1,
-    "P25": 1
-   }
-  },
-  {
-   "code": "0625/43/O/N/23",
-   "year": 2023,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "43",
-   "topics": {
-    "P1": 1,
-    "P5": 1,
-    "P3": 1,
-    "P9": 1,
-    "P14": 1,
-    "P19": 1,
-    "P17": 1,
-    "P20": 1,
-    "P23": 1,
-    "P25": 1
-   }
-  },
-  {
-   "code": "0625/42/F/M/22",
-   "year": 2022,
-   "series": "Feb/Mar",
-   "paper": 4,
-   "variant": "42",
-   "topics": {
-    "P10": 2,
-    "P21": 2,
-    "P19": 2,
-    "P2": 1,
-    "P5": 1,
-    "P13": 1,
-    "P23": 1
-   }
-  },
-  {
-   "code": "0625/41/M/J/22",
-   "year": 2022,
+   "code": "9702/44/M/J/26",
+   "year": 2026,
    "series": "May/June",
    "paper": 4,
-   "variant": "41",
+   "variant": "44",
    "topics": {
-    "P11": 2,
-    "P10": 2,
-    "P2": 1,
-    "P5": 1,
-    "P13": 1,
-    "P21": 1,
-    "P19": 1,
-    "P22": 1
+    "A18": 1,
+    "A13": 1,
+    "A14": 1,
+    "A16": 1,
+    "A17": 1,
+    "A19": 1,
+    "A20": 1,
+    "A22": 1,
+    "A24": 1,
+    "A25": 1
    }
   },
   {
-   "code": "0625/42/M/J/22",
-   "year": 2022,
+   "code": "9702/51/M/J/26",
+   "year": 2026,
    "series": "May/June",
-   "paper": 4,
-   "variant": "42",
+   "paper": 5,
+   "variant": "51",
    "topics": {
-    "P19": 3,
-    "P3": 2,
-    "P8": 1,
-    "P10": 1,
-    "P12": 1,
-    "P13": 1,
-    "P20": 1,
-    "P22": 1
+    "AP2": 2
    }
   },
   {
-   "code": "0625/43/M/J/22",
-   "year": 2022,
+   "code": "9702/52/M/J/26",
+   "year": 2026,
    "series": "May/June",
-   "paper": 4,
-   "variant": "43",
+   "paper": 5,
+   "variant": "52",
    "topics": {
-    "P3": 2,
-    "P7": 1,
-    "P9": 1,
-    "P10": 1,
-    "P14": 1,
-    "P13": 1,
-    "P19": 1,
-    "P21": 1,
-    "P23": 1
+    "AP2": 2
    }
   },
   {
-   "code": "0625/41/O/N/22",
-   "year": 2022,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "41",
+   "code": "9702/53/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 5,
+   "variant": "53",
    "topics": {
-    "P3": 1,
-    "P5": 1,
-    "P4": 1,
-    "P9": 1,
-    "P11": 1,
-    "P13": 1,
-    "P20": 1,
-    "P19": 1,
-    "P23": 1
+    "AP2": 2
    }
   },
   {
-   "code": "0625/42/O/N/22",
-   "year": 2022,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "42",
+   "code": "9702/54/M/J/26",
+   "year": 2026,
+   "series": "May/June",
+   "paper": 5,
+   "variant": "54",
    "topics": {
-    "P19": 2,
-    "P5": 1,
-    "P1": 1,
-    "P7": 1,
-    "P9": 1,
-    "P11": 1,
-    "P13": 1,
-    "P16": 1,
-    "P23": 1
-   }
-  },
-  {
-   "code": "0625/43/O/N/22",
-   "year": 2022,
-   "series": "Oct/Nov",
-   "paper": 4,
-   "variant": "43",
-   "topics": {
-    "P10": 2,
-    "P2": 1,
-    "P3": 1,
-    "P7": 1,
-    "P14": 1,
-    "P13": 1,
-    "P17": 1,
-    "P19": 1,
-    "P23": 1,
-    "P21": 1
+    "AP2": 2
    }
   }
  ]
