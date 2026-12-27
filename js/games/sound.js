@@ -47,6 +47,12 @@ export const play = {
   pull: () => { noise(0, 0.35, { freq: 160, vol: 0.6, q: 2 }); tone(110, 0, 0.4, { type: 'sawtooth', vol: 0.2, to: 160 }); },
   scratch: () => { for (let i = 0; i < 6; i++) noise(i * 0.12, 0.09, { freq: 4000, vol: 0.25, q: 3 }); },
   crack: () => { noise(0, 0.12, { freq: 1800, vol: 0.7 }); noise(0.13, 0.1, { freq: 1200, vol: 0.5 }); },
+  blast: () => { noise(0, 1.2, { freq: 300, to: 900, vol: 0.55, q: 0.6 }); tone(60, 0, 1, { type: 'sawtooth', vol: 0.2, to: 170 }); },
+  whoosh: () => noise(0, 0.45, { freq: 500, to: 2600, vol: 0.4, q: 1.2 }),
+  boing: () => { tone(160, 0, 0.45, { to: 520, vol: 0.35, type: 'triangle' }); tone(520, 0.2, 0.35, { to: 130, vol: 0.25, type: 'triangle' }); },
+  growl: () => { tone(75, 0, 0.8, { type: 'sawtooth', vol: 0.4, to: 48 }); tone(79, 0, 0.8, { type: 'square', vol: 0.14, to: 50 }); noise(0, 0.6, { freq: 180, vol: 0.3 }); },
+  buzz: () => { tone(196, 0, 0.4, { type: 'square', vol: 0.25 }); tone(392, 0, 0.4, { type: 'sawtooth', vol: 0.15 }); },
+  pass: () => { tone(500, 0, 0.12, { type: 'triangle', vol: 0.25, to: 700 }); tone(700, 0.12, 0.16, { type: 'triangle', vol: 0.25, to: 950 }); },
   coin: () => { tone(988, 0, 0.07, { type: 'square', vol: 0.1 }); tone(1319, 0.07, 0.25, { type: 'square', vol: 0.1 }); },
   boom: () => { noise(0, 0.6, { freq: 200, to: 60, vol: 0.7, q: 0.6 }); tone(90, 0, 0.5, { to: 35, vol: 0.6 }); },
   win: () => {

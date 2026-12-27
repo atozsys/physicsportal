@@ -49,7 +49,8 @@ const routes = [
   { path: '/staff/learn/quiz/:id', view: () => import('./views/learn/quiz.js'), roles: STAFF },
   { path: '/staff/sims', view: () => import('./views/sims.js'), roles: STAFF },
   { path: '/staff/sims/:id', view: () => import('./views/sims.js'), roles: STAFF },
-  { path: '/staff/games', view: () => import('./views/staff/games.js'), roles: STAFF },
+  { path: '/staff/games', view: () => import('./views/games.js'), roles: STAFF },
+  { path: '/me/games', view: () => import('./views/games.js'), roles: ['student'] },
   { path: '/staff/practice', view: () => import('./views/practice.js'), roles: STAFF },
   { path: '/staff/signups', view: () => import('./views/staff/signups.js'), roles: STAFF },
   { path: '/worksheet', view: () => import('./views/paper.js'), roles: ['admin', 'teacher', 'student'] },
@@ -96,7 +97,7 @@ const NAV = {
     ['#/welcome', 'About & help'],
   ],
   student: [
-    ['#/me', 'Dashboard'], ['#/me/practice', 'Practice'], ['#/me/sims', 'Simulators'], ['#/me/courses', 'Courses'], ['#/worksheet', 'Question papers'], ['#/me/history', 'My results'], ['#/me/notices', 'Notices'], ['#/me/requests', 'Ask teacher'], ['#/me/profile', 'Profile'],
+    ['#/me', 'Dashboard'], ['#/me/practice', 'Practice'], ['#/me/sims', 'Simulators'], ['#/me/games', '🎮 Games'], ['#/me/courses', 'Courses'], ['#/worksheet', 'Question papers'], ['#/me/history', 'My results'], ['#/me/notices', 'Notices'], ['#/me/requests', 'Ask teacher'], ['#/me/profile', 'Profile'],
     ['#/welcome', 'About & help'],
   ],
 };
@@ -210,7 +211,7 @@ async function router() {
   const path = (location.hash.slice(1) || '').split('?')[0] || home().slice(1);
   // Public links (#/dashboard, #/sims, #/practice) open the logged-in version.
   if (path === '/dashboard') { location.replace(home()); return; }
-  const pub = path.match(/^\/(sims|practice)(\/.*)?$/);
+  const pub = path.match(/^\/(sims|practice|games)(\/.*)?$/);
   if (pub) { location.replace(`${session.profile.role === 'student' ? '#/me' : '#/staff'}/${pub[1]}${pub[1] === 'sims' ? pub[2] || '' : ''}${location.hash.includes('?') ? `?${location.hash.split('?')[1]}` : ''}`); return; }
   const m = match(path);
   if (!m || !m.route.roles.includes(session.profile.role)) { location.replace(home()); return; }
