@@ -195,6 +195,8 @@ const questionList = (p) => {
   if (isA(p) || !Q.mcq[p.code]) return '';
   return `<h2>Question by question</h2><p>Got one wrong? Find its number and go to that topic.</p><ol class="st-qmap">${Q.mcq[p.code].map((c) => `<li><a href="{{up}}questions/${topicPath(c)}">${esc(P.chapters[c])}</a></li>`).join('')}</ol>`;
 };
+// Every question has its own address in the portal (js/qlink.js): numbers and links only.
+const openList = (p) => (p.questions ? `<h2>Open one question</h2><p>Each question has its own page, with marking and an explanation.${p.also ? ` Paper ${p.also.map((x) => x.slice(5, 7)).join(' and ')} of this series was the same paper.` : ''}</p><p class="st-chips st-nums">${(Array.isArray(p.questions) ? p.questions : Array.from({ length: p.questions }, (_, i) => i + 1)).map((n) => `<a href="{{up}}#/practice?paper=${p.code}&amp;q=${n}"><b>${n}</b></a>`).join('')}</p>` : '');
 const topicWord = (c) => P.chapters[c].toLowerCase().replace(/^d\.c\./, 'd.c.').replace(/^(as?) level/, (m, x) => `${x.toUpperCase()} Level`);
 for (const p of P.papers) {
   if (!MONTH[p.series]) throw new Error(`Unknown exam series: ${p.series}`);
@@ -203,10 +205,10 @@ for (const p of P.papers) {
   const link = (x) => `<li><a href="${paperPath(x)}">${x.code}</a></li>`;
   page(`papers/${paperPath(p)}`, { active: 'papers/', type: 'LearningResource', title: `${p.code} ${co.name} Paper ${p.paper}, ${when}: topics and practice`, h1: `${co.name} ${p.code}`, desc: cut(`${co.name} ${co.code} Paper ${p.variant} ${when}: ${top.length > 1 ? `most questions on ${words(top)}. ` : `questions on ${words(some)} and more. `}See the topics, time plan and tips, and practise it free with instant marking.`), crumbs: [['papers/', 'Past papers'], ...(isA(p) ? [['papers/as-a-level.html', 'AS & A Level']] : [])],
     body: `<h1>${esc(co.name)} ${p.code}</h1><p class="st-lead">Paper ${p.paper}, variant ${p.variant[1]}, from the ${when} series. ${top.length > 1 ? `The topics that came up most were ${words(top)}.` : `Its questions covered ${some.length > 1 ? `${Object.keys(p.topics).length} topics, such as ${words(some)}` : words(some)}.`}</p>
-${cta('🎯', 'Practise this paper', mcq ? 'Answer the questions in order, up to 20 at a time without an account, with instant marking.' : 'Try the questions, then compare with the marking points.', [[`{{up}}#/practice?paper=${p.code}`, 'Start'], ['{{up}}#/worksheet', 'Make a printed paper']])}
+${cta('🎯', 'Practise this paper', mcq ? 'Answer the questions in order, with instant marking. No account needed.' : 'Try the questions, then compare with the marking points.', [[`{{up}}#/practice?paper=${p.code}`, 'Start'], ['{{up}}#/worksheet', 'Make a printed paper']])}
 <h2>At a glance</h2><table class="st-facts"><tbody><tr><th>Style</th><td>${k.name}: ${k.q[0].toLowerCase()}${k.q.slice(1)}</td></tr><tr><th>Time</th><td>${k.time}</td></tr><tr><th>Marks</th><td>${k.marks} (${k.weight}${isA(p) ? '' : ' of the IGCSE'})</td></tr><tr><th>Pace</th><td>About ${Math.round((k.min * 60) / k.marks)} seconds a mark. Aim for mark ${k.marks / 2} by ${Math.floor(k.min / 2)} minutes.</td></tr></tbody></table>
 ${some.length ? `<h2>What it asked about</h2><p>Number of questions for each topic. Tap a topic to revise it.${mcq && !Q.mcq[p.code] ? ` This counts the ${Object.values(p.topics).reduce((a, b) => a + b, 0)} questions from this paper that are in our bank.` : ''}</p>${bars(p.topics)}` : ''}
-${questionList(p)}
+${openList(p)}${questionList(p)}
 <h2>How to use this paper</h2><ol>${k.tip.map((t) => `<li>${t}</li>`).join('')}</ol>
 <p>After you finish, mark it strictly. Our guide shows <a href="{{up}}guide/mark-schemes.html">how to read a mark scheme</a>. The official papers and mark schemes are on the <a href="${co.url}" rel="noopener">Cambridge website</a>.</p>
 <div class="st-two">${series.length ? `<section><h2>Same series</h2><ul class="st-links">${series.map(link).join('')}</ul></section>` : ''}${same.length ? `<section><h2>Other years</h2><ul class="st-links">${same.map(link).join('')}</ul></section>` : ''}</div>` });
