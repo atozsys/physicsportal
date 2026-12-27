@@ -4,6 +4,7 @@ import {
   levelLabel, levelOptions, debounce, badge, DIFFICULTY, add } from '../../ui.js';
 import { renderQuestion } from '../../render.js';
 import { loadLookups, questionEditor } from './questions.js';
+import { paperCode, linkButton, questionUrl } from '../../qlink.js';
 
 const SESSIONS = { 'Feb/Mar': 'fm', 'May/June': 'mj', 'Oct/Nov': 'on', School: 'sc' };   // name -> colour class (css/paper.css)
 const SYLLABUS = { '0625': 'IGCSE 0625', '9702': 'AS & A Level 9702' };
@@ -130,7 +131,7 @@ export default async function papers(root, { session, query }) {
     try { await q(sb.from('papers').delete().eq('id', p.id)); toast('Deleted'); document.querySelector('.modal-back')?.remove(); load(); } catch (e) { errorToast(e); }
   }
 
-  async function openPaper(p) {
+  async function openPaper(p, at) {
     const body = h('div', { class: 'stack' }, h('div', { class: 'loading' }, 'Loading…'));
     const m = modal(p.code, body, { wide: true });
     const refill = async () => {
@@ -141,10 +142,12 @@ export default async function papers(root, { session, query }) {
           qs.length ? h('a', { class: 'btn ghost', href: `#/worksheet?past=${p.id}`, onclick: () => m.close(), title: 'Open these questions in the paper maker' }, '🖨 Print or give online') : null,
           admin ? h('button', { class: 'btn ghost', onclick: () => { m.close(); editPaper(p); } }, 'Edit paper details') : null,
           admin ? h('button', { class: 'btn', onclick: () => questionEditor(null, look, refill, p.id) }, '+ Add question to this paper') : null),
-        qs.length ? qs.map((qq) => h('div', { class: 'paper-q' },
-          h('div', { class: 'q-row-meta' }, badge(qq.chapter_code || '—'), qq.difficulty ? badge(DIFFICULTY[qq.difficulty]) : null, qq.is_active ? null : badge('Hidden', 'bad'),
+        h('p', { class: 'muted small' }, 'Address: ', h('a', { href: questionUrl(p.code), target: '_blank' }, questionUrl(p.code))),
+        qs.length ? qs.map((qq) => h('div', { class: 'paper-q', 'data-q': qq.question_number },
+          h('div', { class: 'q-row-meta' }, badge(qq.chapter_code || '—'), qq.difficulty ? badge(DIFFICULTY[qq.difficulty]) : null, qq.is_active ? null : badge('Hidden', 'bad'), linkButton(p.code, qq.question_number),
             admin ? h('button', { class: 'btn ghost small', onclick: () => questionEditor(qq, look, refill) }, 'Edit') : null),
           renderQuestion(qq, { number: qq.question_number, showKey: true }))) : h('div', { class: 'empty' }, 'No questions in this paper yet.'));
+      if (at) { body.querySelector(`[data-q="${CSS.escape(String(at))}"]`)?.scrollIntoView({ block: 'start' }); at = null; }
     };
     refill().catch(errorToast);
   }
@@ -165,4 +168,6 @@ export default async function papers(root, { session, query }) {
       admin ? h('button', { class: 'btn', onclick: () => editPaper() }, '+ New paper') : null),
     tabs, card(null, h('div', { class: 'filters' }, search), filterBox), sum, listBox);
   await load();
+  const want = paperCode(query?.get('paper')); const hit = want && all.find((p) => p.code === want);   // #/staff/papers?class=alevel&paper=...&q=...
+  if (hit) openPaper(hit, query.get('q'));
 }
