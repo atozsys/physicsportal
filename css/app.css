@@ -162,6 +162,16 @@ textarea { resize: vertical; }
 .nav a:hover { background: var(--raised); color: var(--ink); text-decoration: none; }
 .nav a.active { background: var(--accent-soft); color: var(--accent); font-weight: 700; }
 .nav a.active::before { content: ""; position: absolute; left: -.75rem; top: 20%; bottom: 20%; width: 3px; border-radius: 3px; background: var(--accent); box-shadow: 0 0 12px var(--accent); }
+.nav-group summary { display: flex; align-items: center; padding: .55rem .85rem; border-radius: 10px; color: var(--muted); font-weight: 600; cursor: pointer; list-style: none; }
+.nav-group summary::-webkit-details-marker { display: none; }
+.nav-group summary::after { content: "›"; order: 2; margin-left: auto; font-size: 1.15em; line-height: 1; transition: transform .15s; }
+.nav-group[open] summary::after { transform: rotate(90deg); }
+.nav-group summary:hover { background: var(--raised); color: var(--ink); }
+.nav-group[open] summary { color: var(--ink); }
+.nav-group > div { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 .4rem 1.1rem; padding-left: .4rem; border-left: 1px solid var(--line); }
+.nav-group a.active::before { left: -.45rem; }
+/* Something new inside a closed group: a dot on its name. */
+.nav-group:not([open]):has(.nav-count:not([hidden])) summary::before { content: ""; order: 1; width: 8px; height: 8px; margin-left: .5rem; border-radius: 50%; background: var(--bad); }
 .main { flex: 1; min-width: 0; padding: 1.5rem clamp(.9rem, 2.2vw, 2.25rem) 4rem; }
 .view { max-width: 1280px; margin: 0 auto; }
 .view:has(> .learn), .view:has(> * > .learn) { max-width: none; } /* course pages size themselves (css/courses.css .learn) */

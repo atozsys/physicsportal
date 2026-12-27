@@ -74,16 +74,23 @@ const routes = [
 ];
 
 const NAV = {
+  // Staff links sit in groups: [group name, links]. One group is open at a time.
   admin: [
-    ['#/staff', 'Dashboard'], ['#/staff/brainworks', 'Brainworks'], ['#/staff/users', 'Users'], ['#/staff/batches', 'Classes'],
-    ['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice'], ['#/staff/questions', 'Question bank'], ['#/staff/papers', 'Past papers'], ['#/staff/tests', 'Tests & papers'],
-    ['#/staff/written', 'Written work'], ['#/staff/results', 'Results'], ['#/staff/notices', 'Notices'], ['#/staff/flags', 'Flagged Qs'], ['#/staff/requests', 'Requests'], ['#/staff/signups', 'Sign-ups'], ['#/staff/feedback', 'Feedback'], ['#/staff/import', 'Import'],
-    ['#/welcome', 'About & help'],
+    ['#/staff', 'Dashboard'],
+    ['👥 Students', [['#/staff/brainworks', 'Brainworks'], ['#/staff/users', 'Users'], ['#/staff/batches', 'Classes'], ['#/staff/signups', 'Sign-ups']]],
+    ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
+    ['❓ Questions', [['#/staff/questions', 'Question bank'], ['#/staff/papers', 'Past papers'], ['#/staff/import', 'Import']]],
+    ['📝 Tests', [['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
+    ['📥 Inbox', [['#/staff/requests', 'Requests'], ['#/staff/flags', 'Flagged Qs'], ['#/staff/feedback', 'Feedback']]],
+    ['⚙️ Site', [['#/staff/notices', 'Notices'], ['#/welcome', 'About & help']]],
   ],
   teacher: [
-    ['#/staff', 'Dashboard'], ['#/staff/students', 'My students'], ['#/staff/batches', 'My classes'],
-    ['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice'], ['#/staff/questions', 'Question bank'], ['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results'],
-    ['#/staff/notices', 'Notices'], ['#/staff/flags', 'Flagged Qs'], ['#/staff/requests', 'Requests'], ['#/staff/signups', 'Join requests'], ['#/welcome', 'About & help'],
+    ['#/staff', 'Dashboard'],
+    ['👥 Students', [['#/staff/students', 'My students'], ['#/staff/batches', 'My classes'], ['#/staff/signups', 'Join requests'], ['#/staff/notices', 'Notices']]],
+    ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
+    ['📝 Tests', [['#/staff/questions', 'Question bank'], ['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
+    ['📥 Inbox', [['#/staff/requests', 'Requests'], ['#/staff/flags', 'Flagged Qs']]],
+    ['#/welcome', 'About & help'],
   ],
   student: [
     ['#/me', 'Dashboard'], ['#/me/practice', 'Practice'], ['#/me/sims', 'Simulators'], ['#/me/courses', 'Courses'], ['#/worksheet', 'Question papers'], ['#/me/history', 'My results'], ['#/me/notices', 'Notices'], ['#/me/requests', 'Ask teacher'], ['#/me/profile', 'Profile'],
@@ -120,10 +127,12 @@ export function go(hash) {
 // ---------- Shell -----------------------------------------------------
 function shell() {
   const role = session.profile.role;
-  const nav = h('nav', { class: 'nav', id: 'nav' },
-    navFor().map(([href, label]) => (/\/practice$/.test(href)
-        ? h('a', { href, 'data-href': href, class: 'nav-hot' }, h('span', { class: 'nav-hot-icon', 'aria-hidden': 'true' }, '🎯'), label, h('span', { class: 'nav-hot-tag' }, 'New'))
-        : h('a', { href, 'data-href': href }, label))));
+  const link = ([href, label]) => (/\/practice$/.test(href)
+    ? h('a', { href, 'data-href': href, class: 'nav-hot' }, h('span', { class: 'nav-hot-icon', 'aria-hidden': 'true' }, '🎯'), label, h('span', { class: 'nav-hot-tag' }, 'New'))
+    : h('a', { href, 'data-href': href }, label));
+  const nav = h('nav', { class: 'nav', id: 'nav' }, navFor().map(([to, links]) => (Array.isArray(links)
+    ? h('details', { class: 'nav-group', name: 'nav' }, h('summary', to), h('div', links.map(link)))
+    : link([to, links]))));
   const menuBtn = h('button', { class: 'icon-btn menu-btn', 'aria-label': 'Menu', onclick: () => nav.classList.toggle('open') }, '☰');
   const userMenu = h('div', { class: 'user-chip' },
     h('a', { href: role === 'student' ? '#/me/account' : '#/staff/account', class: 'user-name', title: 'Account' },
@@ -153,6 +162,8 @@ function highlightNav(path) {
     if ((path === href || path.startsWith(href + '/')) && (!best || href.length > best.dataset.href.length - 1)) best = a;
   }
   best?.classList.add('active');
+  const group = best?.closest('details');
+  document.querySelectorAll('#nav details').forEach((d) => { d.open = d === group; });
 }
 
 // The maths library (KaTeX) is large, so the homepage and simulators do not wait
