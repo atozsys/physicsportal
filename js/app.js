@@ -39,6 +39,7 @@ const routes = [
   { path: '/staff/courses', view: () => import('./views/staff/courses.js'), roles: STAFF },
   { path: '/staff/courses/import-pack', view: () => import('./views/staff/pack-import.js'), roles: STAFF },
   { path: '/staff/courses/import-canvas', view: () => import('./views/staff/canvas-import.js'), roles: STAFF },
+  { path: '/staff/courses/tidy', view: () => import('./views/staff/course-tidy.js'), roles: ['admin'] },
   { path: '/staff/courses/:id', view: () => import('./views/staff/course-edit.js'), roles: STAFF },
   { path: '/staff/pages/:id/edit', view: () => import('./views/staff/page-edit.js'), roles: STAFF },
   { path: '/staff/course-style', view: () => import('./views/staff/course-style.js'), roles: ['admin'] },
@@ -85,14 +86,14 @@ const NAV = {
     ['#/staff/notices', 'Notices'], ['#/staff/flags', 'Flagged Qs'], ['#/staff/requests', 'Requests'], ['#/staff/signups', 'Join requests'], ['#/welcome', 'About & help'],
   ],
   student: [
-    ['#/me', 'Dashboard'], ['#/me/practice', 'Practice'], ['#/me/sims', 'Simulators'], ['#/me/courses', 'Courses'], ['#/worksheet', 'Question papers'], ['#/me/history', 'My results'], ['#/me/notices', 'Notices'], ['#/me/requests', 'Requests'], ['#/me/profile', 'Profile'],
+    ['#/me', 'Dashboard'], ['#/me/practice', 'Practice'], ['#/me/sims', 'Simulators'], ['#/me/courses', 'Courses'], ['#/worksheet', 'Question papers'], ['#/me/history', 'My results'], ['#/me/notices', 'Notices'], ['#/me/requests', 'Ask teacher'], ['#/me/profile', 'Profile'],
     ['#/welcome', 'About & help'],
   ],
 };
 
 // Everyone who signs up is a "learner" (database role 'student') and gets everything.
-// Tests, results and requests show only for learners the admin put in a Brainworks class.
-const BW_ONLY = ['#/me/history', '#/me/requests'];
+// Tests and results show only for learners the admin put in a Brainworks class.
+const BW_ONLY = ['#/me/history'];
 const inBrainworks = () => session.profile?.cohort === 'bw';
 export const roleLabel = (r) => (r === 'student' ? 'learner' : r);
 const navFor = () => NAV[session.profile.role].filter(([href]) => session.profile.role !== 'student' || inBrainworks() || !BW_ONLY.includes(href));

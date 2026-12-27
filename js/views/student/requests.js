@@ -6,12 +6,13 @@ import { reasonOf, PLACES } from '../../flags.js';
 export default async function myRequests(root, { session }) {
   const box = h('div');
   async function load() {
-    const rows = await q(sb.from('requests').select('*, test:tests(title), responder:profiles!requests_responded_by_fkey(full_name)').eq('created_by', session.user.id).order('created_at', { ascending: false }));
+    const rows = await q(sb.from('requests').select('*, test:tests(title), page:course_pages(id, title), responder:profiles!requests_responded_by_fkey(full_name)').eq('created_by', session.user.id).order('created_at', { ascending: false }));
     clear(box).append(rows.length ? rows.map((r) => h('div', { class: `request ${r.status}` },
       h('div', { class: 'request-head' }, h('div', h('strong', requestKindLabel(r.kind)), r.subject ? ` · ${r.subject}` : ''), h('div', statusBadge(r.status), h('span', { class: 'muted small' }, ` ${fmtDate(r.created_at)}`))),
+      r.page ? h('a', { class: 'small', href: `#/me/pages/${r.page.id}` }, `📖 ${r.page.title}`) : null,
       h('p', { class: 'pre request-msg' }, r.message),
       r.response ? h('div', { class: 'reply' }, h('div', { class: 'muted small' }, `Reply from ${r.responder?.full_name || 'teacher'} · ${fmtDate(r.responded_at)}`), h('p', { class: 'pre' }, r.response)) : null))
-      : h('div', { class: 'empty' }, 'You have not sent any requests.'));
+      : h('div', { class: 'empty' }, 'Nothing here yet. Every course page also has an “Ask teacher” button.'));
   }
   // Questions this student reported with "Report a problem" (migration 0019).
   const flagBox = h('div');
@@ -32,8 +33,8 @@ export default async function myRequests(root, { session }) {
   }
 
   add(root, 
-    pageHead('Requests & feedback', 'Ask for a retest, a score review, or report a problem with a question, paper, marking or the portal.',
-      h('button', { class: 'btn', onclick: () => requestDialog(session, { onDone: load }) }, '+ New request')),
+    pageHead('Ask teacher', 'Ask a question, or send a request about a test, a mark or the portal. The answers show here.',
+      h('button', { class: 'btn', onclick: () => requestDialog(session, { onDone: load }) }, '+ New question')),
     card(null, h('p', { class: 'muted small' }, 'To ask about a specific test or question, open it from “My results” and use the buttons there, so your teacher sees exactly which one you mean.'), box),
     flagBox);
   await Promise.all([load(), loadFlags()]);

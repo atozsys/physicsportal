@@ -7,17 +7,17 @@ export function requestDialog(session, preset = {}) {
   const kinds = REQUEST_KINDS.filter((k) => !preset.kinds || preset.kinds.includes(k.value));
   const kind = select(kinds, preset.kind || kinds[0].value);
   const subject = h('input', { placeholder: 'Short title (optional)', value: preset.subject || '' });
-  const msg = h('textarea', { rows: 5, required: true, placeholder: 'Explain clearly. For a marking dispute, say which question and why.' });
+  const msg = h('textarea', { rows: 5, required: true, placeholder: preset.hint || 'Explain clearly. For a marking dispute, say which question and why.' });
   const form = h('form', { class: 'stack', onsubmit: async (e) => {
     e.preventDefault();
     try {
       await q(sb.from('requests').insert({
         kind: kind.value, subject: subject.value.trim() || null, message: msg.value.trim(), created_by: session.user.id,
-        attempt_id: preset.attemptId || null, test_id: preset.testId || null, question_id: preset.questionId || null, paper_id: preset.paperId || null,
+        attempt_id: preset.attemptId || null, test_id: preset.testId || null, question_id: preset.questionId || null, paper_id: preset.paperId || null, ...(preset.pageId ? { page_id: preset.pageId } : {}),
       }));
-      toast('Sent to your teacher'); m.close(); preset.onDone?.();
+      toast(preset.pageId ? 'Sent. The answer will show under “Ask teacher”.' : 'Sent to your teacher'); m.close(); preset.onDone?.();
     } catch (err) { errorToast(err); }
-  } }, field('Type', kind), field('Title', subject), field('Message', msg),
+  } }, kinds.length > 1 ? field('Type', kind) : null, preset.pageId ? null : field('Title', subject), field(preset.pageId ? 'Your question' : 'Message', msg),
   h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'submit' }, 'Send')));
   const m = modal(preset.title || 'Send a request', form);
 }

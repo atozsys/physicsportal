@@ -13,7 +13,7 @@ export default async function requests(root, { session }) {
   async function load() {
     clear(listBox).append(h('div', { class: 'loading' }, 'Loading…'));
     let qry = sb.from('requests').select(`*, who:profiles!requests_created_by_fkey(id, full_name, role, student_code),
-      responder:profiles!requests_responded_by_fkey(full_name), test:tests(id, title), paper:papers(code),
+      responder:profiles!requests_responded_by_fkey(full_name), test:tests(id, title), paper:papers(code), page:course_pages(id, title),
       attempt:attempts(id, score, max_score, test_id, test:tests(title))`).order('created_at', { ascending: false }).limit(200);
     if (f.status === 'active') qry = qry.in('status', ['open', 'in_review']); else if (f.status) qry = qry.eq('status', f.status);
     if (f.kind) qry = qry.eq('kind', f.kind);
@@ -35,6 +35,7 @@ export default async function requests(root, { session }) {
         testTitle ? h('span', `Test: ${testTitle}`) : null,
         r.attempt ? h('a', { href: `#/staff/attempts/${r.attempt.id}` }, `Attempt score ${r.attempt.score ?? '—'}/${r.attempt.max_score ?? '—'}`) : null,
         r.paper ? h('span', `Paper: ${r.paper.code}`) : null,
+        r.page ? h('a', { href: `#/staff/learn/page/${r.page.id}` }, `📖 ${r.page.title}`) : null,
         r.question_id ? h('button', { class: 'link small', onclick: () => showQuestion(r.question_id) }, 'View question') : null),
       h('p', { class: 'pre request-msg' }, r.message),
       h('div', { class: 'request-reply' }, resp,
@@ -47,7 +48,7 @@ export default async function requests(root, { session }) {
               }, session, { studentId: r.who.id, note: 'Retest' }) }, 'Grant retest…') : null),
           h('button', { class: 'btn small', onclick: async () => {
             try {
-              await q(sb.from('requests').update({ status: status.value, response: resp.value.trim() || null }).eq('id', r.id));
+              await q(sb.from('requests').update({ status: resp.value.trim() && r.kind === 'doubt' && status.value === 'open' ? 'resolved' : status.value, response: resp.value.trim() || null }).eq('id', r.id));
               toast('Request updated'); load();
             } catch (e) { errorToast(e); }
           } }, 'Save reply'))),
@@ -62,7 +63,7 @@ export default async function requests(root, { session }) {
   }
 
   add(root, 
-    pageHead('Feedback & retest queue', 'Retest requests, score reviews and flagged questions from students and teachers.'),
+    pageHead('Questions & requests', 'Questions from course pages, retest requests and score reviews. Your reply shows to the student.'),
     card(null, h('div', { class: 'filters' },
       select([{ value: 'active', label: 'Open + in review' }, ...STATUS_OPTS, { value: '', label: 'All' }], 'active', { onchange: (e) => { f.status = e.target.value; load(); } }),
       select([{ value: '', label: 'All types' }, ...REQUEST_KINDS], '', { onchange: (e) => { f.kind = e.target.value; load(); } })),

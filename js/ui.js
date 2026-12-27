@@ -153,6 +153,7 @@ export const STATUS_LABEL = {
 export const statusBadge = (s) => badge(STATUS_LABEL[s] || s, STATUS_KIND[s] || '');
 
 export const REQUEST_KINDS = [
+  { value: 'doubt', label: 'Question for the teacher' },
   { value: 'retest', label: 'Retest request' },
   { value: 'score_review', label: 'Score review' },
   { value: 'question', label: 'Problem with a question' },

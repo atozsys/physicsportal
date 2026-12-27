@@ -130,7 +130,7 @@
 .page-body { container-type: inline-size; background: var(--panel); border: 1px solid var(--line); border-radius: 20px; padding: var(--page-pad, 1.5rem); box-shadow: var(--shadow); backdrop-filter: var(--blur); }
 .pp-frame-wrap { width: 100%; }
 .pp-frame { display: block; width: 100%; border: 0; background: transparent; }
-.page-done { display: flex; justify-content: center; margin: 1.6rem 0 1rem; }
+.page-done { display: flex; flex-wrap: wrap; gap: .7rem; justify-content: center; margin: 1.6rem 0 1rem; }
 .done-btn { padding: .8rem 1.8rem; font-size: 1.05rem; border-radius: 99px; }
 .done-btn.is-done { background: var(--good); border-color: var(--good); color: #04130a; }
 .pnav-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
@@ -376,3 +376,12 @@ body.learn-focus .learn-top .ltool:last-child { display: none; }
 .sim-page-head .xp-menu { margin-left: auto; align-self: center; }
 .module-export .xp-pop { top: auto; bottom: calc(100% + 6px); }
 .course-card[hidden] { display: none; } .course-chips { margin-bottom: 1rem; } .xp-offscreen { position: absolute; left: -20000px; top: 0; width: 760px; }
+
+/* Tidy course pages (admin) */
+.tidy-line { align-items: flex-start; padding: .5rem 0; border-top: 1px solid var(--line); }
+.tidy-videos { display: grid; gap: .6rem; }
+.tidy-video { display: grid; grid-template-columns: 128px minmax(0, 1fr) auto; gap: .9rem; align-items: center; padding: .6rem; border: 1px solid var(--line); border-radius: 12px; }
+.tidy-video img { width: 128px; aspect-ratio: 16 / 9; object-fit: cover; border-radius: 8px; display: block; }
+.tidy-video.out { border-color: var(--bad); } .tidy-video.out img { opacity: .45; }
+.tidy-save { background: var(--bg); position: sticky; bottom: .8rem; z-index: 5; }
+@media (max-width: 620px) { .tidy-video { grid-template-columns: 96px minmax(0, 1fr); } .tidy-video img { width: 96px; } .tidy-video .btn { grid-column: 1 / -1; } }

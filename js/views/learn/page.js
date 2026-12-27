@@ -6,6 +6,7 @@ import { renderContent } from '../../course/content.js';
 import { confetti } from '../../course/widgets.js';
 import { exportMenu } from '../../course/export.js';
 import { present, toSlides } from '../../present.js';
+import { requestDialog } from '../student/attempt.js';
 
 export default async function page(root, { params, session }) {
   const P = paths(session);
@@ -68,6 +69,11 @@ export default async function page(root, { params, session }) {
   const navCard = (p, dir) => (p ? h('a', { class: `pnav ${dir}`, href: P.page(p.id) },
     h('span', { class: 'muted small' }, dir === 'prev' ? '← Previous' : 'Next →'),
     h('strong', `${KINDS[p.kind]?.icon || ''} ${p.title}`)) : h('span'));
+
+  const askBtn = h('button', { class: 'btn ghost', onclick: () => {
+    if (P.preview) { toast('Preview: students can send you a question about this page here.'); return; }
+    requestDialog(session, { kinds: ['doubt'], pageId: pg.id, subject: pg.title.slice(0, 200), title: `Ask about “${pg.title}”`, hint: 'What is not clear? Say which part of the page you mean.' });
+  } }, '🙋 Ask teacher');
 
   // ----- Layout: hide menu / outline, full screen (remembered on this device) -----
   const LKEY = 'pp-learn-layout';
@@ -161,6 +167,6 @@ export default async function page(root, { params, session }) {
           pg.minutes ? h('span', { class: 'muted small' }, `⏱ ${pg.minutes} min`) : null,
           h('h1', pg.title)),
         h('div', { class: 'page-body' }, content.el),
-        h('div', { class: 'page-done' }, doneBtn),
+        h('div', { class: 'page-done' }, doneBtn, askBtn),
         h('div', { class: 'pnav-row' }, navCard(prev, 'prev'), navCard(next, 'next')))));
 }
