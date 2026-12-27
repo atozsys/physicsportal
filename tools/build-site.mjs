@@ -10,7 +10,7 @@ import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
 import vm from 'node:vm';
 
-const SITE = 'https://kambojnikhil1.github.io/physicsportal/'; // change here if you get your own domain
+const SITE = 'https://atozsys.github.io/physicsportal/'; // change here if you get your own domain
 const NAME = 'Physics Portal';
 const root = join(dirname(fileURLToPath(import.meta.url)), '..');
 const read = (...p) => readFileSync(join(root, ...p), 'utf8');

@@ -101,7 +101,7 @@ Sign-up stays **off** until you do these steps once:
 
 1. Run `supabase/migrations/0017_self_signup.sql` in the SQL Editor.
 2. Make a free Cloudflare Turnstile widget (dash.cloudflare.com > Turnstile >
-   Add widget). Hostname: `kambojnikhil1.github.io`. Mode: Managed.
+   Add widget). Hostname: `atozsys.github.io`. Mode: Managed.
    You get a **site key** and a **secret key**.
 3. Supabase > Edge Functions > Secrets: add `TURNSTILE_SECRET_KEY` = the
    secret key.
@@ -146,8 +146,8 @@ accounts with a real email address. Students with a username have no inbox,
 so their teacher still resets them (Users / My students). Set this up once:
 
 1. Supabase > **Authentication > URL Configuration**: set **Site URL** to
-   `https://kambojnikhil1.github.io/physicsportal/` and add
-   `https://kambojnikhil1.github.io/physicsportal/**` under **Redirect URLs**.
+   `https://atozsys.github.io/physicsportal/` and add
+   `https://atozsys.github.io/physicsportal/**` under **Redirect URLs**.
    Without this the link opens the wrong page.
 2. Supabase > **Authentication > Emails > SMTP Settings**: add your own email
    sender (Gmail, Brevo, Resend, Zoho…). Supabase's built-in sender only

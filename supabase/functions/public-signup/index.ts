@@ -22,7 +22,7 @@ import { createClient } from "npm:@supabase/supabase-js@2";
 // Keep the same as USERNAME_EMAIL_DOMAIN in js/config.js and admin-users.
 const USERNAME_EMAIL_DOMAIN = Deno.env.get("USERNAME_EMAIL_DOMAIN") ?? "students.example.com";
 // Only the portal's own pages may call this from a browser.
-const ALLOWED_ORIGINS = (Deno.env.get("SIGNUP_ALLOWED_ORIGINS") ?? "https://kambojnikhil1.github.io")
+const ALLOWED_ORIGINS = (Deno.env.get("SIGNUP_ALLOWED_ORIGINS") ?? "https://atozsys.github.io")
   .split(",").map((s) => s.trim()).filter(Boolean);
 
 const LEVELS = ["igcse1", "igcse2", "as", "a2"];
