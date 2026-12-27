@@ -78,3 +78,4 @@
 /* Question lists */
 .st-qmap { columns: 3 210px; padding-left: 2.2em; line-height: 1.5; } .st-qmap li { break-inside: avoid; margin: .2em 0; } .st-where th { width: 11rem; white-space: nowrap; }
 .st-main [hidden] { display: none !important; }
+.st-nums { gap: .4rem; } .st-nums a { padding: .4rem .3rem; min-width: 2.7rem; text-align: center; } .st-nums a b { margin: 0; }
