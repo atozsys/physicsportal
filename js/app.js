@@ -81,7 +81,7 @@ const NAV = {
     ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
     ['❓ Questions', [['#/staff/questions', 'Question bank'], ['#/staff/papers', 'Past papers'], ['#/staff/import', 'Import']]],
     ['📝 Tests', [['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
-    ['📥 Inbox', [['#/staff/requests', 'Requests'], ['#/staff/flags', 'Flagged Qs'], ['#/staff/feedback', 'Feedback']]],
+    ['#/staff/requests', '📥 Inbox'],
     ['⚙️ Site', [['#/staff/notices', 'Notices'], ['#/welcome', 'About & help']]],
   ],
   teacher: [
@@ -89,7 +89,7 @@ const NAV = {
     ['👥 Students', [['#/staff/students', 'My students'], ['#/staff/batches', 'My classes'], ['#/staff/signups', 'Join requests'], ['#/staff/notices', 'Notices']]],
     ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
     ['📝 Tests', [['#/staff/questions', 'Question bank'], ['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
-    ['📥 Inbox', [['#/staff/requests', 'Requests'], ['#/staff/flags', 'Flagged Qs']]],
+    ['#/staff/requests', '📥 Inbox'],
     ['#/welcome', 'About & help'],
   ],
   student: [
@@ -145,12 +145,12 @@ function shell() {
     menuBtn, h('a', { class: 'brand', href: home() }, h('span', { class: 'logo' }, h('span', '⚛')), PORTAL_NAME), userMenu);
   const main = h('main', { class: 'main', id: 'main' });
   clear(app).append(header, role === 'student' ? notices.tickerSlot() : null, h('div', { class: 'layout' }, nav, main));
-  if (role !== 'student') flags.startStaff(); else notices.startStudent(session.user.id);
+  if (role !== 'student') flags.startStaff(role === 'admin'); else notices.startStudent(session.user.id);
   nav.addEventListener('click', (e) => { if (e.target.tagName === 'A') nav.classList.remove('open'); });
 }
 
 // Pages that belong under another menu item.
-const NAV_ALIAS = [[/^\/staff\/(pages|learn|course-style)\b/, '/staff/courses'], [/^\/me\/(pages|quiz)\b|^\/me\/practice\//, '/me/courses']];
+const NAV_ALIAS = [[/^\/staff\/(flags|feedback)\b/, '/staff/requests'], [/^\/staff\/(pages|learn|course-style)\b/, '/staff/courses'], [/^\/me\/(pages|quiz)\b|^\/me\/practice\//, '/me/courses']];
 
 function highlightNav(path) {
   for (const [re, to] of NAV_ALIAS) if (re.test(path)) path = to;

@@ -1,5 +1,6 @@
 // Admin: feedback sent from the homepage form (logged-in or anonymous).
 import { sb, q } from '../../supa.js';
+import { inboxTabs, refreshAlerts } from '../../flags.js';
 import { h, clear, pageHead, select, toast, errorToast, fmtDate, badge, confirmBox } from '../../ui.js';
 
 const KIND = { idea: '💡 Idea', content: '📚 Notes / question', bug: '🐞 Bug', praise: '🌟 Praise', other: '✉️ Other' };
@@ -33,17 +34,18 @@ export default async function feedback(root) {
       h('p', { class: 'pre request-msg' }, r.message),
       h('div', { class: 'actions' },
         h('button', { class: 'btn ghost small', onclick: async () => {
-          try { await q(sb.from('site_feedback').update({ is_read: !r.is_read }).eq('id', r.id)); load(); } catch (e) { errorToast(e); }
+          try { await q(sb.from('site_feedback').update({ is_read: !r.is_read }).eq('id', r.id)); load(); refreshAlerts({ quiet: true }); } catch (e) { errorToast(e); }
         } }, r.is_read ? 'Mark unread' : 'Mark read'),
         h('button', { class: 'btn ghost small', onclick: async () => {
           if (!(await confirmBox('Delete this feedback?', { okText: 'Delete', danger: true }))) return;
-          try { await q(sb.from('site_feedback').delete().eq('id', r.id)); toast('Deleted'); load(); } catch (e) { errorToast(e); }
+          try { await q(sb.from('site_feedback').delete().eq('id', r.id)); toast('Deleted'); load(); refreshAlerts({ quiet: true }); } catch (e) { errorToast(e); }
         } }, 'Delete')));
   }
 
   const show = select(SHOW, f.show, { onchange: (e) => { f.show = e.target.value; load(); } });
   root.append(
-    pageHead('Feedback', 'Messages sent from the homepage feedback form. Only admins can see these.', show),
+    pageHead('Inbox', 'Messages sent from the homepage feedback form. Only admins can see these.', show),
+    inboxTabs('feedback', true),
     listBox);
   load();
 }

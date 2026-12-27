@@ -10,6 +10,7 @@
 //    with sandbox="allow-scripts" but WITHOUT allow-same-origin, so its code
 //    can never read the student's login or the portal. YouTube videos inside
 //    open in a player on top of the portal.
+import { flowPictures } from './flow.js';
 import DOMPurify from '../../vendor/dompurify-3.5.1.js';
 import { h } from '../ui.js';
 import { rpc } from '../supa.js';
@@ -53,7 +54,7 @@ export function sanitize(html) {
 // ---------- Maths: \( \), \[ \], $$ $$ and $ $ ----------------------------
 const MATH_RE = /\$\$([\s\S]+?)\$\$|\\\[([\s\S]+?)\\\]|\\\(([\s\S]+?)\\\)|\$(?!\s)([^$\n]+?)(?<!\s)\$/g;
 export function renderMath(root) {
-  if (!window.katex) { setTimeout(() => window.katex && renderMath(root), 600); return; }
+  if (!window.katex) { setTimeout(() => { if (window.katex) { renderMath(root); root.dispatchEvent(new Event('mathready')); } }, 600); return; }
   const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, {
     acceptNode: (n) => (n.parentElement?.closest('code,pre,script,style,textarea,.katex') ? NodeFilter.FILTER_REJECT
       : /\$|\\\(|\\\[/.test(n.nodeValue) ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_SKIP),
@@ -314,5 +315,6 @@ export function renderContent(html, opts = {}) {
   queueMicrotask(() => enhance(el, bridge));
   if (tasks) attachTasks(el, html, opts);
   if (el.querySelector('.pp-dia')) import('./diagrams.js').then((m) => m.renderDiagrams(el)).catch((e) => console.warn('Diagrams:', e));
-  return { el, mode: 'standard', destroy: () => {} };
+  const flow = flowPictures(el);
+  return { el, mode: 'standard', flow, destroy: () => flow?.stop() };
 }

@@ -14,7 +14,9 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - `js/paper/*.js`: question paper maker engine (`model.js` data and formats, `pages.js` print pages, `word.js` .docx files); the editor is `js/views/paper.js`; `online.js` turns a paper into an online test and back (staff)
 - `js/views/staff/tests.js`: "Tests & papers", one list of online tests (database) and papers to print (browser); `js/views/staff/papers.js`: past papers, first a class choice (`?class=igcse` or `alevel`), then by year
 - `js/course/tidy.js` + `js/views/staff/course-tidy.js`: admin clean-up of course pages (discussion lines, classroom videos, Canvas links) with undo; the Canvas import uses the same line rules
+- Staff inbox: one menu item with tabs (`requests.js`, `flags.js`, `feedback.js` in `js/views/staff/`); counts, bell and tabs in `js/flags.js`
 - "Ask teacher" on course pages: a `requests` row with kind `doubt` and `page_id` (SQL 0027); learners read replies on `#/me/requests`
+- `js/course/flow.js`: picture layout on course pages when they open (left/right with text round it, centred, in rows; writing in pictures kept readable). Only for pictures with automatic size (`max-width` in px, drawn diagrams); a side or width set in the editor (`width` in %) wins
 - `js/present.js`: full-screen slides for course pages and papers
 - `js/views/staff/*.js`: admin and teacher pages
 - `js/views/student/*.js`: student pages

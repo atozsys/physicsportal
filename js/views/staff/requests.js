@@ -3,6 +3,7 @@ import {
   h, clear, card, pageHead, select, toast, errorToast, fmtDate, statusBadge, requestKindLabel, REQUEST_KINDS, badge, modal, add } from '../../ui.js';
 import { renderQuestion } from '../../render.js';
 import { assignDialog } from './test-edit.js';
+import { inboxTabs, refreshAlerts } from '../../flags.js';
 
 const STATUS_OPTS = [{ value: 'open', label: 'Open' }, { value: 'in_review', label: 'In review' }, { value: 'resolved', label: 'Resolved' }, { value: 'declined', label: 'Declined' }];
 
@@ -49,7 +50,7 @@ export default async function requests(root, { session }) {
           h('button', { class: 'btn small', onclick: async () => {
             try {
               await q(sb.from('requests').update({ status: resp.value.trim() && r.kind === 'doubt' && status.value === 'open' ? 'resolved' : status.value, response: resp.value.trim() || null }).eq('id', r.id));
-              toast('Request updated'); load();
+              toast('Request updated'); load(); refreshAlerts({ quiet: true });
             } catch (e) { errorToast(e); }
           } }, 'Save reply'))),
       r.responded_at ? h('div', { class: 'muted small' }, `Last answered by ${r.responder?.full_name || 'staff'} · ${fmtDate(r.responded_at)}`) : null);
@@ -63,7 +64,8 @@ export default async function requests(root, { session }) {
   }
 
   add(root, 
-    pageHead('Questions & requests', 'Questions from course pages, retest requests and score reviews. Your reply shows to the student.'),
+    pageHead('Inbox', 'Questions from course pages, retest requests and score reviews. Your reply shows to the student.'),
+    inboxTabs('requests', session.profile.role === 'admin'),
     card(null, h('div', { class: 'filters' },
       select([{ value: 'active', label: 'Open + in review' }, ...STATUS_OPTS, { value: '', label: 'All' }], 'active', { onchange: (e) => { f.status = e.target.value; load(); } }),
       select([{ value: '', label: 'All types' }, ...REQUEST_KINDS], '', { onchange: (e) => { f.kind = e.target.value; load(); } })),

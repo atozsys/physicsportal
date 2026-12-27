@@ -1,6 +1,7 @@
 // Runs on the public pages with their own address (guide/, notes/, simulators/,
 // papers/). No login, no database. The pages are built by tools/build-site.mjs.
 import { enhance } from './course/widgets.js';
+import { flowPictures } from './course/flow.js';
 
 const root = document.documentElement;
 function h(tag, props, ...kids) {
@@ -22,6 +23,8 @@ tb.addEventListener('click', () => {
   document.dispatchEvent(new CustomEvent('themechange'));
 });
 document.querySelector('.st-nav .on')?.scrollIntoView({ block: 'nearest', inline: 'center' });
+
+document.querySelectorAll('.page-body .pp-content').forEach((c) => flowPictures(c));
 
 // ---------- Quizzes, flip cards, simulators, diagrams ----------
 // Missions done here count in this visit's dashboard, as in js/course/content.js.

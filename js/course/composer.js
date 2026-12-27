@@ -441,19 +441,21 @@ export function createComposer(html, { onChange, uploadImage }) {
     if (el.matches('figure, img')) {
       const fig = el.matches('figure') ? el : null;
       const target = fig || el;
-      const cur = ['left', 'right', 'center', 'full'].find((k) => target.classList.contains(`pp-img-${k}`)) || 'center';
+      const auto = /max-width:\s*[\d.]+px/.test(target.getAttribute('style') || '') && !target.style.width;   // laid out by flow.js
+      const cur = auto ? 'auto' : ['left', 'right', 'center', 'full'].find((k) => target.classList.contains(`pp-img-${k}`)) || 'center';
       const setWrap = (k) => {
         ['left', 'right', 'center', 'full'].forEach((x) => target.classList.remove(`pp-img-${x}`));
-        target.classList.add(`pp-img-${k}`);
-        if (k === 'full') target.style.width = '100%';
+        target.classList.add(`pp-img-${k === 'auto' ? 'center' : k}`);
+        if (k === 'auto') { target.style.width = ''; target.style.maxWidth = '760px'; }
+        else { target.style.maxWidth = ''; target.style.width = k === 'full' ? '100%' : target.style.width || (k === 'center' ? '60%' : '45%'); }
         target.classList.add('pp-fig'); changed(); drawBlockbar();
       };
-      kids.push(h('div', { class: 'seg' }, [['left', '◧', 'Image left, text wraps on the right'], ['center', '▣', 'Centre, no wrap'], ['right', '◨', 'Image right, text wraps on the left'], ['full', '▬', 'Full width']].map(([k, icon, t]) =>
+      kids.push(h('div', { class: 'seg' }, [...(fig ? [['auto', '✨', 'Automatic: the portal picks the size and side, so any writing can be read']] : []), ['left', '◧', 'Image left, text wraps on the right'], ['center', '▣', 'Centre, no wrap'], ['right', '◨', 'Image right, text wraps on the left'], ['full', '▬', 'Full width']].map(([k, icon, t]) =>
         h('button', { type: 'button', class: `seg-btn ${cur === k ? 'on' : ''}`, title: t, onclick: () => setWrap(k) }, icon))));
       const w = parseInt(target.style.width, 10) || 100;
       const range = h('input', { type: 'range', min: 15, max: 100, value: w, title: 'Width', class: 'bb-range' });
       const wl = h('span', { class: 'small muted' }, `${w}%`);
-      range.oninput = () => { target.style.width = `${range.value}%`; wl.textContent = `${range.value}%`; changed(); };
+      range.oninput = () => { target.style.maxWidth = ''; target.style.width = `${range.value}%`; wl.textContent = `${range.value}%`; changed(); };
       kids.push(h('label', { class: 'bb-width' }, 'Width', range, wl));
       if (fig) {
         const hasCap = !!fig.querySelector('figcaption');

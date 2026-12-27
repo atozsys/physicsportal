@@ -41,3 +41,7 @@
 .flag-bulk { margin-top: .75rem; display: grid; gap: .5rem; }
 .flag-bulk input { width: 100%; }
 .badge.flag-count { text-decoration: none; }
+.inbox-tabs { margin: 0 0 1rem; flex-wrap: wrap; }
+.inbox-tabs a { text-decoration: none; padding: .5rem .9rem; }
+.inbox-tabs b:empty { display: none; }
+.inbox-tabs b { white-space: pre; }

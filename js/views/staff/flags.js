@@ -3,7 +3,7 @@
 import { sb, q, rpc } from '../../supa.js';
 import { h, clear, card, pageHead, select, toast, errorToast, fmtDate, badge, modal, add } from '../../ui.js';
 import { renderQuestion, snippet } from '../../render.js';
-import { REASONS, reasonOf, PLACES, markSeen, refreshAlerts, countsFor } from '../../flags.js';
+import { REASONS, reasonOf, PLACES, markSeen, refreshAlerts, countsFor, inboxTabs } from '../../flags.js';
 
 const STATUS = [
   { value: 'open', label: 'Open' }, { value: 'fixed', label: 'Fixed' }, { value: 'dismissed', label: 'Dismissed' },
@@ -114,9 +114,10 @@ export default async function flags(root, { session, query }) {
   }
 
   add(root,
-    pageHead(onlyQ ? 'Reports on one question' : 'Flagged questions',
+    pageHead(onlyQ ? 'Reports on one question' : 'Inbox',
       'Problems students reported with questions in tests, quizzes and practice. Reports on the same question are grouped together.',
       onlyQ ? h('a', { class: 'btn ghost', href: '#/staff/flags' }, '← All reports') : null),
+    inboxTabs('flags', admin),
     card(null,
       h('div', { class: 'filters' },
         select([...STATUS, { value: '', label: 'All' }], f.status, { 'aria-label': 'Status', onchange: (e) => { f.status = e.target.value; load(); } }),

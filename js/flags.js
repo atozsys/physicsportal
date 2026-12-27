@@ -66,7 +66,11 @@ export function flagDialog(question, ctx = {}, onDone) {
 }
 
 // ---------- Staff: bell + menu badge -------------------------------------
-const alerts = { open: 0, new: 0, latest: null, ready: false };
+// The inbox has three parts: requests (questions from students), flagged questions,
+// and feedback from the homepage (admin only).
+const alerts = { open: 0, new: 0, latest: null, ready: false, requests: 0, feedback: 0 };
+let admin = false;
+const waiting = () => alerts.requests + alerts.open + alerts.feedback;
 let timer = 0;
 let lastLatest = null;
 
@@ -82,6 +86,11 @@ export async function refreshAlerts({ quiet = false } = {}) {
     alerts.ready = false;
     console.warn('Question reports unavailable:', e.message);
   }
+  const had = alerts.requests;
+  const count = (t, f) => f(sb.from(t).select('id', { count: 'exact', head: true })).then((r) => r.count || 0, () => 0);
+  [alerts.requests, alerts.feedback] = await Promise.all([
+    count('requests', (x) => x.eq('status', 'open')), admin ? count('site_feedback', (x) => x.eq('is_read', false)) : 0]);
+  if (!quiet && alerts.requests > had) toast('🙋 New question or request in your inbox', 'warn');
   paint();
   return alerts;
 }
@@ -92,7 +101,8 @@ export async function markSeen() {
 }
 
 // Every 90 seconds while the tab is visible, and when it comes back into view.
-export function startStaff() {
+export function startStaff(isAdmin) {
+  admin = !!isAdmin;
   clearInterval(timer);
   lastLatest = null;
   refreshAlerts({ quiet: true });
@@ -101,27 +111,39 @@ export function startStaff() {
   document.addEventListener('visibilitychange', onVisible);
 }
 function onVisible() { if (!document.hidden && timer) refreshAlerts(); }
-export function stopStaff() { clearInterval(timer); timer = 0; Object.assign(alerts, { open: 0, new: 0, ready: false }); paint(); }
+export function stopStaff() { clearInterval(timer); timer = 0; Object.assign(alerts, { open: 0, new: 0, ready: false, requests: 0, feedback: 0 }); paint(); }
 
 export function bell() {
-  return h('a', { id: 'flag-bell', class: 'icon-btn flag-bell', href: '#/staff/flags', hidden: true, title: 'Flagged questions' },
+  return h('a', { id: 'flag-bell', class: 'icon-btn flag-bell', href: '#/staff/requests', hidden: true, title: 'Inbox' },
     h('span', { 'aria-hidden': 'true' }, '🔔'), h('span', { class: 'bell-count' }));
 }
 
 function paint() {
+  const n = waiting(); const text = n > 99 ? '99+' : String(n);
   const b = document.getElementById('flag-bell');
   if (b) {
-    b.hidden = !alerts.ready;
-    const n = alerts.new;
-    b.classList.toggle('ring', n > 0);
-    b.querySelector('.bell-count').textContent = n ? String(n > 99 ? '99+' : n) : '';
-    b.setAttribute('aria-label', n ? `${n} new question report${n === 1 ? '' : 's'}` : `Flagged questions (${alerts.open} open)`);
+    b.hidden = false;
+    b.classList.toggle('ring', alerts.new + alerts.requests > 0);
+    b.querySelector('.bell-count').textContent = n ? text : '';
+    b.setAttribute('aria-label', `Inbox: ${n} waiting`);
+    // Straight to the part where something is waiting.
+    b.href = alerts.requests || !n ? '#/staff/requests' : alerts.open ? '#/staff/flags' : '#/staff/feedback';
   }
-  const navA = document.querySelector('#nav a[data-href="#/staff/flags"]');
+  const navA = document.querySelector('#nav a[data-href="#/staff/requests"]');
   if (navA) {
     navA.querySelector('.nav-count')?.remove();
-    if (alerts.open) navA.append(h('span', { class: `nav-count ${alerts.new ? '' : 'calm'}`, 'aria-label': `${alerts.open} open` }, String(alerts.open)));
+    if (n) navA.append(h('span', { class: `nav-count ${alerts.new + alerts.requests ? '' : 'calm'}`, 'aria-label': `${n} waiting` }, text));
   }
+  document.querySelectorAll('.inbox-tabs [data-part]').forEach((t) => { const k = alerts[t.dataset.part]; t.textContent = k ? ` ${k}` : ''; });
+}
+
+// The tabs on top of the three inbox pages.
+export function inboxTabs(on, isAdmin) {
+  const el = h('nav', { class: 'seg inbox-tabs', 'aria-label': 'Inbox' }, [['requests', '🙋 Questions & requests', 'requests'], ['flags', '⚑ Flagged questions', 'open'],
+    ...(isAdmin ? [['feedback', '💬 Site feedback', 'feedback']] : [])].map(([path, label, part]) =>
+    h('a', { class: `seg-btn ${on === path ? 'on' : ''}`, href: `#/staff/${path}`, 'aria-current': on === path ? 'page' : null }, label, h('b', { 'data-part': part }))));
+  queueMicrotask(paint);
+  return el;
 }
 
 // Open + total report counts for a list of question ids (staff).

@@ -88,6 +88,7 @@ export default async function page(root, { params, session }) {
   // Slides: the page itself is cut at its headings and moved into a full-screen
   // show; closing it draws the page again (same place, votes and progress kept).
   const slideBtn = tool('🖥', 'Present', 'Show this page as slides, full screen', () => {
+    content.flow?.stop(); content.flow?.reset();   // slides use the plain order
     const slides = content.mode === 'standard' ? toSlides(content.el, pg.title) : [content.el];
     slides.unshift(h('div', { class: 'ps-title', 'data-name': pg.title }, h('h1', `${KINDS[pg.kind]?.icon || ''} ${pg.title}`), h('p', { class: 'muted' }, [c.title, chapter?.title].filter(Boolean).join(' › '))));
     present({ title: pg.title, slides, onClose: () => window.dispatchEvent(new HashChangeEvent('hashchange')) });

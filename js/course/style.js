@@ -152,6 +152,14 @@ ${S} .pp-img-full{width:100% !important}
 ${S} .pp-img-frame img{background:#fff;padding:8px}
 ${S} figure.pp-fig img{cursor:zoom-in}
 ${S} figure.pp-fig figcaption{font-style:italic;line-height:1.45}
+${S}.pp-flow :is(h1,h2,h3,hr,table,details,.pp-table,.pp-dia,.pp-lab,.pp-cols,.pp-cards,.pp-gallery,.pp-embed,.pp-quiz,.pp-poll,.pp-task,.pp-hero,.pp-example,.pp-picrow){clear:both}
+${S} figure.pp-flowpic{margin-top:.3em;margin-bottom:1em}
+${S} figure.pp-flowpic.pp-img-left{margin-right:1.15em} ${S} figure.pp-flowpic.pp-img-right{margin-left:1.15em}
+${S}.pp-flow figure.pp-diagram svg{width:100%;display:block}
+${S} .pp-picrow{display:flex;justify-content:center;align-items:flex-start;gap:20px;margin:1.2em 0}
+${wideIn} ${S} > .pp-picrow.out{margin-left:calc(50% - min(var(--pp-wide), 100cqw) / 2);margin-right:calc(50% - min(var(--pp-wide), 100cqw) / 2)}
+${S} .pp-picrow > figure{margin:0;flex:0 1 auto;min-width:0}
+${S} .pp-gallery.pp-flow{display:block}
 ${S} .pp-gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(230px,100%),1fr));gap:1em 1.2em;margin:1.3em 0;align-items:start}
 ${S} .pp-gallery > figure{margin:0;max-width:none !important;float:none}
 ${S} .pp-table{overflow-x:auto;margin:1em 0;-webkit-overflow-scrolling:touch}
