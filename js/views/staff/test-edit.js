@@ -6,6 +6,7 @@ import { renderQuestion, snippet } from '../../render.js';
 import { loadLookups, questionBrowser } from './questions.js';
 import { testSettingsFields, readTestSettings, REVEAL_OPTS } from './tests.js';
 import { REPORT_RELEASE_OPTS, optLabel, lcFirst } from '../../report.js';
+import { ANSWER_MODES } from '../../parts.js';
 
 export default async function testEdit(root, { params, session }) {
   const id = params.id;
@@ -120,6 +121,7 @@ export default async function testEdit(root, { params, session }) {
       { label: 'Assigned to', render: (a) => a.batch?.name || a.student?.full_name || '—' },
       { label: 'Opens', render: (a) => fmtDate(a.open_at) },
       { label: 'Due', render: (a) => fmtDate(a.due_at) },
+      { label: 'Answered', render: (a) => ({ paper: 'On paper', either: 'Online or paper' }[a.answer_mode] || 'Online') },
       { label: 'Attempts allowed', key: 'max_attempts' },
       { label: 'Attempts made', render: (a) => a.attempts?.[0]?.count ?? 0 },
       { label: '', class: 'right', render: (a) => h('a', { class: 'btn ghost small', href: `#/staff/assignments/${a.id}` }, 'Results') },
@@ -171,10 +173,12 @@ export default async function testEdit(root, { params, session }) {
 
 // Assign a test to classes and/or individual students. Exported for the retest flow.
 export async function assignDialog(test, onDone, session, preset = {}) {
-  const [batches, students] = await Promise.all([
+  const [batches, students, types] = await Promise.all([
     q(sb.from('batches').select('*').eq('archived', false).order('name')),
     q(sb.from('profiles').select('id, full_name, student_code').eq('role', 'student').eq('is_active', true).order('full_name')),
+    q(sb.from('test_questions').select('question:questions(type)').eq('test_id', test.id)),
   ]);
+  const mode = select(ANSWER_MODES, types.some((r) => r.question?.type !== 'mcq') ? 'either' : 'online');
   const now = new Date();
   const due = new Date(now.getTime() + 7 * 864e5); due.setHours(23, 59, 0, 0);
   const bList = h('div', { class: 'check-list' }, batches.map((b) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: b.id }), `${b.name} · ${levelLabel(b.level)} `, cohortBadge(b.cohort))));
@@ -189,7 +193,7 @@ export async function assignDialog(test, onDone, session, preset = {}) {
     const bIds = [...bList.querySelectorAll('input:checked')].map((i) => i.value);
     const sIds = [...sList.querySelectorAll('input:checked')].map((i) => i.value);
     if (!bIds.length && !sIds.length) return toast('Choose at least one class or student', 'err');
-    const base = { test_id: test.id, open_at: fromLocalInput(openAt.value) || new Date().toISOString(), due_at: fromLocalInput(dueAt.value), max_attempts: Number(maxA.value) || 1, note: note.value || null, assigned_by: session.user.id };
+    const base = { test_id: test.id, open_at: fromLocalInput(openAt.value) || new Date().toISOString(), due_at: fromLocalInput(dueAt.value), max_attempts: Number(maxA.value) || 1, note: note.value || null, answer_mode: mode.value, assigned_by: session.user.id };
     try {
       await q(sb.from('assignments').insert([...bIds.map((b) => ({ ...base, batch_id: b })), ...sIds.map((s) => ({ ...base, student_id: s }))]));
       toast('Test assigned'); m.close(); onDone?.();
@@ -197,6 +201,7 @@ export async function assignDialog(test, onDone, session, preset = {}) {
   } },
   h('div', { class: 'grid-2' }, field('Classes', bList), field('Or individual students', sList)),
   h('div', { class: 'grid-3' }, field('Opens', openAt), field('Deadline', dueAt, 'Leave empty for no deadline'), field('Attempts allowed', maxA)),
+  field('How will they answer?', mode, 'On paper: they press “I handed it in on paper”, and you type in the total mark.'),
   field('Note', note),
   h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'submit' }, 'Assign')));
   const m = modal(`Assign “${test.title}”`, form, { wide: true });

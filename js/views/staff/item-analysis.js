@@ -5,6 +5,7 @@
 import { sb, q } from '../../supa.js';
 import { h, clear, card, modal, badge, fmtNum, toCSV, downloadText } from '../../ui.js';
 import { renderQuestion, snippet } from '../../render.js';
+import { hasAnswer } from '../../parts.js';
 
 const isNum = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
 const pctOf = (x) => (x === null || x === undefined ? '—' : `${Math.round(x * 100)}%`);
@@ -21,7 +22,7 @@ export async function itemAnalysisCard(a, rows) {
     const tqs = await q(sb.from('test_questions')
       .select('position, marks, question:questions(id, type, stem, options, answer, marks, chapter_code, images, source_ref, question_number, mark_scheme, explanation, answer_layout, chapter:chapters(name), paper:papers(code))')
       .eq('test_id', a.test.id).order('position'));
-    const done = rows.filter((r) => r.best);
+    const done = rows.filter((r) => r.best && !r.best.on_paper);   // on paper: only a total
     if (!tqs.length) { clear(box).append(h('p', { class: 'muted' }, 'This test has no questions.')); return; }
     if (!done.length) { clear(box).append(h('p', { class: 'muted' }, 'Shows up once students submit.')); return; }
 
@@ -68,7 +69,7 @@ export async function itemAnalysisCard(a, rows) {
     const lost = [];
     for (const r of done) {
       const ans = r.best.answers?.[qid];
-      const empty = ans === undefined || ans === null || String(ans).trim() === '';
+      const empty = !hasAnswer(ans);
       if (empty) blank++;
       if (qq.type === 'mcq') { const k = empty ? '—' : String(ans).trim().toUpperCase(); picks[k] = (picks[k] || 0) + 1; }
       const sc = r.best.item_scores?.[qid];

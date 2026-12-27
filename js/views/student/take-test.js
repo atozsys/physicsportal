@@ -2,6 +2,8 @@ import { rpc } from '../../supa.js';
 import { h, clear, toast, errorToast, confirmBox, add } from '../../ui.js';
 import { renderQuestion } from '../../render.js';
 import { flagButton } from '../../flags.js';
+import { splitParts, asParts, hasAnswer } from '../../parts.js';
+import { handInOnPaper } from './home.js';
 
 export default async function takeTest(root, { params }) {
   const id = params.id;
@@ -13,6 +15,10 @@ export default async function takeTest(root, { params }) {
   try { local = JSON.parse(localStorage.getItem(key) || '{}'); } catch (_) { /* ignore */ }
   const answers = { ...(paper.attempt.answers || {}), ...local };
   const qs = paper.questions;
+  const written = (qq) => qq.type !== 'mcq';
+  qs.filter(written).forEach((qq) => { if (answers[qq.id]) answers[qq.id] = asParts(answers[qq.id], splitParts(qq)); });
+  // Empty answers: a multiple choice question, or one part of a written one.
+  const empties = (qq) => (written(qq) ? splitParts(qq).filter((p) => !hasAnswer(answers[qq.id]?.[p.key])).length : Number(!answers[qq.id]));
   let current = 0;
   let dirty = false;
   let submitting = false;
@@ -24,7 +30,7 @@ export default async function takeTest(root, { params }) {
 
   function drawNav() {
     clear(nav).append(qs.map((qq, i) => h('button', {
-      class: `q-dot ${answers[qq.id] ? 'done' : ''} ${i === current ? 'current' : ''}`,
+      class: `q-dot ${!empties(qq) ? 'done' : hasAnswer(answers[qq.id]) ? 'part' : ''} ${i === current ? 'current' : ''}`,
       onclick: () => { current = i; draw(); }, 'aria-label': `Question ${i + 1}`,
     }, String(i + 1))));
   }
@@ -32,10 +38,14 @@ export default async function takeTest(root, { params }) {
     const qq = qs[current];
     clear(stage).append(
       renderQuestion(qq, {
-        number: current + 1, answer: answers[qq.id] || '', seed: paper.test.shuffle_choices === false ? null : id,
+        number: current + 1, answer: answers[qq.id] || (written(qq) ? {} : ''), seed: paper.test.shuffle_choices === false ? null : id,
         flag: flagButton(qq, { place: 'test', label: `${paper.test.title} · Q${current + 1}`, attemptId: id }),
         onPick: (label) => { answers[qq.id] = label; changed(); draw(); },
-        onType: (text) => { answers[qq.id] = text; changed(); drawNav(); },
+        onPart: written(qq) ? (part, text) => {
+          const mine = { ...answers[qq.id], [part]: text }; if (!text.trim()) delete mine[part];
+          if (Object.keys(mine).length) answers[qq.id] = mine; else delete answers[qq.id];
+          changed(); drawNav();
+        } : null,
       }),
       h('div', { class: 'actions split' },
         h('button', { class: 'btn ghost', disabled: current === 0 || null, onclick: () => { current--; draw(); } }, '‹ Previous'),
@@ -67,8 +77,8 @@ export default async function takeTest(root, { params }) {
   async function submit(auto) {
     if (submitting) return;
     if (!auto) {
-      const blank = qs.filter((qq) => !answers[qq.id]).length;
-      if (!(await confirmBox(blank ? `You have ${blank} unanswered question(s). Submit anyway?` : 'Submit your answers? You cannot change them afterwards.', { okText: 'Submit' }))) return;
+      const blank = qs.reduce((n, qq) => n + empties(qq), 0);
+      if (!(await confirmBox(blank ? `${blank} answer${blank === 1 ? ' is' : 's are'} still empty. Submit anyway?` : 'Submit your answers? You cannot change them afterwards.', { okText: 'Submit' }))) return;
     }
     submitting = true;
     try {
@@ -97,7 +107,8 @@ export default async function takeTest(root, { params }) {
       h('div', h('h1', paper.test.title), paper.test.description ? h('p', { class: 'muted' }, paper.test.description) : null),
       h('div', { class: 'test-head-side' }, timer, saveState, h('button', { class: 'btn', onclick: () => submit(false) }, 'Submit'))),
     nav, stage,
-    h('p', { class: 'muted small' }, 'Your answers save automatically. You can leave and come back before the deadline.'));
+    h('p', { class: 'muted small' }, 'Your answers save automatically. You can leave and come back before the deadline.'),
+    paper.test.answer_mode === 'either' ? h('p', { class: 'small' }, 'Did you do this test on paper? ', h('button', { class: 'link', onclick: () => handInOnPaper(paper.attempt.assignment_id, paper.test.title, () => { submitting = true; clearInterval(tick); localStorage.removeItem(key); }) }, 'I handed it in on paper')) : null);
   if (!qs.length) { clear(stage).append(h('div', { class: 'empty' }, 'This test has no questions yet. Please tell your teacher.')); return; }
   draw();
 }

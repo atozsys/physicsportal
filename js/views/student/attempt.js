@@ -32,14 +32,16 @@ export default async function attempt(root, { params, session }) {
   if (a.status === 'in_progress') { location.replace(`#/me/take/${id}`); return; }
   const rel = paper.release || { report: true, detail: 'full', solutions: paper.revealed };
 
+  const solved = () => buildSolvedPaper(paper, { extra: (qq, i) => h('div', { class: 'actions' },
+    h('button', { class: 'link small', onclick: (e) => flagDialog(qq, { place: 'review', label: `${paper.test.title} · Q${i + 1}`, attemptId: id }, () => { e.target.textContent = '⚑ Reported'; }) }, '⚑ Report a problem'),
+    a.on_paper ? null : h('button', { class: 'link small', onclick: () => requestDialog(session, { kinds: ['marking', 'question'], kind: 'marking', attemptId: id, questionId: qq.id, testId: paper.test.id, subject: `${paper.test.title} · Q${i + 1}`, title: `Question ${i + 1}` }) }, 'Ask for a review of my marks')) });
   add(root,
     pageHead(paper.test.title, `Attempt #${a.attempt_no} · submitted ${fmtDate(a.submitted_at)}`,
       ...exportButtons(paper, comments),
-      h('button', { class: 'btn ghost', onclick: () => requestDialog(session, { kinds: ['retest', 'score_review', 'marking'], kind: 'retest', attemptId: id, testId: paper.test.id, subject: paper.test.title, title: 'Ask about this test' }) }, 'Request retest / review')),
+      h('button', { class: 'btn ghost', onclick: () => requestDialog(session, { kinds: ['retest', 'score_review', 'marking'], kind: 'score_review', attemptId: id, testId: paper.test.id, subject: paper.test.title, title: 'Ask about this test' }) }, 'Ask for a review or retest')),
     card(h('span', 'Your report ', statusBadge(a.status)), buildReport(paper, { comments })),
-    h('div', { class: 'rp-tabs' }, h('h2', rel.solutions ? 'Solved paper' : 'Your answers')),
-    buildSolvedPaper(paper, { extra: (qq, i) => h('div', { class: 'actions' },
-      h('button', { class: 'link small', onclick: (e) => flagDialog(qq, { place: 'review', label: `${paper.test.title} · Q${i + 1}`, attemptId: id }, () => { e.target.textContent = '⚑ Reported'; }) }, '⚑ Report a problem'),
-      h('button', { class: 'link small', onclick: () => requestDialog(session, { kinds: ['marking', 'question'], kind: 'marking', attemptId: id, questionId: qq.id, testId: paper.test.id, subject: `${paper.test.title} · Q${i + 1}`, title: `Question ${i + 1}` }) }, 'Query my marks')) }),
+    // Done on paper: the mark is what counts; the questions stay folded away.
+    a.on_paper ? (rel.solutions ? h('details', { class: 'paper-only' }, h('summary', 'Questions with answers'), solved()) : null)
+      : [h('div', { class: 'rp-tabs' }, h('h2', rel.solutions ? 'Solved paper' : 'Your answers')), solved()],
   );
 }

@@ -5,6 +5,7 @@
 //   \( ... \), \[ ... \] -> KaTeX maths
 import { h } from './ui.js';
 import { imageUrl } from './supa.js';
+import { partBlocks } from './parts.js';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -212,6 +213,7 @@ export const shownLabel = (q, label, seed) => (label ? shuffledView(q, seed).sho
 // Full question block used in previews, tests and reviews.
 // opts: {number, answer (student's), showKey, onPick(label), disabled, awarded,
 //        seed (attempt/quiz id: shuffles the choices for that attempt),
+//        onPart(key, text), marking, partTools: written questions, see parts.js,
 //        flag (a Node, e.g. flags.flagButton(), shown at the right of the header)}
 export function renderQuestion(q, opts = {}) {
   if (opts.seed) q = shuffledView(q, opts.seed).q;
@@ -221,7 +223,8 @@ export function renderQuestion(q, opts = {}) {
     h('span', { class: 'q-marks' }, `${q.marks ?? 1} mark${Number(q.marks) === 1 ? '' : 's'}`),
     opts.awarded !== undefined && opts.awarded !== null ? h('span', { class: `q-awarded ${Number(opts.awarded) > 0 ? 'good' : 'bad'}` }, `${opts.awarded} awarded`) : null,
     opts.flag || null));
-  box.append(renderRich(q.stem, q.images, { placeLeftovers: true }));
+  const written = q.type !== 'mcq' && (opts.onPart || opts.partTools || opts.answer !== undefined);
+  box.append(written ? partBlocks(q, opts) : renderRich(q.stem, q.images, { placeLeftovers: true }));
 
   if (q.type === 'mcq') {
     const list = h('div', { class: 'options', role: opts.onPick ? 'radiogroup' : null });
@@ -237,14 +240,6 @@ export function renderQuestion(q, opts = {}) {
       list.append(el);
     }
     box.append(list);
-  } else if (opts.onType) {
-    const ta = h('textarea', { class: 'answer-box', rows: 6, placeholder: 'Type your answer. Show your working.', disabled: opts.disabled || null });
-    ta.value = opts.answer || '';
-    ta.addEventListener('input', () => opts.onType(ta.value));
-    box.append(ta);
-  } else if (opts.answer !== undefined) {
-    box.append(h('div', { class: 'student-answer' }, h('div', { class: 'muted small' }, 'Answer given'),
-      h('div', { class: 'pre' }, opts.answer || '(no answer)')));
   }
 
   if (opts.showKey && q.type === 'structured' && Array.isArray(q.mark_scheme) && q.mark_scheme.length) {

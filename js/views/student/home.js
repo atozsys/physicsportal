@@ -1,5 +1,5 @@
 import { sb, q, rpc } from '../../supa.js';
-import { h, card, pageHead, fmtDate, scoreText, statusBadge, errorToast, stat, pct, badge, add } from '../../ui.js';
+import { h, card, pageHead, fmtDate, scoreText, statusBadge, errorToast, toast, confirmBox, stat, pct, badge, add } from '../../ui.js';
 import { myAssignments, myClassStatus, joinCodeCard } from './common.js';
 import { loadMine, isUnread } from '../../notices.js';
 import { noticeCard } from './notices.js';
@@ -13,6 +13,16 @@ export async function startTest(assignmentId) {
   } catch (e) { errorToast(e); }
 }
 
+// Work done with pen and paper: the teacher gets the sheet and enters the mark here.
+export async function handInOnPaper(assignmentId, title, onDone) {
+  if (!(await confirmBox(`Have you given your answer sheet for “${title}” to your teacher? After this you cannot answer it online.`, { okText: 'Yes, handed in' }))) return;
+  try {
+    const id = await rpc('submit_on_paper', { p_assignment: assignmentId });
+    onDone?.();
+    toast('Marked as handed in on paper'); location.hash = `#/me/attempts/${id}`;
+  } catch (e) { errorToast(e); }
+}
+
 function dueText(a) {
   if (a.notYet) return `Opens ${fmtDate(a.open_at)}`;
   if (!a.due_at) return 'No deadline';
@@ -23,7 +33,9 @@ function dueText(a) {
 }
 
 export function assignmentCard(a) {
-  const action = a.open
+  const onPaper = a.answer_mode === 'paper' || a.answer_mode === 'either';
+  const paperBtn = onPaper && a.canStart ? h('button', { class: `btn ${a.answer_mode === 'paper' ? '' : 'ghost'}`, onclick: () => handInOnPaper(a.id, a.test?.title || 'Test') }, '✍️ I handed it in on paper') : null;
+  const action = a.answer_mode === 'paper' ? null : a.open
     ? h('button', { class: 'btn', onclick: () => { location.hash = `#/me/take/${a.open.id}`; } }, 'Continue')
     : a.canStart
       ? h('button', { class: 'btn', onclick: () => startTest(a.id) }, a.done.length ? 'Try again' : 'Start')
@@ -33,12 +45,13 @@ export function assignmentCard(a) {
       h('div', { class: 'task-title' }, a.test?.title || 'Test'),
       h('div', { class: 'muted small' }, dueText(a),
         a.test?.time_limit_minutes ? ` · ${a.test.time_limit_minutes} min` : '',
+        a.answer_mode === 'paper' ? ' · on paper' : a.answer_mode === 'either' ? ' · online or on paper' : '',
         a.max_attempts > 1 ? ` · ${a.attempts.length}/${a.max_attempts} attempts used` : ''),
       a.note ? h('div', { class: 'small' }, a.note) : null),
     h('div', { class: 'task-side' },
-      a.latest ? h('a', { href: `#/me/attempts/${a.latest.id}`, class: 'task-score' }, statusBadge(a.latest.status), ' ', a.latest.report_ready === false ? h('span', { class: 'muted small' }, 'Result not released yet') : scoreText(a.latest)) : null,
-      action,
-      !action && !a.latest ? badge(a.notYet ? 'Not open yet' : 'Missed', a.notYet ? '' : 'bad') : null));
+      a.latest ? h('a', { href: `#/me/attempts/${a.latest.id}`, class: 'task-score' }, a.latest.on_paper ? '✍️ ' : '', statusBadge(a.latest.status), ' ', a.latest.on_paper && a.latest.status === 'submitted' ? null : a.latest.report_ready === false ? h('span', { class: 'muted small' }, 'Result not released yet') : scoreText(a.latest)) : null,
+      action, paperBtn,
+      !action && !paperBtn && !a.latest ? badge(a.notYet ? 'Not open yet' : 'Missed', a.notYet ? '' : 'bad') : null));
 }
 
 export default async function home(root, { session, query }) {

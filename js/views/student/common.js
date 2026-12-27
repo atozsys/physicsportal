@@ -16,7 +16,7 @@ export async function myAttempts(userId) {
 // All assignments for the logged-in student with their attempts.
 export async function myAssignments(userId) {
   const [assignments, attempts] = await Promise.all([
-    q(sb.from('assignments').select('id, test_id, open_at, due_at, max_attempts, note, test:tests(id, title, description, time_limit_minutes)').order('due_at', { ascending: true, nullsFirst: false })),
+    q(sb.from('assignments').select('id, test_id, open_at, due_at, max_attempts, note, answer_mode, test:tests(id, title, description, time_limit_minutes)').order('due_at', { ascending: true, nullsFirst: false })),
     myAttempts(userId).then((rows) => rows.slice().sort((x, y) => x.attempt_no - y.attempt_no)),
   ]);
   const now = Date.now();

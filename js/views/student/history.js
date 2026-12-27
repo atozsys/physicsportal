@@ -26,9 +26,9 @@ export default async function history(root, { session }) {
   add(root, 
     pageHead('My results', 'Every online test you have taken.'),
     card('Online tests', table([
-      { label: 'Test', render: (a) => h('strong', a.test_title || a.test?.title) },
+      { label: 'Test', render: (a) => h('div', h('strong', a.test_title || a.test?.title), a.on_paper ? h('span', { class: 'badge' }, '✍️ On paper') : null) },
       { label: 'Attempt', render: (a) => `#${a.attempt_no}` },
-      { label: 'Score', render: (a) => (a.status !== 'in_progress' && a.report_ready === false ? h('span', { class: 'muted' }, 'Not released yet') : scoreText(a)) },
+      { label: 'Score', render: (a) => (a.status !== 'in_progress' && a.report_ready === false && !(a.on_paper && a.status === 'submitted') ? h('span', { class: 'muted' }, 'Not released yet') : scoreText(a)) },
       { label: 'Status', render: (a) => statusBadge(a.status) },
       { label: 'Completed', render: (a) => fmtDate(a.submitted_at) },
     ], attempts, { empty: 'No tests taken yet.', onRow: (a) => { location.hash = a.status === 'in_progress' ? `#/me/take/${a.id}` : `#/me/attempts/${a.id}`; } })),

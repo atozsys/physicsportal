@@ -16,7 +16,7 @@ export default async function studentDetail(root, { params, session }) {
   ]);
   if (!p) { add(root, pageHead('Student not found'), h('p', 'This student does not exist or is not in your classes.')); return; }
 
-  const done = attempts.filter((a) => a.status !== 'in_progress' && a.max_score);
+  const done = attempts.filter((a) => a.status !== 'in_progress' && a.max_score && a.score !== null);
   const avg = done.length ? done.reduce((s, a) => s + Number(a.score || 0) / Number(a.max_score), 0) / done.length : null;
 
   const commentList = h('div', { class: 'comments' });

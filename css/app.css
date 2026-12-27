@@ -331,13 +331,14 @@ button.option:hover:not(:disabled) { box-shadow: var(--glow); }
 .q-nav { display: flex; flex-wrap: wrap; gap: .35rem; margin-bottom: 1rem; }
 .q-dot { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised); color: var(--ink); cursor: pointer; font-weight: 600; }
 .q-dot.done { background: var(--accent-soft); border-color: var(--accent); color: var(--accent); }
+.q-dot.part { border-color: var(--accent); border-style: dashed; }
 .q-dot.current { outline: 2px solid var(--accent); outline-offset: 1px; }
 .stage > * + * { margin-top: 1rem; }
 .tasks { display: flex; flex-direction: column; gap: .6rem; }
 .task { display: flex; justify-content: space-between; align-items: center; gap: 1rem; padding: .8rem 1rem; border: 1px solid var(--line); border-radius: 10px; flex-wrap: wrap; }
 .task.closed { opacity: .75; }
 .task-title { font-weight: 700; }
-.task-side { display: flex; align-items: center; gap: .75rem; }
+.task-side { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; }
 .task-score { color: var(--ink); font-weight: 600; font-size: .9rem; }
 .score-bar { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
 .review-q { margin-bottom: 1rem; }
@@ -345,7 +346,13 @@ button.option:hover:not(:disabled) { box-shadow: var(--glow); }
 .mark-row { padding: .5rem 1.15rem; background: var(--raised); border: 1px solid var(--line); border-top: 0; border-radius: 0 0 var(--radius) var(--radius); }
 .review-q .question { border-radius: var(--radius) var(--radius) 0 0; }
 .review-q > .actions { padding: .3rem .2rem; }
+.q-part + .q-part { margin-top: 1rem; padding-top: .8rem; border-top: 1px dashed var(--line); }
+.part-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-top: .5rem; padding: .5rem .7rem; border-radius: 8px; border: 1px solid var(--line); }
+.part-tools .part-note { flex: 1 1 200px; width: auto; min-width: 0; }
+.part-mark { display: flex; flex-wrap: wrap; align-items: baseline; gap: .7rem; margin-top: .4rem; } .part-mark b.good { color: var(--good); } .part-mark b.warn { color: var(--warn); } .part-mark b.bad { color: var(--bad); }
+.mark-bar .btn:first-of-type { margin-left: auto; }
 .mark-input { width: 80px; display: inline-block; }
+.paper-only > summary { cursor: pointer; font-weight: 600; color: var(--accent); margin-bottom: .8rem; }
 
 /* ---------- Comments, requests, timeline ---------- */
 .comments > * + * { margin-top: .6rem; }

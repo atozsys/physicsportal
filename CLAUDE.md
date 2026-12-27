@@ -9,6 +9,7 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - `js/config.js`: Supabase URL and publishable key. Never add a secret/service_role key.
 - `js/render.js`: question rendering (figures, tables, KaTeX)
 - `js/report.js`: test result reports and PDF export
+- `js/parts.js`: written questions part by part: answers, marks and notes for (a), (b)(i)...; tests done on paper have only a total (SQL 0025)
 - `js/course/*.js`: course pages, editor, Canvas import/export, diagrams (`diagrams.js` is large, so search it with grep instead of reading it whole)
 - `js/paper/*.js`: question paper maker engine (`model.js` data and formats, `pages.js` print pages, `word.js` .docx files); the editor is `js/views/paper.js`; `online.js` turns a paper into an online test and back (staff)
 - `js/views/staff/tests.js`: "Tests & papers", one list of online tests (database) and papers to print (browser); `js/views/staff/papers.js`: past papers by year

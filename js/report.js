@@ -3,6 +3,7 @@
 // which already hides whatever the test's release settings do not allow yet.
 import { h, fmtDate, fmtNum, pct, toast } from './ui.js';
 import { renderQuestion, shownLabel } from './render.js';
+import { hasAnswer } from './parts.js';
 
 // Seed for the choice order this attempt was shown (null = original order).
 export const paperSeed = (paper) => (paper?.test?.shuffle_choices === false ? null : paper?.attempt?.id || null);
@@ -45,6 +46,7 @@ function whenText(rule, release) {
 export function releaseNote(paper) {
   const r = paper.release;
   if (!r || paper.attempt.status === 'in_progress') return null;
+  if (paper.attempt.on_paper && paper.attempt.status !== 'marked') return 'You did this test on paper. Your score will show here once your teacher has entered it.';
   if (!r.report) {
     const w = r.report_rule === 'after_submit' ? null : whenText(r.report_rule, r).replace('them', 'it');
     return `Your score and report will be shown ${w || 'soon'}.`;
@@ -69,7 +71,7 @@ function duration(a) {
 // Per-question outcome: correct | partial | wrong | blank | unmarked | hidden
 export function outcome(q, a) {
   const answer = a.answers?.[q.id];
-  const given = answer !== undefined && answer !== null && String(answer).trim() !== '';
+  const given = hasAnswer(answer);
   const got = a.item_scores?.[q.id];
   if (got === undefined || got === null) return { kind: given ? (a.status === 'submitted' && q.type !== 'mcq' ? 'unmarked' : 'hidden') : 'blank', got: null, given };
   const g = Number(got); const max = Number(q.marks) || 0;
@@ -110,7 +112,7 @@ function docHeader(paper, kind) {
       paper.class ? h('div', h('dt', 'Class'), h('dd', paper.class)) : null,
       h('div', h('dt', 'Attempt'), h('dd', `#${a.attempt_no}`)),
       h('div', h('dt', 'Submitted'), h('dd', fmtDate(a.submitted_at))),
-      h('div', h('dt', 'Time taken'), h('dd', duration(a), paper.test.time_limit_minutes ? ` of ${paper.test.time_limit_minutes} min` : ''))));
+      a.on_paper ? h('div', h('dt', 'Done'), h('dd', 'On paper')) : h('div', h('dt', 'Time taken'), h('dd', duration(a), paper.test.time_limit_minutes ? ` of ${paper.test.time_limit_minutes} min` : ''))));
 }
 
 function bar(fraction) {
@@ -141,8 +143,8 @@ export function buildReport(paper, { comments = [], print = false } = {}) {
       full && sum.partial ? h('div', h('b', sum.partial), h('span', 'part marks')) : null,
       full ? h('div', h('b', sum.wrong), h('span', 'wrong')) : null,
       full ? h('div', h('b', sum.blank), h('span', 'not answered')) : null,
-      sum.unmarked ? h('div', h('b', sum.unmarked), h('span', 'awaiting marking')) : null,
-      h('div', { class: 'rp-time' }, h('b', sum.time), h('span', 'time taken')),
+      sum.unmarked && !a.on_paper ? h('div', h('b', sum.unmarked), h('span', 'awaiting marking')) : null,
+      a.on_paper ? h('div', h('b', '✍️'), h('span', 'done on paper')) : h('div', { class: 'rp-time' }, h('b', sum.time), h('span', 'time taken')),
       print ? null : h('div', h('b', `#${a.attempt_no}`), h('span', 'attempt')))));
 
   if (a.status === 'submitted') wrap.append(h('p', { class: 'rp-note' }, 'Written answers are still being marked, so this score may go up.'));
@@ -171,6 +173,12 @@ export function buildReport(paper, { comments = [], print = false } = {}) {
     }
   }
 
+  const notes = full ? sum.rows.flatMap((r) => Object.entries(a.marking?.[r.q.id]?.notes || {}).map(([k, text]) => ({ r, k, text, got: a.marking[r.q.id].parts?.[k] }))) : [];
+  if (notes.length) {
+    wrap.append(h('h3', { class: 'rp-h' }, 'Feedback on your answers'), h('ul', { class: 'rp-notes' }, notes.map((n) => h('li',
+      h('b', `Q${n.r.n}${n.k === 'all' ? '' : ` ${n.k}`}`), n.got !== undefined ? h('span', { class: 'muted' }, ` · ${fmtNum(n.got)} mark${Number(n.got) === 1 ? '' : 's'}`) : null, ': ', n.text))));
+  }
+
   const visible = comments.filter((c) => c.visible_to_student !== false || !print);
   if (visible.length) {
     wrap.append(h('h3', { class: 'rp-h' }, 'Teacher comments'),
@@ -195,11 +203,11 @@ export function buildSolvedPaper(paper, { print = false, extra } = {}) {
     const o = outcome(q, a);
     const answer = a.answers?.[q.id];
     const node = renderQuestion(q, {
-      number: i + 1, answer: answer ?? (q.type === 'mcq' ? null : ''), showKey: rel.solutions, seed,
+      number: i + 1, answer: a.on_paper ? undefined : answer ?? (q.type === 'mcq' ? null : {}), showKey: rel.solutions, seed, marking: full ? a.marking?.[q.id] : null,
       awarded: full ? a.item_scores?.[q.id] : undefined, schemeOpen: print || q.type === 'structured',
     });
     if (print) node.removeAttribute('id');
-    const line = q.type === 'mcq' ? h('div', { class: `rp-answer ${full ? o.kind : ''}` },
+    const line = q.type === 'mcq' && !a.on_paper ? h('div', { class: `rp-answer ${full ? o.kind : ''}` },
       h('span', 'Your answer: ', h('b', shownLabel(q, answer, seed) || 'none')),
       rel.solutions && q.answer ? h('span', 'Correct answer: ', h('b', shownLabel(q, q.answer, seed))) : null,
       full && o.kind !== 'hidden' ? h('span', { class: 'rp-verdict' }, KIND_MARK[o.kind], ' ', KIND_TEXT[o.kind]) : null) : null;
@@ -252,7 +260,7 @@ export function exportButtons(paper, comments) {
   const rel = paper.release || { report: true, solutions: paper.revealed };
   return [
     rel.report ? h('button', { class: 'btn ghost', onclick: () => printDocs(pdfName(paper, 'Report'), [buildReport(paper, { comments, print: true })]) }, '⤓ Report PDF') : null,
-    h('button', { class: 'btn ghost', onclick: () => printDocs(pdfName(paper, rel.solutions ? 'Solved paper' : 'Answer sheet'), [buildSolvedPaper(paper, { print: true })]) },
+    paper.attempt.on_paper ? null : h('button', { class: 'btn ghost', onclick: () => printDocs(pdfName(paper, rel.solutions ? 'Solved paper' : 'Answer sheet'), [buildSolvedPaper(paper, { print: true })]) },
       rel.solutions ? '⤓ Solved paper PDF' : '⤓ My answers PDF'),
   ];
 }

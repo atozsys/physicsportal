@@ -3,7 +3,7 @@ import { h, card, pageHead, table, fmtDate, scoreText, statusBadge, add } from '
 
 export default async function results(root) {
   const [toMark, assignments] = await Promise.all([
-    q(sb.from('attempts').select('id, submitted_at, score, max_score, status, student:profiles!attempts_student_id_fkey(full_name), test:tests(title)')
+    q(sb.from('attempts').select('id, submitted_at, score, max_score, status, on_paper, student:profiles!attempts_student_id_fkey(full_name), test:tests(title)')
       .eq('status', 'submitted').order('submitted_at')),
     q(sb.from('assignments').select('id, open_at, due_at, max_attempts, test:tests(id, title), batch:batches(name), student:profiles!assignments_student_id_fkey(full_name), attempts(count)')
       .order('created_at', { ascending: false }).limit(200)),
@@ -13,7 +13,7 @@ export default async function results(root) {
     pageHead('Results', 'Review submissions, mark structured answers and see how each class did.'),
     card(`Awaiting marking (${toMark.length})`, table([
       { label: 'Student', render: (r) => r.student?.full_name },
-      { label: 'Test', render: (r) => r.test?.title },
+      { label: 'Test', render: (r) => h('span', r.test?.title, r.on_paper ? h('span', { class: 'badge' }, '✍️ On paper') : null) },
       { label: 'Auto-marked so far', render: scoreText },
       { label: 'Submitted', render: (r) => fmtDate(r.submitted_at) },
       { label: '', render: (r) => statusBadge(r.status) },
