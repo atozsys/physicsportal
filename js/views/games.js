@@ -15,8 +15,8 @@ const save = (k, v) => { try { sessionStorage.setItem(k, JSON.stringify(v)); } c
 const modes = (staff, type) => [
   type === 'buzzer' ? null : { id: 'turns', icon: '🖥️', name: staff ? 'Board: take turns' : 'One screen: take turns', line: staff ? 'One team answers aloud, you click their answer.' : 'Share one computer or tablet and pass it round.' },
   type === 'pass' ? null : { id: 'all', icon: type === 'buzzer' ? '🔔' : '🙋', name: type === 'buzzer' ? (staff ? 'Board: number keys' : 'One screen: number keys') : staff ? 'Board: everyone answers' : 'One screen: everyone answers', line: type === 'buzzer' ? 'Each side has a number key (1 to 8), or its button on the screen.' : staff ? 'Teams hold up A, B, C or D, you enter each one.' : 'Show A, B, C or D with your fingers, then enter them all.' },
-  { id: 'phones', icon: '📱', name: 'Phones: teams', line: inTries(type) ? 'Join with a QR code or link. The first answer from a team counts.' : 'Join with a QR code or link. The team’s most chosen answer counts.' },
-  { id: 'solo', icon: '⚡', name: 'Phones: everyone for themselves', line: staff ? 'Each student plays alone, up to 60.' : 'Each friend on their own phone or laptop, even from home.' },
+  { id: 'phones', icon: '📱', name: 'Own devices: teams', line: inTries(type) ? 'Join on a phone, tablet or laptop (Windows or Mac). The first answer from a team counts.' : 'Join on a phone, tablet or laptop (Windows or Mac). The team’s most chosen answer counts.' },
+  { id: 'solo', icon: '⚡', name: 'Own devices: everyone for themselves', line: staff ? 'Each student plays alone on a phone or laptop, up to 60.' : 'Each friend on their own phone or laptop, even from home.' },
 ].filter(Boolean);
 
 // Questions in tests that are open or not yet given: playing them here would spoil the test.
@@ -39,7 +39,7 @@ export default async function view(root, { session }) {
   const staff = session.profile.role !== 'student'; const myName = (session.profile.full_name || '').trim().split(/\s+/)[0].slice(0, 16);
   const s = { type: 'classic', lives: 0, unit: staff ? 'teams' : 'players', me: !staff, show: !staff, game: 'owl', mode: 'turns', teams: [{ name: 'Team Pink', players: [] }, { name: 'Team Mint', players: [] }], levels: ['igcse1', 'igcse2'], chapters: [], count: 12, difficulty: '', seconds: 45, noPics: false, skipTests: true, calm: matchMedia('(prefers-reduced-motion: reduce)').matches, own: '', onlyOwn: false, ...load(KEY, {}) };
   await loadCss(); const body = h('div', { class: 'gm-setup' }); let cat = { chapters: [] }; let catFor = ''; let classes = null;
-  add(root, pageHead(staff ? 'Class games' : 'Games', `Quiz games ${staff ? 'for the board or for phones' : 'with your friends, on one screen or on phones'}. Just for fun: no names, answers or scores are saved.`, h('a', { class: 'btn ghost', href: '#/play' }, '🔑 Join with a code'), h('button', { type: 'button', class: 'btn', onclick: () => surprise() }, '🎲 Surprise me')), body);
+  add(root, pageHead(staff ? 'Class games' : 'Games', `Quiz games ${staff ? 'for the board, or for phones and laptops' : 'with your friends, on one screen or on your own phones and laptops'}. Just for fun: no names, answers or scores are saved.`, h('a', { class: 'btn ghost', href: '#/play' }, '🔑 Join with a code'), h('button', { type: 'button', class: 'btn', onclick: () => surprise() }, '🎲 Surprise me')), body);
   const NAMES = ['Team Pink', 'Team Mint', 'Team Gold', 'Team Violet', 'Team Blue', 'Team Orange', 'Team Lime', 'Team Purple'];
   const set = (o) => { Object.assign(s, o); save(KEY, s); draw(); };
   const chip = (label, on, fn) => h('button', { type: 'button', class: `px-chip ${on ? 'on' : ''}`, 'aria-pressed': String(!!on), onclick: fn }, label);
@@ -97,7 +97,7 @@ export default async function view(root, { session }) {
       card('2. Choose the rules', h('div', { class: 'gm-tiles' }, TYPES.map((t) => tile(t, s.type === t.id, () => set({ type: t.id }), clash(s.game, t.id)))),
         s.game === 'tug' ? null : h('div', { class: 'ws-row' }, h('span', { class: 'muted small' }, 'Lives'), h('div', { class: 'px-chips' }, [1, 2, 3, 5].map((n) => chip('♥'.repeat(n), lives() === n, () => set({ lives: n })))))),
       card('3. How will you play?', h('div', { class: 'gm-tiles' }, modes(staff, s.type).map((m) => tile(m, s.mode === m.id, () => set({ mode: m.id }), s.game === 'tug' && m.id === 'solo'))),
-        phones() ? [['me', `I am playing too${myName ? `, as ${myName}` : ''} (on this screen)`], ['show', 'Show the animations on the phones too (for friends who cannot see this screen)']].map(([k, label]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s[k] || null, onchange: (e) => { s[k] = e.target.checked; save(KEY, s); } }), label)) : null), ...[teamCard, qCard].filter(Boolean),
+        phones() ? [['me', `I am playing too${myName ? `, as ${myName}` : ''} (on this screen)`], ['show', 'Show the animations on every device too (for friends who cannot see this screen)']].map(([k, label]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s[k] || null, onchange: (e) => { s[k] = e.target.checked; save(KEY, s); } }), label)) : null), ...[teamCard, qCard].filter(Boolean),
       h('div', { class: 'gm-go' }, go, h('span', { class: 'muted small' }, `Keys: Space = next, A–D = choose an answer${s.type === 'buzzer' && !phones() ? ', 1–8 = buzz' : ''}.`)));
   }
 

@@ -21,7 +21,14 @@ export async function renderPlay(app, codeIn) {
   const look = () => { const t = st?.teams?.find((x) => x.id === (st.players.find((p) => p.id === me.id)?.side || me.side)); if (t) return t; const i = Math.max(0, (st?.players || []).findIndex((p) => p.id === me.id)); return { color: COLORS[i % 8], shape: SHAPES[i % 8] }; };
   const net = playerLink(code, { onMessage, onStatus: (ok) => { if (ok) net.send({ t: 'hello', id: me.id, k: me.k }); } });
   const hello = setInterval(() => { if (!st) { lost += 1; if (lost === 3) message('🔎', 'Looking for the game…', `No answer from game ${code}. Check the code on the big screen.`); net.send({ t: 'hello', id: me.id, k: me.k }); } else if (Date.now() - seenAt > 25000 && st.phase !== 'end') { seenAt = Date.now(); net.send({ t: 'hello', id: me.id, k: me.k }); } }, 2500);
-  const stop = () => { clearInterval(hello); clearInterval(timer); clearTimeout(filmTimer); film?.stop(); net.close(); window.removeEventListener('hashchange', gone); stopOld = null; };
+  // On a laptop: A to E answers, Space buzzes, P passes, R risks it.
+  const keys = (e) => {
+    if (e.ctrlKey || e.metaKey || e.altKey || e.repeat || st?.phase !== 'question' || e.target.matches?.('input,textarea')) return; const k = e.key.toLowerCase();
+    if (e.key === ' ') { const b = box.querySelector('.gm-buzz'); if (b) { e.preventDefault(); b.click(); } return; }
+    if (k === 'p') box.querySelector('.gm-pass')?.click(); else if (k === 'r') box.querySelector('.gm-risk')?.click(); else { const i = (st.q?.options || []).findIndex((o) => o.label.toLowerCase() === k); if (i >= 0) box.querySelectorAll('.gm-card .option')[i]?.click(); }
+  };
+  window.addEventListener('keydown', keys);
+  const stop = () => { window.removeEventListener('keydown', keys); clearInterval(hello); clearInterval(timer); clearTimeout(filmTimer); film?.stop(); net.close(); window.removeEventListener('hashchange', gone); stopOld = null; };
   const gone = () => { if (location.hash.slice(1).split('?')[0] !== `/play/${codeIn}`) stop(); }; window.addEventListener('hashchange', gone); stopOld = stop;
 
   const mySide = () => st.players.find((p) => p.id === me.id)?.side;
@@ -63,8 +70,8 @@ export async function renderPlay(app, codeIn) {
     const head = out ? '💀 You are out. Watch the others!' : !tryGame ? '' : myTurn ? (st.type === 'pass' ? 'Your turn! The first answer from your side counts.' : 'You were first. Answer now!') : st.cur ? `${curName} is answering…` : canBuzz ? '' : 'You had your try. Wait…';
     const bell = canBuzz ? h('button', { type: 'button', class: 'gm-buzz', onclick: () => { bell.classList.add('down'); snd.buzz(); post({ t: 'buzz' }); } }, '🔔 BUZZ!') : null;
     const fire = myTurn && st.type === 'double' ? h('button', { type: 'button', class: 'gm-risk', 'aria-pressed': 'false', onclick: () => { risk = !risk; fire.classList.toggle('on', risk); fire.setAttribute('aria-pressed', String(risk)); } }, '🔥 Double or nothing') : null;
-    const pass = myTurn && st.type === 'pass' ? h('button', { type: 'button', class: 'gm-btn ghost', onclick: () => post({ t: 'pass' }) }, '↪️ Pass it on') : null;
-    screen('quiz', end ? bar : null, st.note ? h('div', { class: 'gm-note' }, st.note) : null, head ? h('div', { class: 'gm-note strong' }, head) : null, bell, fire, card, pass);
+    const pass = myTurn && st.type === 'pass' ? h('button', { type: 'button', class: 'gm-btn ghost gm-pass', onclick: () => post({ t: 'pass' }) }, '↪️ Pass it on') : null;
+    screen('quiz', end ? bar : null, st.note ? h('div', { class: 'gm-note' }, st.note) : null, head ? h('div', { class: 'gm-note strong' }, head) : null, bell, fire, card, pass, bell || myTurn ? h('p', { class: 'gm-keys' }, bell ? 'Keyboard: Space = buzz' : `Keyboard: A–D = answer${pass ? ', P = pass' : ''}${fire ? ', R = double or nothing' : ''}`) : null);
     if (end) timer = setInterval(() => { const p = Math.max(0, (end - Date.now()) / st.ms); bar.firstChild.style.width = `${p * 100}%`; bar.classList.toggle('hurry', p * st.ms < 5000); if (p <= 0 && !sent) { sent = true; clearInterval(timer); message('⏰', "Time's up!", 'Wait for the answer.'); shown = `question:${st.seq}`; } }, 100);
   }
   // Friends without a big screen: the animation plays on each phone.
