@@ -41,5 +41,6 @@ export function topicsForCourse(levels, dbRows) {
   const alevel = lv.length > 0 && lv.every((l) => l === 'as' || l === 'a2');
   if (!alevel) return dbRows.filter((c) => !is9702Code(c.code));
   const byCode = new Map(dbRows.filter((c) => is9702Code(c.code)).map((c) => [c.code, c]));
-  return TOPICS_9702.map((t) => ({ ...t, ...(byCode.get(t.code) ? { name: byCode.get(t.code).name || t.name } : {}) }));
+  const extra = [...byCode.values()].filter((c) => !TOPICS_9702.some((t) => t.code === c.code));   // topics added in the bank, e.g. A26
+  return [...TOPICS_9702.map((t) => ({ ...t, ...(byCode.get(t.code) ? { name: byCode.get(t.code).name || t.name } : {}) })), ...extra];
 }

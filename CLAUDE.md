@@ -12,7 +12,7 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - `js/parts.js`: written questions part by part: answers, marks and notes for (a), (b)(i)...; tests done on paper have only a total (SQL 0025)
 - `js/course/*.js`: course pages, editor, Canvas import/export, diagrams (`diagrams.js` is large, so search it with grep instead of reading it whole)
 - `js/paper/*.js`: question paper maker engine (`model.js` data and formats, `pages.js` print pages, `word.js` .docx files); the editor is `js/views/paper.js`; `online.js` turns a paper into an online test and back (staff)
-- `js/views/staff/tests.js`: "Tests & papers", one list of online tests (database) and papers to print (browser); `js/views/staff/papers.js`: past papers by year
+- `js/views/staff/tests.js`: "Tests & papers", one list of online tests (database) and papers to print (browser); `js/views/staff/papers.js`: past papers, first a class choice (`?class=igcse` or `alevel`), then by year
 - `js/present.js`: full-screen slides for course pages and papers
 - `js/views/staff/*.js`: admin and teacher pages
 - `js/views/student/*.js`: student pages
