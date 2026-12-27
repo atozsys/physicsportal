@@ -96,7 +96,7 @@ export default async function guestPractice(root, { query }) {
         h('div', { class: 'px-paper-grid' }, shown.map((p) => {
           const on = ps.has(p.code); const n = st.kind === 'mcq' ? p.mcq : p.written;
           return h('button', { type: 'button', class: `px-paper ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => { on ? ps.delete(p.code) : ps.add(p.code); st.papers = [...ps]; setup(); } },
-            h('strong', `${p.session || ''} ${p.year || ''}`.trim() || p.code), h('span', `Paper ${p.paper_number || '?'}${p.variant ? ` · variant ${p.variant}` : ''}`),
+            h('strong', `${p.session || ''} ${p.year || ''}`.trim() || p.code), h('span', `${String(p.code).startsWith('9702') ? 'AS & A Level · ' : ''}Paper ${p.paper_number || '?'}${p.variant ? ` · variant ${p.variant}` : ''}`),
             h('small', { class: 'muted' }, `${n} question${n === 1 ? '' : 's'}`));
         })));
     }
