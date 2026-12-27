@@ -49,6 +49,7 @@ const routes = [
   { path: '/staff/learn/quiz/:id', view: () => import('./views/learn/quiz.js'), roles: STAFF },
   { path: '/staff/sims', view: () => import('./views/sims.js'), roles: STAFF },
   { path: '/staff/sims/:id', view: () => import('./views/sims.js'), roles: STAFF },
+  { path: '/staff/games', view: () => import('./views/staff/games.js'), roles: STAFF },
   { path: '/staff/practice', view: () => import('./views/practice.js'), roles: STAFF },
   { path: '/staff/signups', view: () => import('./views/staff/signups.js'), roles: STAFF },
   { path: '/worksheet', view: () => import('./views/paper.js'), roles: ['admin', 'teacher', 'student'] },
@@ -81,6 +82,7 @@ const NAV = {
     ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
     ['❓ Questions', [['#/staff/questions', 'Question bank'], ['#/staff/papers', 'Past papers'], ['#/staff/import', 'Import']]],
     ['📝 Tests', [['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
+    ['#/staff/games', '🎮 Class games'],
     ['#/staff/requests', '📥 Inbox'],
     ['⚙️ Site', [['#/staff/notices', 'Notices'], ['#/welcome', 'About & help']]],
   ],
@@ -89,6 +91,7 @@ const NAV = {
     ['👥 Students', [['#/staff/students', 'My students'], ['#/staff/batches', 'My classes'], ['#/staff/signups', 'Join requests'], ['#/staff/notices', 'Notices']]],
     ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
     ['📝 Tests', [['#/staff/questions', 'Question bank'], ['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
+    ['#/staff/games', '🎮 Class games'],
     ['#/staff/requests', '📥 Inbox'],
     ['#/welcome', 'About & help'],
   ],
@@ -179,12 +182,20 @@ function maths() {
 }
 
 let renderToken = 0;
+// Joining a class game on a phone: works with or without an account.
+const PLAY = /^#\/play(?:\/([A-Za-z0-9]*))?\/?(?:\?|$)/;
+function showPlay() {
+  const m = location.hash.match(PLAY); if (!m) return false;
+  renderToken++; Promise.all([import('./games/player.js'), maths()]).then(([p]) => p.renderPlay(app, m[1] || '')).catch(errorToast);
+  return true;
+}
 // Logged out: the site root shows the public homepage. Any portal link
 // (#/login, or a bookmarked #/me/...) shows the login card instead.
 // Free pages anyone can open without an account.
 const PUBLIC = /^#\/(dashboard|sims|practice|worksheet)(\/|\?|$)/;
 function showPublic(message) {
   const hash = location.hash;
+  if (!message && showPlay()) return;
   if (!message && PUBLIC.test(hash)) { Promise.all([import('./views/public.js'), /^#\/sims/.test(hash) ? null : maths()]).then(([m]) => m.renderPublic(app, hash)).catch(errorToast); return; }
   if (!message && hash.split('?')[0] === '#/signup') import('./views/signup.js').then((m) => m.renderSignup(app));
   else if (message || (hash.startsWith('#/') && hash !== '#/')) renderLogin(app, message);
@@ -195,6 +206,7 @@ async function router() {
   // (recovery.pending: the new-password screen is up; the client clearing the
   // token from the address bar must not replace it with the homepage.)
   if (!session.profile) { if (!session.user && configured && !recovery.pending) showPublic(); return; }
+  if (showPlay()) return;
   const path = (location.hash.slice(1) || '').split('?')[0] || home().slice(1);
   // Public links (#/dashboard, #/sims, #/practice) open the logged-in version.
   if (path === '/dashboard') { location.replace(home()); return; }
@@ -280,7 +292,7 @@ async function onSession(s) {
     loadStyle();  // universal course style (fonts etc.); not awaited
     clear(app);
     if (!location.hash || location.hash === '#/' || location.hash === '#/login') location.replace(home());
-    shell();
+    if (!PLAY.test(location.hash)) shell();
     router();
   } catch (e) {
     history.replaceState(null, '', '#/login');

@@ -11,6 +11,7 @@ are logged in. Versions are pinned in the file names.
 | `fflate-0.8.2.js` | `fflate@0.8.2` `esm/browser.js` | MIT |
 | `katex/` | `katex@0.19.1` `dist/katex.min.{js,css}`, `contrib/auto-render.min.js`, `fonts/*.woff2` | MIT |
 | `three-0.188.0.js` | `three@0.188.0`: only the parts the 3D simulators use (plus OrbitControls, RoomEnvironment, RoundedBoxGeometry, Reflector), bundled with esbuild (`--format=iife --global-name=THREE --minify`). Loaded only by the simulators that use `sims/kit3d.js` | MIT |
+| `qrcode-generator-2.0.4.js` | `qrcode-generator@2.0.4` `dist/qrcode.mjs`. Loaded only when a class game opens for phones | MIT |
 
 To update one: `npm i <package>@<version>` in a scratch folder, copy (or re-bundle)
 the same file, rename it with the new version, and change the import that uses it
