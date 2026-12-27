@@ -10,6 +10,7 @@ import { h, add, clear, errorToast, toast, select, fmtNum } from '../ui.js';
 import { LEVELS } from '../config.js';
 import { renderQuestion, renderRich, shownLabel, inlineHtml } from '../render.js';
 import { flagButton } from '../flags.js';
+import { paperCode, linkButton, showAddress, startAt } from '../qlink.js';
 import { answerEditor, photoPanel } from '../course/written.js';
 
 const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
@@ -55,6 +56,7 @@ export default async function practice(root, { session, query }) {
 
   // ---------- Setup screen ----------
   function setup() {
+    showAddress();
     if (st.filter === 'test_wrong' && !review?.tested) st.filter = 'all';
     savePrefs(uid, st);
     const s = cat.stats || {};
@@ -250,7 +252,7 @@ export default async function practice(root, { session, query }) {
   // ----- MCQ -----
   function mcqRunner(list, title, opts) {
     if (!list.length) { empty(title, opts.filter); return; }
-    let i = 0; let finished = false;
+    const link = opts.link; let i = startAt(list, opts.q); let finished = false;
     const results = new Map();
     const score = h('div', { class: 'px-score' });
     const dots = h('div', { class: 'q-nav practice-dots' });
@@ -270,12 +272,13 @@ export default async function practice(root, { session, query }) {
       drawTop();
       if (finished) { summary(); return; }
       const qq = list[i]; const r = results.get(qq.id);
+      if (link) showAddress(link, qq.question_number);
       const meta = h('div', { class: 'px-meta' },
         qq.paper ? h('span', `📄 ${qq.paper}${qq.question_number ? ` · Q${qq.question_number}` : ''}`) : null,
         qq.chapter_name ? h('span', `📚 ${qq.chapter_name}`) : null,
         qq.difficulty ? h('span', { class: `px-diff d${qq.difficulty}` }, DIFF[qq.difficulty]) : null,
         qq.mine && !r ? h('span', { class: 'muted' }, `last time ${qq.mine.correct ? '✓ right' : '✗ wrong'}`) : null,
-        fromTestChip(qq));
+        fromTestChip(qq), linkButton(qq.paper, qq.question_number));
       const node = renderQuestion({ ...qq, answer: r?.answer }, {
         number: i + 1, answer: r?.choice || '', showKey: !!r, disabled: !!r, seed: uid,
         flag: flagButton(qq, { place: 'practice', label: pxLabel(qq, i) }),
@@ -309,8 +312,8 @@ export default async function practice(root, { session, query }) {
           h('p', `${right.length} right out of ${results.size} answered${list.length > results.size ? ` (${list.length - results.size} skipped)` : ''}.`),
           h('p', { class: 'muted small' }, '🔒 This score is only for your practice. It does not count anywhere else.'),
           h('div', { class: 'actions' },
-            wrong.length ? h('button', { type: 'button', class: 'btn', onclick: () => mcqRunner(wrong.map((x) => ({ ...x, mine: { correct: false } })), `${title} · try again`, opts) }, `🔁 Try the ${wrong.length} wrong again`) : null,
-            h('button', { type: 'button', class: wrong.length ? 'btn ghost' : 'btn', onclick: () => run(opts, title) }, '⚡ New set'),
+            wrong.length ? h('button', { type: 'button', class: 'btn', onclick: () => mcqRunner(wrong.map((x) => ({ ...x, mine: { correct: false } })), `${title} · try again`, { ...opts, q: null }) }, `🔁 Try the ${wrong.length} wrong again`) : null,
+            h('button', { type: 'button', class: wrong.length ? 'btn ghost' : 'btn', onclick: () => run({ ...opts, q: null }, title) }, link ? '🔁 Whole paper again' : '⚡ New set'),
             h('button', { type: 'button', class: 'btn ghost', onclick: refreshAndSetup }, 'Change topics')))));
       if (p >= 70) cheer(stage);
     }
@@ -320,7 +323,7 @@ export default async function practice(root, { session, query }) {
   // ----- Written -----
   function writtenRunner(list, title, opts) {
     if (!list.length) { empty(title, opts.filter); return; }
-    let i = 0;
+    const link = opts.link; let i = startAt(list, opts.q);
     const dots = h('div', { class: 'q-nav practice-dots' });
     const stage = h('div', { class: 'practice-stage' });
     clear(ui).append(backBar(title, h('span', { class: 'muted small' }, `${list.length} question${list.length === 1 ? '' : 's'}`)), dots, stage);
@@ -334,6 +337,7 @@ export default async function practice(root, { session, query }) {
     async function draw() {
       drawDots();
       const qq = list[i];
+      if (link) showAddress(link, qq.question_number);
       clear(stage).append(h('div', { class: 'loading' }, 'Loading…'));
       let mine = null;
       try { mine = await rpc('practice_my_written', { p_question: qq.id }); } catch (e) { errorToast(e); }
@@ -342,7 +346,7 @@ export default async function practice(root, { session, query }) {
         qq.paper ? h('span', `📄 ${qq.paper}${qq.question_number ? ` · Q${qq.question_number}` : ''}`) : null,
         qq.chapter_name ? h('span', `📚 ${qq.chapter_name}`) : null,
         qq.difficulty ? h('span', { class: `px-diff d${qq.difficulty}` }, DIFF[qq.difficulty]) : null,
-        fromTestChip(qq));
+        fromTestChip(qq), linkButton(qq.paper, qq.question_number));
       const qnode = renderQuestion(qq, { number: i + 1, flag: flagButton(qq, { place: 'practice', label: pxLabel(qq, i) }) });
       const box = h('section', { class: 'wt px-written' });
       clear(stage).append(meta, qnode, box);
@@ -442,20 +446,21 @@ export default async function practice(root, { session, query }) {
 
   // Start straight away from a link, e.g. #/me/practice?go=quick or ?chapter=P3
   const goQ = query?.get('go'); const chQ = query?.get('chapter');
-  const paperQ = query?.get('paper');   // links from the past paper pages
+  const paperQ = paperCode(query?.get('paper')); const numQ = query?.get('q');   // links to a paper or one question (js/qlink.js)
   if (paperQ) {
     if (st.levels.length) { st.levels = []; cat = await rpc('practice_catalog', { p_levels: [] }).catch(() => cat); }
     const p = (cat.papers || []).find((x) => x.code === paperQ);
     Object.assign(st, { by: 'paper', papers: [paperQ], years: [], diff: '', filter: 'all', kind: p && !p.mcq ? 'written' : 'mcq', order: 'paper', count: 40 });
   }
   if (chQ) { st.by = 'topic'; st.chapters = chQ.split(','); st.kind = 'mcq'; }
-  setup();
+  if (!paperQ) setup();
   if (goQ === 'quick') ui.querySelector('.px-quick-btn')?.click();
   else if (goQ === 'mistakes') ui.querySelectorAll('.px-quick-btn')[1]?.click();
   else if (goQ === 'new') ui.querySelectorAll('.px-quick-btn')[2]?.click();
   else if (goQ === 'written') ui.querySelectorAll('.px-quick-btn')[3]?.click();
   else if (goQ === 'tests') ui.querySelector('.px-tests .btn:not([disabled])')?.click();
-  else if (chQ || paperQ) run({ ...st });
+  else if (paperQ) run({ ...st, chapters: [], link: paperQ, q: numQ, count: 100 }, paperQ);
+  else if (chQ) run({ ...st });
 }
 
 // "In Unit test 3: 0/1" on questions that came from a graded test.
