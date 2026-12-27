@@ -78,11 +78,11 @@ export default async function practice(root, { session, query }) {
 
     const quick = h('div', { class: 'px-quick' },
       quickBtn('⚡', 'Quick 10', 'Ten random MCQs from your level', () => run({ ...st, kind: 'mcq', chapters: [], years: [], papers: [], diff: '', filter: 'all', order: 'random', count: 10 }, 'Quick 10')),
-      quickBtn('🔁', 'Fix my mistakes', s.to_redo ? `${s.to_redo} to try again` : 'Nothing to fix yet', () => run({ ...st, kind: 'mcq', chapters: [], years: [], papers: [], diff: '', filter: 'wrong', order: 'random', count: 500 }, 'Fix my mistakes'), !s.to_redo),
+quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
       quickBtn('🆕', 'Something new', 'Questions you have not tried', () => run({ ...st, kind: 'mcq', chapters: [], years: [], papers: [], diff: '', filter: 'new', order: 'random', count: 20 }, 'Something new')),
       quickBtn('✍️', 'Written question', 'Exam-style, with mark scheme', () => run({ ...st, kind: 'written', chapters: [], years: [], papers: [], diff: '', filter: 'new', order: 'random', count: 10 }, 'Written practice')));
 
-    const fromTests = testsSection();
+    const weakTopics = weakSection();
 
     // Builder
     const kindTabs = h('div', { class: 'px-seg', role: 'tablist' },
@@ -153,7 +153,7 @@ export default async function practice(root, { session, query }) {
 
     const startBtn = h('button', { type: 'button', class: 'btn px-start', onclick: () => run({ ...st }) }, '▶ Start practice');
 
-    clear(ui).append(hero, quick, fromTests,
+    clear(ui).append(hero, quick, weakTopics,
       h('section', { class: 'card px-builder' },
         h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '🧭 Build your own practice'), kindTabs),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Level'), levelChips),
@@ -164,35 +164,56 @@ export default async function practice(root, { session, query }) {
       staff ? h('p', { class: 'muted small' }, '👩‍🏫 Teacher view: this is what students see. Your own answers here are saved like a student’s, only for you.') : null);
   }
 
-  // "From your tests": questions lost in graded tests (once results are out)
-  // and the weakest topics across tests and practice.
-  function testsSection() {
-    if (!review || !review.tested) return null;
-    const mcqN = review.mcq || 0; const wN = review.written || 0;
-    const weak = review.weak_topics || [];
-    const runTests = (kind) => run({ ...st, kind, levels: [], chapters: [], years: [], papers: [], diff: '', filter: 'test_wrong', order: 'paper', count: 500 },
-      kind === 'mcq' ? 'Mistakes from my tests' : 'Written mistakes from my tests');
-    return h('section', { class: 'card px-tests' },
-      h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '📝 From your tests'),
-        h('span', { class: 'muted small' }, 'Questions you lost marks on in marked tests. Get one right here and it comes off the list.')),
-      h('div', { class: 'px-tests-grid' },
-        h('div', { class: 'px-tests-fix' },
-          mcqN + wN ? [
-            h('div', { class: 'px-tests-count' }, h('strong', String(mcqN + wN)), h('span', `to fix from ${review.tested} test question${review.tested === 1 ? '' : 's'}`)),
-            h('div', { class: 'actions' },
-              h('button', { type: 'button', class: 'btn', disabled: !mcqN || null, onclick: () => runTests('mcq') }, `🔘 ${mcqN} MCQ${mcqN === 1 ? '' : 's'}`),
-              h('button', { type: 'button', class: wN ? 'btn ghost' : 'btn ghost dim', disabled: !wN || null, onclick: () => runTests('written') }, `✍️ ${wN} written`)),
-          ] : h('div', { class: 'px-tests-count' }, h('strong', '🎉'), h('span', 'Nothing left to fix from your tests.'))),
-        weak.length ? h('div', { class: 'px-weak' },
-          h('div', { class: 'px-label' }, 'Topics to work on'),
-          weak.slice(0, 5).map((t) => h('div', { class: 'px-weak-row' },
-            h('div', { class: 'px-weak-name' }, h('span', { class: 'px-topic-code' }, t.code), ' ', t.name,
-              h('div', { class: 'muted small' }, [
-                t.n_test ? `tests ${Math.round(t.test_score * 100)}% (${t.n_test} Q)` : null,
-                t.n_practice ? `practice ${Math.round(t.practice_score * 100)}% (${t.n_practice} Q)` : null,
-              ].filter(Boolean).join(' · '))),
-            h('span', { class: 'px-bar wide' }, h('span', { style: { width: `${Math.round(t.score * 100)}%` } })),
-            h('button', { type: 'button', class: 'btn small', onclick: () => run({ ...st, kind: 'mcq', levels: [], by: 'topic', chapters: [t.code], years: [], papers: [], diff: '', filter: 'all', order: 'random', count: 20 }, `Weak topic · ${t.name}`) }, 'Practise')))) : null));
+  // The weakest topics across tests and practice.
+  function weakSection() {
+    const weak = review?.weak_topics || [];
+    if (!weak.length) return null;
+    return h('section', { class: 'card px-weak' },
+      h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '📉 Topics to work on')),
+      weak.slice(0, 5).map((t) => h('div', { class: 'px-weak-row' },
+        h('div', { class: 'px-weak-name' }, h('span', { class: 'px-topic-code' }, t.code), ' ', t.name,
+          h('div', { class: 'muted small' }, [
+            t.n_test ? `tests ${Math.round(t.test_score * 100)}% (${t.n_test} Q)` : null,
+            t.n_practice ? `practice ${Math.round(t.practice_score * 100)}% (${t.n_practice} Q)` : null,
+          ].filter(Boolean).join(' · '))),
+        h('span', { class: 'px-bar wide' }, h('span', { style: { width: `${Math.round(t.score * 100)}%` } })),
+        h('button', { type: 'button', class: 'btn small', onclick: () => run({ ...st, kind: 'mcq', levels: [], by: 'topic', chapters: [t.code], years: [], papers: [], diff: '', filter: 'all', order: 'random', count: 20 }, `Weak topic · ${t.name}`) }, 'Practise'))));
+  }
+
+  // ---------- Redo my mistakes ----------
+  // Every question whose last answer was wrong in Practice, or that lost marks in a
+  // marked test and has not been put right since. All levels; each question once.
+  async function mistakes() {
+    showAddress();
+    clear(ui).append(h('div', { class: 'loading' }, 'Finding your mistakes…'));
+    const get = (kind, filter) => rpc('practice_questions', { p_kind: kind, p_levels: [], p_chapters: [], p_papers: [], p_years: [], p_difficulty: null, p_filter: filter, p_order: 'random', p_seed: `${uid}:${Date.now()}`, p_limit: 500 });
+    const both = async (kind) => {
+      const [mine, tests] = await Promise.all([get(kind, 'wrong'), get(kind, 'test_wrong')]);
+      return [...new Map([...mine, ...tests].map((x) => [x.id, x])).values()];   // the test copy knows the test mark
+    };
+    let all;
+    try { const [mcq, written] = await Promise.all([both('mcq'), both('written')]); all = { mcq, written }; } catch (e) { errorToast(e); setup(); return; }
+    window.scrollTo(0, 0);
+    if (!all.mcq.length && !all.written.length) { empty('Redo my mistakes', 'wrong'); return; }
+    let topic = '';
+    const topics = new Map();
+    [...all.mcq, ...all.written].forEach((x) => { const k = x.chapter_code || ''; const t = topics.get(k) || { name: x.chapter_name || 'Other', n: 0 }; t.n++; topics.set(k, t); });
+    const pick = (kind) => all[kind].filter((x) => topic === '' || (x.chapter_code || '-') === topic);
+    const body = h('div');
+    const go = (kind) => (kind === 'mcq' ? mcqRunner : writtenRunner)(pick(kind), 'Redo my mistakes', { mistakes: true });
+    const draw = () => {
+      const m = pick('mcq').length; const w = pick('written').length;
+      clear(body).append(
+        h('div', { class: 'px-tests-count' }, h('strong', String(m + w)), h('span', `question${m + w === 1 ? '' : 's'} to put right`)),
+        h('p', { class: 'muted small' }, 'From practice and from marked tests. A question leaves the list when you get it right (written: when you give yourself full marks).'),
+        topics.size > 1 ? h('div', { class: 'px-chips' }, chipBtn(`All topics · ${all.mcq.length + all.written.length}`, topic === '', () => { topic = ''; draw(); }),
+          [...topics].sort((a, b) => b[1].n - a[1].n).map(([k, t]) => chipBtn(`${t.name} · ${t.n}`, topic === (k || '-'), () => { topic = k || '-'; draw(); }))) : null,
+        h('div', { class: 'actions' },
+          m ? h('button', { type: 'button', class: 'btn', onclick: () => go('mcq') }, `▶ Redo ${m} MCQ${m === 1 ? '' : 's'}`) : null,
+          w ? h('button', { type: 'button', class: m ? 'btn ghost' : 'btn', onclick: () => go('written') }, `✍️ Redo ${w} written`) : null));
+    };
+    draw();
+    clear(ui).append(backBar('Redo my mistakes'), h('section', { class: 'card px-mistakes' }, body));
   }
 
   async function setLevels(levels) {
@@ -313,7 +334,7 @@ export default async function practice(root, { session, query }) {
           h('p', { class: 'muted small' }, '🔒 This score is only for your practice. It does not count anywhere else.'),
           h('div', { class: 'actions' },
             wrong.length ? h('button', { type: 'button', class: 'btn', onclick: () => mcqRunner(wrong.map((x) => ({ ...x, mine: { correct: false } })), `${title} · try again`, { ...opts, q: null }) }, `🔁 Try the ${wrong.length} wrong again`) : null,
-            h('button', { type: 'button', class: wrong.length ? 'btn ghost' : 'btn', onclick: () => run({ ...opts, q: null }, title) }, link ? '🔁 Whole paper again' : '⚡ New set'),
+            h('button', { type: 'button', class: wrong.length ? 'btn ghost' : 'btn', onclick: () => (opts.mistakes ? mistakes() : run({ ...opts, q: null }, title)) }, opts.mistakes ? '🔁 What is left' : link ? '🔁 Whole paper again' : '⚡ New set'),
             h('button', { type: 'button', class: 'btn ghost', onclick: refreshAndSetup }, 'Change topics')))));
       if (p >= 70) cheer(stage);
     }
@@ -455,10 +476,9 @@ export default async function practice(root, { session, query }) {
   if (chQ) { st.by = 'topic'; st.chapters = chQ.split(','); st.kind = 'mcq'; }
   if (!paperQ) setup();
   if (goQ === 'quick') ui.querySelector('.px-quick-btn')?.click();
-  else if (goQ === 'mistakes') ui.querySelectorAll('.px-quick-btn')[1]?.click();
+  else if (goQ === 'mistakes' || goQ === 'tests') mistakes();
   else if (goQ === 'new') ui.querySelectorAll('.px-quick-btn')[2]?.click();
   else if (goQ === 'written') ui.querySelectorAll('.px-quick-btn')[3]?.click();
-  else if (goQ === 'tests') ui.querySelector('.px-tests .btn:not([disabled])')?.click();
   else if (paperQ) run({ ...st, chapters: [], link: paperQ, q: numQ, count: 100 }, paperQ);
   else if (chQ) run({ ...st });
 }
