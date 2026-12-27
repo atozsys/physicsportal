@@ -142,6 +142,12 @@ body.presenting { overflow: hidden; }
 .tp-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .4rem; padding: 0 1rem .9rem; } .tp-actions .badge { margin: 0; } .tp-actions .grow { flex: 1; }
 
 /* Staff: Past papers, year by year */
+.yp-classes { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr)); gap: 1rem; max-width: 900px; }
+.yp-class { --c: #0f766e; display: grid; gap: .3rem; justify-items: start; padding: 1.3rem 1.4rem 1.4rem; border: 1px solid var(--line); border-top: 6px solid var(--c); border-radius: 18px; background: var(--panel-solid); color: var(--ink); text-decoration: none; box-shadow: 0 2px 8px rgba(0, 0, 0, .12); transition: transform .15s, box-shadow .15s; }
+.yp-class.alevel { --c: #6d28d9; } .yp-class.other { --c: #64748b; }
+.yp-class:hover, .yp-class:focus-visible { transform: translateY(-3px); border-color: var(--c); box-shadow: 0 10px 22px rgba(0, 0, 0, .25); }
+.yp-class strong { font-family: var(--font-display); font-size: 1.6rem; line-height: 1.15; } .yp-class-icon { font-size: 2rem; line-height: 1; } .yp-class .yp-n { margin-top: .5rem; font-size: .95rem; }
+.yp-tabs { margin: 0 0 .9rem; } .yp-tabs a { text-decoration: none; }
 .yp-filters { display: grid; grid-template-columns: minmax(0, 1fr); gap: .7rem; }
 .yp-years { display: flex; flex-wrap: wrap; gap: .5rem; }
 .yp-year { display: grid; gap: .1rem; justify-items: center; min-width: 88px; padding: .55rem .8rem; border: 1px solid var(--line); border-radius: 14px; background: var(--raised); color: var(--ink); font: inherit; cursor: pointer; transition: transform .15s; }
@@ -161,4 +167,4 @@ body.presenting { overflow: hidden; }
 .yp-body { display: grid; gap: .15rem; padding: .6rem .8rem .75rem; overflow-wrap: anywhere; } .yp-body strong { font-size: .92rem; } .yp-body small { color: var(--muted); }
 .yp-n { font-size: .82rem; font-weight: 600; } .yp-sticker.empty-paper { opacity: .65; border-style: dashed; }
 @media (max-width: 520px) { .yp-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .6rem; } .yp-years { flex-wrap: nowrap; overflow-x: auto; padding-bottom: .3rem; } .yp-year { flex: none; } .yp-row > .small { min-width: 100%; } .yp-row .px-chips { flex-wrap: nowrap; overflow-x: auto; min-width: 0; } .yp-row .px-chip { flex: none; } }
-@media (prefers-reduced-motion: reduce) { .yp-sticker, .yp-year, .tp-card { transition: none; } .yp-sticker:hover, .yp-year:hover, .tp-card:hover { transform: none; } }
+@media (prefers-reduced-motion: reduce) { .yp-sticker, .yp-year, .yp-class, .tp-card { transition: none; } .yp-sticker:hover, .yp-year:hover, .yp-class:hover, .tp-card:hover { transform: none; } }
