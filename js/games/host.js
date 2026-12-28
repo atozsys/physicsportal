@@ -40,16 +40,19 @@ export function runGame(setup, { onClose, onAgain }) {
   // ---------- frame ----------
   const canvas = h('canvas', { class: 'gm-canvas' });
   const sceneBox = h('div', { class: 'gm-scene' }, canvas);
-  const left = h('div', { class: 'gm-left' }); const foot = h('div', { class: 'gm-foot' });
+  const left = h('div', { class: 'gm-left' }); const foot = h('div', { class: 'gm-foot' }); const turnBox = h('div', { class: 'gm-turnbox' });
+  // During play everything sits in the one bar at the top. The lobby, the results and games where
+  // several teams tap on this screen need a row of their own at the bottom.
+  const placeFoot = (low) => { const at = low ? stage : stage.querySelector('.gm-top'); stage.classList.toggle('low', low); if (foot.parentNode !== at) { if (low) stage.append(foot); else turnBox.after(foot); } };
   const info = h('div', { class: 'gm-info' }); const clock = h('div', { class: 'gm-clock', hidden: true });
   const soundBtn = h('button', { type: 'button', class: 'gm-icon', title: 'Sound', onclick: () => { wake(); setSound(!soundOn()); soundBtn.textContent = soundOn() ? '🔊' : '🔇'; } }, soundOn() ? '🔊' : '🔇');
   const zoom = (d) => { font = Math.max(0.7, Math.min(1.9, font + d)); stage.style.setProperty('--gm-font', font); };
   const stage = h('div', { class: 'gm-stage', role: 'dialog', 'aria-label': game.name },
-    h('header', { class: 'gm-top' }, h('strong', { class: 'gm-title' }, `${game.icon} ${game.name}`, type.id === 'classic' ? null : h('small', ` ${type.icon} ${type.name}`)), info, clock,
-      h('span', { class: 'gm-tools' }, h('button', { type: 'button', class: 'gm-icon', title: 'Smaller text', onclick: () => zoom(-0.1) }, 'A−'), h('button', { type: 'button', class: 'gm-icon', title: 'Bigger text', onclick: () => zoom(0.1) }, 'A+'), soundBtn,
-        h('button', { type: 'button', class: 'gm-icon', title: 'Full screen', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}) }, '⛶'),
+    h('header', { class: 'gm-top' }, h('strong', { class: 'gm-title', title: `${game.name} · ${type.name}` }, `${game.icon} `, h('span', game.name), type.id === 'classic' ? null : h('small', ` ${type.icon}`)), info, clock, turnBox, foot,
+      h('span', { class: 'gm-tools' }, h('details', { class: 'gm-menu' }, h('summary', { class: 'gm-icon', title: 'Text size, sound, full screen' }, '⋯'), h('div', h('button', { type: 'button', class: 'gm-icon', title: 'Smaller text', onclick: () => zoom(-0.1) }, 'A−'), h('button', { type: 'button', class: 'gm-icon', title: 'Bigger text', onclick: () => zoom(0.1) }, 'A+'), soundBtn,
+        h('button', { type: 'button', class: 'gm-icon', title: 'Full screen', onclick: () => (document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen?.())?.catch?.(() => {}) }, '⛶'))),
         h('button', { type: 'button', class: 'gm-icon', title: 'End the game', onclick: () => leave() }, '✕'))),
-    h('div', { class: 'gm-body' }, left, sceneBox), foot);
+    h('div', { class: 'gm-body' }, left, sceneBox));
   document.body.append(stage); document.body.classList.add('gm-open'); goFull();
 
   async function leave() {
@@ -66,13 +69,13 @@ export function runGame(setup, { onClose, onAgain }) {
   const warn = (e) => { if (phase !== 'end') e.preventDefault(); };
   function keys(e) {
     if (closed || document.querySelector('.modal-back') || e.ctrlKey || e.metaKey || e.altKey || e.target.matches?.('input,textarea')) return;
-    if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { if (e.target.matches?.('button') && e.key !== 'ArrowRight' && e.key !== 'PageDown') return; e.preventDefault(); foot.querySelector('.gm-next:not([disabled])')?.click(); } else if (phase === 'question' && /^[a-e]$/i.test(e.key)) pick(e.key.toUpperCase()); else if (phase === 'question' && type.id === 'buzzer' && !phones && /^[1-8]$/.test(e.key)) buzz(g.sides[Number(e.key) - 1]);
+    if ([' ', 'Enter', 'ArrowRight', 'PageDown'].includes(e.key)) { if (e.target.matches?.('button,summary') && e.key !== 'ArrowRight' && e.key !== 'PageDown') return; e.preventDefault(); foot.querySelector('.gm-next:not([disabled])')?.click(); } else if (phase === 'question' && /^[a-e]$/i.test(e.key)) pick(e.key.toUpperCase()); else if (phase === 'question' && type.id === 'buzzer' && !phones && /^[1-8]$/.test(e.key)) buzz(g.sides[Number(e.key) - 1]);
   }
   window.addEventListener('hashchange', close); window.addEventListener('keydown', keys, true); window.addEventListener('beforeunload', warn);
 
   const drawScene = () => { scene?.stop(); scene = createScene(canvas, g, { calm: setup.calm }); };
   const nextBtn = (label, fn, cls = '') => h('button', { type: 'button', class: `gm-btn gm-next ${cls}`, onclick: () => { wake(); fn(); } }, label);
-  const hearts = (s) => (g.game === 'tug' ? `${s.steps}` : `${'♥'.repeat(s.out ? 0 : s.hearts) || 'out'} ${g.game === 'boss' ? `${s.steps} hits` : `${s.steps}/${g.goal}`}`);
+  const hearts = (s) => (g.game === 'tug' ? `${s.steps}` : `${s.out ? 'out' : g.sides.length > 4 ? `${s.hearts}♥` : '♥'.repeat(s.hearts)} ${g.game === 'boss' ? `${s.steps} hits` : `${s.steps}/${g.goal}`}`);
   const current = () => qs[g.asked - (phase === 'reveal' ? 1 : 0)];
 
   // ---------- phones ----------
@@ -125,7 +128,7 @@ export function runGame(setup, { onClose, onAgain }) {
   }
   const qrBox = h('div', { class: 'gm-qrbox' });
   function lobby() {
-    stage.classList.add('lobby'); const chip = (p) => h('button', { type: 'button', class: 'gm-player', title: p.id === me?.id ? 'This is you' : 'Remove this player', onclick: async () => { if (p.id === me?.id) return; if (await confirmBox(`Remove ${p.name} from the game?`, { okText: 'Remove', danger: true })) { banned.add(p.id); players.delete(p.id); lobby(); push(); } } }, p.name);
+    stage.classList.add('lobby'); placeFoot(true); const chip = (p) => h('button', { type: 'button', class: 'gm-player', title: p.id === me?.id ? 'This is you' : 'Remove this player', onclick: async () => { if (p.id === me?.id) return; if (await confirmBox(`Remove ${p.name} from the game?`, { okText: 'Remove', danger: true })) { banned.add(p.id); players.delete(p.id); lobby(); push(); } } }, p.name);
     clear(info).append(online ? '' : 'Connecting…');
     clear(left).append(h('div', { class: 'gm-lobby' }, h('div', { class: 'gm-join' }, h('h2', 'Join on your phone or laptop'), qrBox, h('p', 'Scan, or open'), h('p', { class: 'gm-url' }, joinLink('').replace(/^https?:\/\//, '').replace(/\/$/, '')), h('p', 'and type the code'), h('div', { class: 'gm-code' }, code),
       h('button', { type: 'button', class: 'gm-btn ghost', onclick: () => navigator.clipboard.writeText(joinLink(code)).then(() => toast('Link copied'), () => toast(joinLink(code), 'warn')) }, '🔗 Copy link')),
@@ -212,12 +215,13 @@ export function runGame(setup, { onClose, onAgain }) {
     const bar = !open && verdict ? h('div', { class: `gm-turn gm-verdict ${verdict.good ? 'good' : 'bad'}`, role: 'status' }, h('strong', `${verdict.good ? '✓' : '✗'} ${verdict.text}`), h('span', `Answer: ${q.answer}`), held ? h('em', 'On hold') : h('i', { class: 'gm-wait', style: `animation-duration:${verdict.ms}ms` })) : turn ? h('div', { class: 'gm-turn', style: `--c:${turn.color}` }, badge(turn, 34), h('strong', by ? `${players.get(by)?.name || ''}${solo ? '' : ` · ${turn.name}`}` : turn.name), h('span', type.id === 'buzzer' ? 'You buzzed first. Answer now!' : who ? `${who}, answer for your team!` : phones ? 'is answering…' : 'Your turn!'), turn.out && g.type !== 'knockout' ? h('em', 'A right answer brings you back') : null, double && !phones ? riskBtn(turn.id, 'Double or nothing') : null)
       : open && type.id === 'buzzer' ? h('div', { class: 'gm-turn', style: '--c:#f0a92b' }, h('strong', '🔔 Who is first?'), h('span', phones ? 'Hit the buzzer on your phone or laptop!' : 'Press your number key, or tap your buzzer.')) : null;
     const mineBar = my ? h('div', { class: 'gm-mine' }, type.id === 'buzzer' && !cur ? h('button', { type: 'button', class: 'gm-btn', disabled: tries.some((x) => x.id === my.id) || null, onclick: () => act('buzz') }, '🔔 BUZZ!') : myGo ? [h('b', 'Your answer: click a choice'), double ? riskBtn('me', 'Double or nothing') : null, type.id === 'pass' ? h('button', { type: 'button', class: 'gm-btn ghost', onclick: () => act('pass') }, '↪️ Pass') : null] : h('b', !may(my) ? 'You are out of this game' : myAns ? `Locked in: ${myAns}` : 'Wait for your turn…')) : null;
-    clear(left).append(...[bar, open && note ? h('div', { class: 'gm-note', role: 'status' }, note) : null, mineBar, card].filter(Boolean));
+    placeFoot(!phones && g.style === 'all'); stage.classList.toggle('many', g.sides.length > 2); stage.classList.toggle('lots', g.sides.length > 4); clear(turnBox).append(...[bar].filter(Boolean));
+    clear(left).append(...[open && note ? h('div', { class: 'gm-note', role: 'status' }, note) : null, mineBar, card].filter(Boolean));
     card.scrollTop = top;
     const letters = (s) => h('span', { class: 'gm-letters' }, q.options.map((o) => h('button', { type: 'button', class: picks[s.id] === o.label ? 'on' : '', disabled: picks[s.id] ? true : null, 'aria-label': `${s.name}: ${o.label}`, onclick: () => pick(o.label, s) }, o.label)), double ? riskBtn(s.id) : null);
     const bell = (s, i) => h('button', { type: 'button', class: 'gm-bell', disabled: tries.some((x) => x.id === s.id) || null, 'aria-label': `${s.name} buzzes`, onclick: () => buzz(s) }, `🔔 ${i + 1}`);
     const list = g.sides.length > 10 ? ranking(g).slice(0, 6) : g.sides; const each = open && !phones && g.style === 'all' && !tryGame;
-    clear(foot).append(h('div', { class: 'gm-sides' }, list.map((s, i) => h('div', { class: `gm-side ${turn === s ? 'now' : ''} ${g.type === 'knockout' && s.out ? 'gone' : ''}`, style: `--c:${s.color}` }, badge(s, 22), h('b', s.name), h('span', { class: 'gm-h' }, hearts(s)), each && may(s) ? letters(s) : null, open && !phones && type.id === 'buzzer' && !cur ? bell(s, i) : null))),
+    clear(foot).append(h('div', { class: 'gm-sides' }, list.map((s, i) => h('div', { class: `gm-side ${turn === s ? 'now' : ''} ${g.type === 'knockout' && s.out ? 'gone' : ''}`, style: `--c:${s.color}`, title: `${s.name}: ${hearts(s)}` }, badge(s, 22), h('b', s.name), h('span', { class: 'gm-h' }, hearts(s)), each && may(s) ? letters(s) : null, open && !phones && type.id === 'buzzer' && !cur ? bell(s, i) : null))),
       open && phones ? countChip() : null, ...buttons(turn, open).filter(Boolean));
     if (busy) foot.querySelectorAll('.gm-btn').forEach((b) => { b.disabled = true; });
   }
@@ -250,7 +254,7 @@ export function runGame(setup, { onClose, onAgain }) {
   // Stop on this question, to talk about it.
   function hold() { if (phase !== 'reveal' || held) return; clearTimeout(auto); held = true; draw(); }
   function end() {
-    clearTimeout(auto); phase = 'end'; stage.classList.add('end'); clear(info); clock.hidden = true; push(); const w = g.winners; const rank = ranking(g);
+    clearTimeout(auto); phase = 'end'; stage.classList.add('end'); clear(info); clock.hidden = true; clear(turnBox); placeFoot(true); push(); const w = g.winners; const rank = ranking(g);
     const star = phones && !solo ? [...players.values()].sort((a, b) => b.points - a.points).slice(0, 3).filter((p) => p.points) : [];
     clear(left).append(h('div', { class: 'gm-end' }, h('h2', g.game === 'boss' ? (w.length ? 'Earth is safe!' : 'The asteroid got through') : !w.length ? 'No winner this time' : w.length > 1 ? "It's a tie!" : `${w[0].name} wins!`), h('p', g.game === 'boss' ? (w.length ? 'Great teamwork.' : `${g.boss} of ${g.goal} hits were still needed.`) : w.length ? 'Well played.' : 'Time for a rematch.'),
       h('ol', rank.slice(0, 10).map((s) => h('li', { style: `--c:${s.color}` }, badge(s, 22), h('b', s.name), h('span', `${s.right} of ${s.asked} right`), phones ? h('span', `${s.points} pts`) : null))),
