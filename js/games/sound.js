@@ -35,7 +35,7 @@ export const play = {
   question: () => [392, 523, 659].forEach((f, i) => tone(f, i * 0.09, 0.25, { type: 'triangle', vol: 0.25 })),
   drum: () => { for (let i = 0; i < 16; i++) noise(i * 0.05, 0.06, { vol: 0.08 + i * 0.015, freq: 220, q: 2 }); },
   right: () => [523, 659, 784, 1047].forEach((f, i) => { tone(f, i * 0.08, 0.35, { type: 'triangle', vol: 0.3 }); tone(f * 2, i * 0.08, 0.2, { vol: 0.08 }); }),
-  wrong: () => { [311, 294, 277, 208].forEach((f, i) => tone(f, i * 0.2, i === 3 ? 0.8 : 0.22, { type: 'sawtooth', vol: 0.2, to: i === 3 ? 150 : null })); },
+  wrong: () => { [311, 294, 277, 208].forEach((f, i) => tone(f, i * 0.12, i === 3 ? 0.4 : 0.14, { type: 'triangle', vol: 0.22, to: i === 3 ? 150 : null })); },
   green: () => [660, 880].forEach((f, i) => tone(f, i * 0.12, 0.2, { type: 'square', vol: 0.12 })),
   red: () => { tone(130, 0, 0.7, { type: 'sawtooth', vol: 0.35, to: 90 }); noise(0, 0.3, { freq: 300, vol: 0.3 }); },
   zap: () => { tone(1800, 0, 0.35, { type: 'sawtooth', vol: 0.25, to: 120 }); noise(0, 0.4, { freq: 3000, to: 400, vol: 0.4 }); },
@@ -56,7 +56,7 @@ export const play = {
   coin: () => { tone(988, 0, 0.07, { type: 'square', vol: 0.1 }); tone(1319, 0.07, 0.25, { type: 'square', vol: 0.1 }); },
   boom: () => { noise(0, 0.6, { freq: 200, to: 60, vol: 0.7, q: 0.6 }); tone(90, 0, 0.5, { to: 35, vol: 0.6 }); },
   win: () => {
-    [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { const t = [0, 0.13, 0.26, 0.4, 0.62, 0.84, 0.98, 1.12][i]; tone(f, t, i === 7 ? 1.2 : 0.22, { type: 'square', vol: 0.14 }); tone(f / 2, t, i === 7 ? 1.2 : 0.22, { type: 'triangle', vol: 0.3 }); });
+    [523, 523, 523, 659, 784, 659, 784, 1047].forEach((f, i) => { const t = [0, 0.13, 0.26, 0.4, 0.62, 0.84, 0.98, 1.12][i]; tone(f, t, i === 7 ? 1.2 : 0.22, { type: 'triangle', vol: 0.2 }); tone(f / 2, t, i === 7 ? 1.2 : 0.22, { type: 'triangle', vol: 0.3 }); });
     noise(1.1, 1.8, { type: 'highpass', freq: 2500, vol: 0.14 });
   },
 };

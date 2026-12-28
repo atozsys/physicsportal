@@ -7,6 +7,7 @@
 // results, reports, the gradebook or course points.
 import { rpc } from '../supa.js';
 import { h, add, clear, errorToast, toast, select, fmtNum } from '../ui.js';
+import { gamesStrip } from '../games/strip.js';
 import { LEVELS } from '../config.js';
 import { renderQuestion, renderRich, shownLabel, inlineHtml } from '../render.js';
 import { flagButton } from '../flags.js';
@@ -153,7 +154,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
 
     const startBtn = h('button', { type: 'button', class: 'btn px-start', onclick: () => run({ ...st }) }, '▶ Start practice');
 
-    clear(ui).append(hero, quick, weakTopics,
+    clear(ui).append(hero, quick, gamesStrip(session, { few: true }), weakTopics,
       h('section', { class: 'card px-builder' },
         h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '🧭 Build your own practice'), kindTabs),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Level'), levelChips),

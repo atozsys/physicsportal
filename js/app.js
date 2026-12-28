@@ -193,7 +193,7 @@ function showPlay() {
 // Logged out: the site root shows the public homepage. Any portal link
 // (#/login, or a bookmarked #/me/...) shows the login card instead.
 // Free pages anyone can open without an account.
-const PUBLIC = /^#\/(dashboard|sims|practice|worksheet)(\/|\?|$)/;
+const PUBLIC = /^#\/(dashboard|sims|practice|games|worksheet)(\/|\?|$)/;
 function showPublic(message) {
   const hash = location.hash;
   if (!message && showPlay()) return;

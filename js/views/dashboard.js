@@ -13,7 +13,7 @@ export function featureTiles(mine) {
   return h('div', { class: 'quick-tiles' }, [
     [`${base}/practice`, '🎯', 'Practice', 'Past paper questions, checked at once'],
     [`${base}/sims`, '🧪', 'Simulators', `${SIMS.length} labs and games to play with`],
-    [mine ? '#/me/games' : '#/play', '🎮', 'Games', mine ? 'Quiz games with friends, on one screen or on phones and laptops' : 'Join a quiz game with a code'],
+    [mine ? '#/me/games' : '#/games', '🎮', 'Games', 'Quiz games with friends, on one screen or on phones and laptops'],
     mine ? ['#/me/courses', '📚', 'Courses', 'Notes, videos and quick checks for every level'] : ['notes/', '📚', 'Notes', 'IGCSE, AS and A Level, with diagrams and quick checks'],
     ['#/worksheet', '📄', 'Question papers', 'Make a paper with your own header: print, PDF or Word'],
     ['papers/', '🗂️', 'Past papers', 'Every paper in the portal, one page each'],

@@ -1,6 +1,7 @@
 // Free pages for visitors without an account, with the homepage's top bar:
 //   #/sims, #/sims/<id>   every simulator (missions tick for this visit, no points)
 //   #/practice            past paper practice, nothing saved (SQL 0019 guest_* functions)
+//   #/games               quiz games on one screen or on phones (linked from Simulators, Practice and the footer)
 //   #/dashboard           everything on one page
 //   #/worksheet           question paper maker (no answers without an account, SQL 0024)
 // The notes, guides, simulator and paper pages with their own addresses are
@@ -29,7 +30,7 @@ export function publicFooter() {
   return h('footer', { class: 'hp-footer pub-footer' },
     h('span', h('span', { class: 'logo' }, '⚛'), ` ${PORTAL_NAME}`),
     h('span', { class: 'pub-footer-links' },
-      h('a', { href: '#/sims' }, 'Simulators'), h('a', { href: '#/practice' }, 'Practice'),
+      h('a', { href: '#/sims' }, 'Simulators'), h('a', { href: '#/practice' }, 'Practice'), h('a', { href: '#/games' }, 'Games'),
       h('a', { href: '#/worksheet' }, 'Question papers'), h('a', { href: 'notes/' }, 'Notes'), h('a', { href: 'guide/' }, 'Exam guide'), h('a', { href: 'papers/' }, 'Past papers')),
     h('span', { class: 'muted' }, FREE_NOTE));
 }
@@ -49,7 +50,7 @@ export async function renderPublic(app, hash) {
     if (!styled) { styled = true; (await import('../course/style.js')).applyStyle(); }
     const mod = parts[0] === 'sims' ? await import('./sims.js')
       : parts[0] === 'practice' ? await import('./guest-practice.js')
-        : parts[0] === 'dashboard' ? await import('./dashboard.js')
+        : parts[0] === 'games' ? await import('./games.js') : parts[0] === 'dashboard' ? await import('./dashboard.js')
           : await import('./paper.js');
     if (my !== token) return;
     const view = h('div', { class: 'view' });

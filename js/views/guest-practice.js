@@ -5,6 +5,7 @@
 // are rate limited per visitor.
 import { rpc } from '../supa.js';
 import { h, add, clear, errorToast, select } from '../ui.js';
+import { gamesStrip } from '../games/strip.js';
 import { LEVELS, TURNSTILE_SITE_KEY } from '../config.js';
 import { renderQuestion, renderRich, shownLabel } from '../render.js';
 import { schemeView, ring, cheer } from './practice.js';
@@ -109,7 +110,7 @@ export default async function guestPractice(root, { query }) {
       labeled('Order', select([{ value: 'random', label: 'Shuffled' }, { value: 'paper', label: 'Paper order' }], st.order, { onchange: (e) => { st.order = e.target.value; } })),
       labeled('How many', select(counts.map((n) => ({ value: n, label: String(n) })), Math.min(st.count, perCall), { onchange: (e) => { st.count = Number(e.target.value); } })));
 
-    clear(ui).append(hero, quick,
+    clear(ui).append(hero, quick, gamesStrip(null, { few: true }),
       h('section', { class: 'card px-builder' },
         h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '🧭 Build your own practice'), kindTabs),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Level'), levelChips),

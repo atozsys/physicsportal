@@ -5,6 +5,7 @@ import { h, add, pageHead } from '../ui.js';
 import { renderContent } from '../course/content.js';
 import * as B from '../course/blocks.js';
 import { exportMenu } from '../course/export.js';
+import { gamesStrip } from '../games/strip.js';
 import { SIMS, CATS, SIM_LEVELS, simById } from '../../sims/catalog.js';
 
 async function myMissions(session) {
@@ -53,6 +54,7 @@ export default async function sims(root, { params, session }) {
     pageHead('Simulators', !role ? 'Free to use, no account needed. Explore, play the games and try the missions. Log in to save mission points.'
       : role === 'student' ? 'Explore, play the games and finish missions to earn points'
       : 'Every portal simulator. Open one to show the class, or add it to a page with Insert → Portal simulator.'),
+    gamesStrip(session),
     h('div', { class: 'sim-filters' },
       chipRow('Category', 'cat', [['all', 'All'], ...CATS.map((c) => [c.id, `${c.icon} ${c.label}`])]),
       chipRow('Level', 'level', [['all', 'All levels'], ...SIM_LEVELS])),

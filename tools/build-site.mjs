@@ -70,7 +70,7 @@ ${html.includes('class="katex') ? `<link rel="stylesheet" href="${up}vendor/kate
 ${plain ? '' : `<nav class="st-crumbs" aria-label="You are here">${trail.map(([p, n]) => `<a href="${up}${p}">${esc(n)}</a>`).join(' › ')}</nav>`}
 ${html}
 </main>
-<footer class="st-foot"><nav>${NAV.slice(1).map(([h, l]) => `<a href="${up}${h}">${l}</a>`).join('')}<a href="${up}#/about">About</a></nav>
+<footer class="st-foot"><nav>${NAV.slice(1).map(([h, l]) => `<a href="${up}${h}">${l}</a>`).join('')}<a href="${up}#/games">Games</a><a href="${up}#/about">About</a></nav>
 <p>Free to use. ${NAME} is independent and is not run or approved by Cambridge International. Cambridge names are used only to say which course a page is for.</p></footer>
 </body>
 </html>

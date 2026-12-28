@@ -310,7 +310,7 @@ function page({ session, embedded }) {
 
   const footer = h('footer', { class: 'hp-footer' },
     h('span', h('span', { class: 'logo' }, '⚛'), ` ${PORTAL_NAME}`),
-    h('span', { class: 'pub-footer-links' }, LINKS.slice(2).map(([href, label]) => h('a', { href }, label)), h('a', { href: 'papers/' }, 'Past papers')),
+    h('span', { class: 'pub-footer-links' }, LINKS.slice(2).map(([href, label]) => h('a', { href }, label)), h('a', { href: '#/games' }, 'Games'), h('a', { href: 'papers/' }, 'Past papers')),
     h('span', { class: 'muted' }, `Made with curiosity by ${TEACHER.name}`));
 
   const body = h('div', { class: `hp ${embedded ? 'embedded' : ''}` }, hero, free, what, about, curious, how, faq, feedback, contact, footer);

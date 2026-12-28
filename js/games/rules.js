@@ -3,14 +3,14 @@
 //   steps:  how far they are (the goal wins)   hearts: lives   out: no lives left
 // Except in a knockout, a side that is out comes back with one heart after its next right answer.
 export const GAMES = [
-  { id: 'owl', icon: '🦉', name: 'Red Light, Green Light', line: 'Run while the giant owl looks away. A wrong answer gets you zapped!' },
-  { id: 'glass', icon: '🌉', name: 'Glass Bridge', line: 'A right answer finds the strong glass. A wrong one… crack!' },
-  { id: 'tug', icon: '🪢', name: 'Tug of War', line: 'Two sides, one rope, one pool of green slime.' },
-  { id: 'cookie', icon: '🍪', name: 'Cookie Carver', line: 'Carve your shape out of the sugar cookie before it breaks.' },
-  { id: 'rocket', icon: '🚀', name: 'Rocket Race', line: 'Right answers are fuel. First to the Moon wins!' },
-  { id: 'lava', icon: '🌋', name: 'Lava Climb', line: 'Climb the rope. The lava is rising and rocks are falling.' },
-  { id: 'jump', icon: '🤖', name: 'Robot Jump Rope', line: 'Two robots swing a giant rope. Wrong answer? You trip!' },
-  { id: 'boss', icon: '👾', name: 'Monster Battle', line: 'Everybody together against one hungry monster. Good for 1 player too.' },
+  { id: 'relay', icon: '🏃', name: 'Relay Race', line: 'A full stadium and one baton. Every right answer is a sprint.' },
+  { id: 'tug', icon: '🪢', name: 'Tug of War', line: 'Two teams, one rope. Pull the marker over your line.' },
+  { id: 'gp', icon: '🏎️', name: 'Grand Prix', line: 'Night race. Right answers are full throttle to the flag.' },
+  { id: 'rocket', icon: '🚀', name: 'Moon Mission', line: 'Right answers are engine burns. First to reach the Moon wins.' },
+  { id: 'regatta', icon: '🚣', name: 'Regatta', line: 'Single sculls at sunset. Each right answer is a power stroke.' },
+  { id: 'climb', icon: '🏔️', name: 'Summit', line: 'Climb the ridge in the wind. Reach the flag first.' },
+  { id: 'glass', icon: '🌉', name: 'Glass Bridge', line: 'High above the city. A wrong answer breaks the next pane.' },
+  { id: 'boss', icon: '☄️', name: 'Asteroid Defence', line: 'Everybody together against one asteroid. Good for 1 player too.' },
 ];
 export const gameById = (id) => GAMES.find((g) => g.id === id) || GAMES[0];
 
@@ -25,8 +25,8 @@ export const typeById = (id) => TYPES.find((t) => t.id === id) || TYPES[0];
 // One side after another tries the same question.
 export const inTries = (type) => type === 'pass' || type === 'buzzer';
 
-export const COLORS = ['#ff2d78', '#12c8b0', '#ffb627', '#7c5cff', '#38a3ff', '#ff6b35', '#6bd425', '#e05cff'];
-export const SHAPES = ['circle', 'triangle', 'square', 'star', 'hexagon', 'diamond', 'heart', 'drop'];
+export const COLORS = ['#e5484d', '#2f80ed', '#f0a92b', '#1fa97a', '#8b5cf6', '#f0743a', '#17b3cc', '#d9579b'];
+export const SHAPES = ['circle', 'triangle', 'square', 'star', 'hexagon', 'diamond', 'cross', 'drop'];
 export const HEARTS = 3;
 
 export const makeSide = (id, name, i, players = [], lives = HEARTS) => ({ id, name, color: COLORS[i % COLORS.length], shape: SHAPES[i % SHAPES.length], players, steps: 0, hearts: lives, out: false, outAt: 0, points: 0, right: 0, asked: 0, streak: 0 });
@@ -67,7 +67,7 @@ function lose(g, s, { none = false, back = 0, spare = false } = {}) {
   if (!(spare && s.hearts === 1)) s.hearts -= 1;
   let type = 'wrong';
   if (s.hearts <= 0) {
-    if (g.game === 'cookie' && g.type !== 'knockout') { s.steps = Math.floor(s.steps / 2); s.hearts = g.lives; type = 'broken'; } else { s.out = true; s.outAt = g.asked + 1; type = 'out'; }
+    s.out = true; s.outAt = g.asked + 1; type = 'out';
   }
   return { id: s.id, type, from, to: s.steps, none };
 }
@@ -132,9 +132,3 @@ export function teamChoice(answers) {
 }
 
 export function shuffle(list) { const a = [...list]; for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; }
-
-const RIGHT = ['Newton is clapping!', 'Einstein wants your autograph.', '100% efficient. Zero energy wasted.', 'That answer had serious momentum.', 'Resistance was futile!', 'You have potential… and now it is kinetic!', 'Brain at terminal velocity!', 'Schrödinger’s cat says: definitely alive.', 'Faster than light. Almost.', 'The force is strong with this one.', 'Physics teacher does a happy dance.', 'Big brain, tiny uncertainty.'];
-const WRONG = ['Newton dropped his apple.', 'That answer is still accelerating… away from the truth.', 'Error bars: enormous.', 'Your answer is in another universe.', 'Gravity: 1, You: 0.', 'Even the electron is being negative now.', 'Schrödinger’s cat has left the chat.', 'Lost due to friction.', 'Absolute zero. Literally.', 'That was a systematic error.', 'The owl saw that.', 'Great confidence. Wrong planet.'];
-const SILENT = ['Hello? Is this thing on?', 'Your answer is travelling at the speed of… snail.', 'Maximum inertia detected.'];
-const pick = (l) => l[Math.floor(Math.random() * l.length)];
-export const joke = (ok, none) => pick(ok ? RIGHT : none ? SILENT : WRONG);
