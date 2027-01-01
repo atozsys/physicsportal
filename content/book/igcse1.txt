@@ -1,8 +1,10 @@
-// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion.
+// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion, G diagram (js/views/learn/book-figs.js) for the line above it.
 # IGCSE Physics 0625: Topics 1 to 3
 ## 1.1 Physical quantities and measurement
 F Average time for one swing | T = \frac{\text{time for } n \text{ swings}}{n} | Time at least 10 swings, then divide.
+G swing
 F Resultant of two vectors at right angles | R = \sqrt{x^2 + y^2} | Direction: \(\tan\theta = \frac{y}{x}\), or use a scale drawing.
+G resultant
 D Physical quantity | A property that can be measured.
 D Unit | A fixed standard used for comparison.
 D Scalar | Has magnitude only.
@@ -10,31 +12,43 @@ D Vector | Has magnitude and direction.
 D Resultant | The single vector with the same effect as all the vectors together.
 D Period | The time for one complete oscillation.
 L Adding vectors | Draw the vectors head to tail. The resultant goes from the start of the first to the end of the last.
+G head-tail
 I Ruler: to 1 mm. Digital timer: often to 0.01 s.
 I Scalars: distance, speed, time, mass, energy, temperature. Vectors: force, weight, velocity, acceleration, momentum, field strength.
 I For something very thin, measure many together and divide.
 I Find the volume of an odd shape from the rise in water level in a measuring cylinder.
+I Prefixes: M = 10⁶, k = 10³, c = 10⁻², m = 10⁻³, μ = 10⁻⁶, n = 10⁻⁹.
+I Scale drawing: choose a scale, draw head to tail with a ruler and protractor, measure the resultant, then give its size AND direction.
 C One swing is there AND back. Going from one side to the other is only half a swing.
 C Start counting swings at zero, not at one.
 C A repeated reading reduces random error. It does not fix a zero error.
+C Forces of 3 N and 4 N can give any resultant from 1 N to 7 N. It is 5 N only at right angles.
 ## 1.2 Motion
 F Speed | v = \frac{s}{t} | v in m/s, s in m, t in s
+G dt-graph
 F Average speed | \text{average speed} = \frac{\text{total distance}}{\text{total time}} |
 F Acceleration | a = \frac{\Delta v}{\Delta t} | a in m/s². A negative value means slowing down.
 F Distance from a speed–time graph | \text{distance} = \text{area under the graph} | Split it into rectangles and triangles.
+G st-graph
+F Final speed | v = u + at | u: starting speed (from \(a = \frac{v-u}{t}\))
 D Speed | Distance travelled per unit time.
 D Velocity | Speed in a given direction.
 D Acceleration | Change in velocity per unit time.
 D Deceleration | Negative acceleration.
 D Free fall | Motion under gravity alone.
 D Terminal velocity | Constant velocity reached when drag balances weight.
+G terminal
 I Distance–time graph: gradient = speed. Flat line = at rest. Curve = changing speed.
 I Speed–time graph: gradient = acceleration. Flat line = constant speed.
 I Near the Earth, every object in free fall has acceleration g ≈ 9.8 m/s².
 I Falling with air resistance: acceleration starts at g, gets smaller, and becomes zero at terminal velocity.
+I Change units: 1 m/s = 3.6 km/h. To change km/h to m/s, divide by 3.6.
+I Curved speed–time graph: acceleration at a point = gradient of the tangent there.
+I Skydiver: falls faster, drag grows, resultant force falls, terminal velocity. Parachute opens: drag is bigger than weight, slows down to a new, lower terminal velocity.
 C A flat line means "at rest" on a distance–time graph but "constant speed" on a speed–time graph. Read the axis first.
 C At terminal velocity the object is still moving. Only the acceleration is zero.
 C The average speed is not the average of the two speeds unless the acceleration is constant.
+C An object thrown upwards has the same downward acceleration g all the way, even at the top.
 ## 1.3 Mass and weight
 F Weight | W = mg | W in N, m in kg, g = 9.8 N/kg on Earth
 F Gravitational field strength | g = \frac{W}{m} | N/kg, equal in size to the acceleration of free fall in m/s²
@@ -43,21 +57,30 @@ D Weight | Gravitational force on a mass.
 D Gravitational field strength | Force per unit mass.
 I Mass is the same everywhere. Weight changes when g changes.
 I A beam balance compares masses. A newton meter measures weight.
+I Weight on the Moon is about 1/6 of weight on Earth (g ≈ 1.6 N/kg).
+I Weight acts downwards from the centre of gravity.
 C Weight is a force in newtons. Mass is in kilograms. "My weight is 60 kg" is wrong in physics.
 C On the Moon an object has the same mass but less weight.
 ## 1.4 Density
 F Density | \rho = \frac{m}{V} | kg/m³ or g/cm³
+G displace
+F Mass and volume | m = \rho V \qquad V = \frac{m}{\rho} |
 D Density | Mass per unit volume.
 I 1 g/cm³ = 1000 kg/m³. Water is 1 g/cm³.
 I An object floats if it is less dense than the liquid. Of two liquids that do not mix, the less dense one floats on top.
 I For a liquid: find the mass of the empty cylinder, then full, and subtract.
+I Regular solid: mass from a balance, volume from length × width × height.
+I Floating object: put a dense weight on it, or push it just under the water, to find its volume.
 C Read the bottom of the curved water surface, with your eye level with it.
 C Use the rise in water level as the volume, not the final level.
 C Cutting an object in half does not change its density.
 ## 1.5 Forces
 F Resultant force | F = ma | F is the resultant, in N
 F Spring constant | k = \frac{F}{x} | x is the extension, not the length. Unit N/m or N/cm
+G hooke
 F Moment of a force | \text{moment} = F \times d | d is the perpendicular distance from the pivot. Unit N m
+G moment-perp
+F Resultant along a line | F = F_1 - F_2 | Same direction: add. Opposite: subtract.
 D Resultant force | Single force with the same effect as all forces acting.
 D Spring constant | Force per unit extension.
 D Limit of proportionality | Point beyond which force is not proportional to extension.
@@ -65,35 +88,50 @@ D Friction | A force that opposes motion between surfaces.
 D Moment | Force times perpendicular distance from the pivot.
 D Equilibrium | No resultant force and no resultant moment.
 D Centre of gravity | Point where weight appears to act.
+G stability
 L Newton's first law | An object stays at rest, or keeps moving in a straight line at constant speed, unless a resultant force acts on it.
 L Newton's second law | The acceleration is in the direction of the resultant force, and \(F = ma\).
+G circle
 L Hooke's law | Extension is directly proportional to the load, up to the limit of proportionality.
 L Principle of moments | For an object in equilibrium, total clockwise moment about a pivot = total anticlockwise moment about the same pivot.
+G moment
 I A force can change an object's size, shape, speed or direction.
 I Circular motion: the force points to the centre, at right angles to the motion. More force is needed for a bigger mass, a higher speed or a smaller radius.
 I More stable: lower centre of gravity and a wider base.
+I Find the centre of gravity of a flat card: hang it from a hole, draw the plumb line, repeat from another hole. The lines cross at the centre of gravity.
+I Friction heats surfaces. Drag is friction in a liquid or gas, and it grows with speed.
+I Loads on a beam: take moments about the pivot. The force at the pivot then has no moment.
 C Balanced forces do not mean "at rest". The object may be moving at constant velocity.
 C Extension = stretched length − original length.
 C Use the distance at right angles to the force for a moment, not just the length of the bar.
 C In circular motion at constant speed the velocity still changes, because the direction changes.
+C The spring constant is the gradient only when force is on the vertical axis.
+C Centripetal force is not an extra force. It is the name for the resultant, such as tension, friction or gravity.
 ## 1.6 Momentum
 F Momentum | p = mv | kg m/s
 F Impulse | \text{impulse} = F\Delta t = \Delta(mv) | N s
 F Resultant force | F = \frac{\Delta p}{\Delta t} | Force is the rate of change of momentum
 F Collision | m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2 | Choose one direction as positive
+G collision
 D Momentum | Mass times velocity.
 D Impulse | Force times time; equals change in momentum.
 L Principle of conservation of momentum | In a collision or explosion the total momentum stays the same, as long as no external force acts.
 I Crumple zones, airbags and seat belts make the collision last longer, so the force is smaller.
 I Momentum is a vector, so direction matters.
+I Stick together: \(m_1u_1 + m_2u_2 = (m_1 + m_2)v\).
+I Explosion or recoil from rest: total momentum is zero, so the two parts have equal and opposite momenta.
 C Objects moving in opposite directions have momenta of opposite sign.
 C A ball that bounces back has a bigger change of momentum than one that stops.
+C N s and kg m/s are the same unit.
 ## 1.7 Energy, work and power
 F Kinetic energy | E_k = \tfrac{1}{2}mv^2 | J
 F Change in gravitational potential energy | \Delta E_p = mg\Delta h | Δh is the vertical height
+G energy-swap
 F Work done | W = Fd = \Delta E | d is the distance moved in the direction of the force
 F Power | P = \frac{W}{t} = \frac{\Delta E}{t} | W (1 W = 1 J/s)
 F Efficiency | \text{efficiency} = \frac{\text{useful energy output}}{\text{total energy input}} \times 100\% | Power can be used in place of energy
+G sankey
+F Speed after a fall | v = \sqrt{2g\Delta h} | From mgΔh = ½mv², no air resistance
 D Work | Force times distance moved in the direction of the force.
 D Kinetic energy | Energy of a moving object.
 D Gravitational potential energy | Energy gained when lifted.
@@ -105,16 +143,25 @@ L Work and energy | Work done = energy transferred.
 I Energy stores: kinetic, gravitational potential, chemical, elastic (strain), nuclear, electrostatic, internal (thermal).
 I The Sun is the source of most energy resources. Not from the Sun: geothermal, nuclear and tidal.
 I Energy is released in the Sun by nuclear fusion.
+I Ways to transfer energy: by forces (mechanical work), by electric currents, by heating, by waves (light, sound).
+I Power station: fuel → boiler → steam → turbine → generator. Chemical → internal → kinetic → electrical.
+I Renewable: solar, wind, hydroelectric, waves, tidal, geothermal, biofuel. Non-renewable: coal, oil, gas, nuclear.
+I Fossil fuels and nuclear work at any time. Wind and solar depend on the weather. Nuclear gives no carbon dioxide in use but leaves radioactive waste.
 C Only the speed is squared in ½mv². Doubling the speed gives 4 times the kinetic energy.
 C Holding a heavy bag still does no work, because nothing moves.
 C Energy is not "used up". It spreads out to the surroundings, mostly as thermal energy.
+C Efficiency is never more than 100%. Power is a rate: a powerful machine does the same work in less time.
 ## 1.8 Pressure
 F Pressure | p = \frac{F}{A} | Pa (1 Pa = 1 N/m²)
 F Change in pressure in a liquid | \Delta p = \rho g \Delta h | Δh is the depth in m
+G press-depth
+F Force from pressure | F = pA |
 D Pressure | Force per unit area.
 D Pascal | One newton per square metre.
 I Small area: high pressure (knife, pin). Large area: low pressure (snowshoes, tractor tyres).
 I Liquid pressure grows with depth and with the density of the liquid.
+I Atmospheric pressure is about 1.0 × 10⁵ Pa at sea level.
+I 10 m of water adds about 1 × 10⁵ Pa, as much as the atmosphere.
 C Liquid pressure does not depend on the shape or width of the container.
 C Change cm² to m²: 1 cm² = 1 × 10⁻⁴ m².
 C Add the atmospheric pressure if the question asks for the total pressure.
@@ -122,19 +169,26 @@ C Add the atmospheric pressure if the question asks for the total pressure.
 F Kelvin and Celsius | T\,(\text{K}) = \theta\,(^\circ\text{C}) + 273 |
 F Gas at constant temperature | pV = \text{constant} \quad\Rightarrow\quad p_1V_1 = p_2V_2 | For a fixed mass of gas
 D Kinetic particle model | Matter is made of particles that are always moving.
+G states
 D Brownian motion | Random motion of microscopic particles caused by collisions with fast-moving molecules.
 D Gas pressure | Caused by molecules colliding with the walls.
 D Absolute zero | −273 °C (0 K): particles have the least kinetic energy.
 L Boyle's law | At constant temperature, the pressure of a fixed mass of gas is inversely proportional to its volume.
+G boyle-graph
 I Solid: close together, regular, vibrate in place. Liquid: close together, slide past each other. Gas: far apart, move fast in all directions.
 I Gas pressure comes from particles hitting the walls. Hotter: they hit harder and more often. Smaller volume: they hit more often.
 I Brownian motion is evidence that particles are always moving.
+I Heating a gas at constant volume: particles move faster, hit the walls harder and more often, so pressure rises.
+I Forces between particles: strong in solids, weaker in liquids, almost none in gases.
+I Gases are easy to compress because there is a lot of space between the particles.
 C The particles themselves do not expand or melt. Only their spacing and motion change.
 C In Brownian motion you see the smoke or dust, not the air molecules that hit it.
 C A change of 1 K is the same size as a change of 1 °C.
+C Use the total pressure, not the extra pressure, in pV = constant.
 ## 2.2 Thermal properties and temperature
 F Specific heat capacity | c = \frac{\Delta E}{m\Delta\theta} | J/(kg °C)
 F Energy to heat an object | \Delta E = mc\Delta\theta |
+G heating-curve
 D Thermal expansion | Increase in size when temperature rises.
 D Internal energy | Increases when an object's temperature rises.
 D Specific heat capacity | Energy per unit mass per unit temperature rise: c = ΔE/(mΔθ).
@@ -145,51 +199,77 @@ I Gases expand most when heated, then liquids, then solids.
 I Water melts at 0 °C and boils at 100 °C at standard atmospheric pressure.
 I Evaporation is faster with a higher temperature, a larger surface area and more air movement.
 I During melting or boiling the energy goes into separating the particles, so the temperature stays the same.
+I Finding c: heat a known mass with an electric heater, measure energy (E = IVt), mass and temperature rise. Insulate the block.
+I Expansion is used in thermometers and for fitting tight lids. It is a problem for bridges and railway lines, so gaps are left.
+I Water has a high specific heat capacity: it takes a lot of energy to warm up and cools slowly.
+I Cooling by evaporation: the fastest molecules leave, so the average kinetic energy of the rest falls.
 C Boiling happens all through the liquid at one temperature. Evaporation happens only at the surface, at any temperature.
 C Temperature is not the same as internal energy. A bath of warm water has more internal energy than a hot spark.
 C Use the temperature change in \(mc\Delta\theta\), not the final temperature.
+C The bubbles in boiling water are steam, not air.
+C The measured value of c is too high because some energy goes to the surroundings.
 ## 2.3 Transfer of thermal energy
 D Conduction | Transfer through a material by vibrating particles and, in metals, free electrons.
 D Convection | Transfer in fluids by currents caused by density changes.
+G convection
 D Radiation | Transfer by infrared waves; no medium needed.
 I Metals conduct well because free electrons carry energy through the metal.
 I Dull black surfaces are the best absorbers and emitters. Shiny white or silver surfaces are the worst, and the best reflectors.
 I Radiation is faster from a hotter object with a larger surface area.
 I An object stays at constant temperature when it takes in and gives out energy at the same rate.
+I Conduction in non-metals: particles vibrate and pass energy to their neighbours. Liquids and gases are poor conductors because particles are further apart.
+I Vacuum flask: vacuum stops conduction and convection, silver surfaces cut radiation, the stopper cuts convection and evaporation.
+I Earth's temperature: energy in from the Sun = energy out. More greenhouse gases: less energy leaves, so it warms.
+I Heaters go low in a room, freezers and air conditioners high, because of convection currents.
 C Hot air rises because it expands and becomes less dense. "Heat rises" does not get the mark.
 C Radiation needs no medium, so it is how energy reaches us from the Sun.
 C Trapped air insulates because air is a poor conductor and it cannot move to form convection currents.
+C Black is the best emitter as well as the best absorber. A black cup cools faster.
 ## 3.1 General properties of waves
 F Wave speed | v = f\lambda | v in m/s, f in Hz, λ in m
+G wave
 F Frequency and period | f = \frac{1}{T} |
+G refraction-fronts
 D Wavefront | A line joining points on a wave that are at the same stage, such as a crest.
 D Amplitude | Maximum displacement from the rest position.
 D Frequency | Number of waves passing a point per second, in hertz.
 D Wavelength | Distance between the same points on neighbouring waves, e.g. crest to crest.
 D Transverse wave | Vibrations at right angles to the direction of travel.
 D Longitudinal wave | Vibrations parallel to the direction of travel.
+G longitudinal
 D Compression | Region of a longitudinal wave where particles are close together.
 D Diffraction | Spreading of waves through a gap or round an edge.
+G diffraction-gap
 I Waves transfer energy without transferring matter.
 I Transverse: light and other electromagnetic waves, water waves, seismic S-waves. Longitudinal: sound, seismic P-waves.
 I Refraction: speed and wavelength change, frequency stays the same.
 I Most diffraction happens when the gap is about the same size as the wavelength.
+I Ripple tank: a vibrating bar makes plane waves. A plastic block makes the water shallower, so waves slow down and refract.
+I Longer wavelength waves diffract more at an edge. Radio waves bend round hills better than microwaves.
 C Amplitude is measured from the middle to a crest, not from crest to trough.
 C On a graph against distance, the repeat length is the wavelength. On a graph against time, it is the period.
 C Diffraction through a gap does not change the wavelength.
+C A wave moves along, but each particle only vibrates about its own place.
 ## 3.2 Light
 F Law of reflection | i = r |
+G reflection
 F Refractive index (speeds) | n = \frac{\text{speed of light in vacuum}}{\text{speed of light in medium}} | No unit
 F Refractive index (angles) | n = \frac{\sin i}{\sin r} | i is the angle in air
+G refraction
 F Critical angle | n = \frac{1}{\sin c} |
+G tir
+F Speed in a material | v = \frac{c}{n} | c = 3.0 × 10⁸ m/s
 D Normal | A line at right angles to a surface at the point where a ray meets it.
 D Refraction | Change of direction when light changes speed passing into a new medium.
 D Refractive index | n = sin i ÷ sin r.
 D Critical angle | Angle of incidence for which the angle of refraction is 90 degrees.
 D Total internal reflection | All light reflects inside a denser medium when i > critical angle.
 D Principal focus | Point where rays parallel to the axis meet after a converging lens.
+G lens
 D Real image | Image where rays actually meet; can be put on a screen.
+G magnifier
 D Monochromatic | Light of a single frequency.
+G prism
 D Focal length | The distance from the centre of a lens to its principal focus.
 L Law of reflection | The angle of incidence equals the angle of reflection, both measured from the normal.
 I Plane mirror image: virtual, upright, same size, same distance behind the mirror.
@@ -198,11 +278,17 @@ I Total internal reflection needs two things: light going from a denser to a les
 I Optical fibres use total internal reflection: internet, cable TV and endoscopes.
 I Dispersion order, least bent to most bent: red, orange, yellow, green, blue, indigo, violet.
 I Short sight is corrected with a diverging lens. Long sight is corrected with a converging lens.
+I Converging lens: object beyond 2F gives a smaller image; between F and 2F a larger one; both real and inverted. Closer than F: virtual, upright, larger.
+I Ray rules: parallel to the axis → through F. Through the centre → straight on.
+I Diverging lens: parallel rays spread out, as if they come from F. The image is always virtual, upright and smaller.
+I Glass: n ≈ 1.5, critical angle ≈ 42°. Water: n ≈ 1.33, critical angle ≈ 49°.
 C Measure every angle from the normal, never from the surface.
 C A virtual image cannot be shown on a screen. The rays only seem to come from it.
 C A magnifying glass works when the object is closer than the focal length.
+C Draw a ray along the normal straight through: no bending, although the speed changes.
 ## 3.3 Electromagnetic spectrum
 F Speed of all electromagnetic waves | c = 3.0 \times 10^8\ \text{m/s} | In a vacuum (about the same in air)
+G spectrum
 F Wave equation for light | c = f\lambda |
 D Electromagnetic spectrum | The family of transverse waves that all travel at the same speed in a vacuum.
 D Geostationary satellite | Orbits above the equator every 24 hours and stays over the same point.
@@ -212,10 +298,14 @@ I Longest to shortest wavelength: radio, microwave, infrared, visible, ultraviol
 I Uses: radio (TV, radio), microwave (phones, satellite TV, ovens), infrared (remote controls, grills, thermal cameras), ultraviolet (security marking, sterilising water), X-ray (medical and security scans), gamma (sterilising, cancer treatment).
 I Dangers: microwaves heat body cells, infrared burns skin, ultraviolet harms skin and eyes, X-rays and gamma rays cause mutations in cells.
 I Digital signals can be sent faster and further, and can be regenerated without noise.
+I More uses: X-rays (medical scans, security), gamma (sterilising food and instruments, finding and treating cancer).
+I Bluetooth: radio waves, weaker through walls. Mobile phones: microwaves, pass through walls with a short aerial. Optical fibres: light or infrared, carry a lot of data.
+I Satellite phones use low orbits or geostationary satellites. Geostationary: dish can stay fixed, but the signal is delayed.
 C All electromagnetic waves have the same speed in a vacuum. Higher frequency does not mean faster.
 C Radio waves are electromagnetic, not sound.
 ## 3.4 Sound
 F Speed of sound | v = \frac{d}{t} | For an echo, d is there and back: \(v = \frac{2d}{t}\)
+G echo
 F Depth by sonar | \text{depth} = \frac{v\,t}{2} |
 D Echo | A reflected sound wave.
 D Compression | Region of higher pressure where particles are close together.
@@ -225,5 +315,8 @@ I Sound is longitudinal and needs a medium. It cannot travel through a vacuum.
 I Speed: about 330–350 m/s in air, faster in liquids, fastest in solids.
 I Bigger amplitude: louder. Higher frequency: higher pitch. People hear 20 Hz to 20 000 Hz.
 I Ultrasound is used for cleaning, prenatal and medical scans, and sonar.
+I Measure the speed of sound: two microphones a known distance apart joined to a timer, or clap in time with the echo from a wall.
+I On a screen: taller trace = louder. More waves across the screen = higher pitch.
 C Divide the echo time by two (or double the distance).
 C Loudness is set by amplitude. Pitch is set by frequency. Do not swap them.
+C Sound is slower than light: you see lightning first, then hear thunder.

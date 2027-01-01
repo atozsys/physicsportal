@@ -1,4 +1,4 @@
-// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion.
+// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion, G diagram (js/views/learn/book-figs.js) for the line above it.
 # AS Level Physics 9702: Topics 1 to 11
 ## 1 Physical quantities and units
 F Percentage uncertainty | \%\,\text{uncertainty} = \frac{\Delta x}{x} \times 100\% |
@@ -6,26 +6,36 @@ F Adding or subtracting | y = a \pm b:\quad \Delta y = \Delta a + \Delta b |
 F Multiplying or dividing | y = \frac{ab}{c}:\quad \frac{\Delta y}{y} = \frac{\Delta a}{a} + \frac{\Delta b}{b} + \frac{\Delta c}{c} |
 F Powers | y = a^n:\quad \frac{\Delta y}{y} = n\,\frac{\Delta a}{a} |
 F Components of a vector | F_x = F\cos\theta \qquad F_y = F\sin\theta | θ is measured from the x direction
+G components
 D Physical quantity | A property that can be measured: a number multiplied by a unit.
 D SI base quantities | Mass (kg), length (m), time (s), current (A), temperature (K), amount of substance (mol).
 D Homogeneous equation | An equation in which every term has the same base units.
 D Systematic error | An error that makes every reading too big or too small by the same amount or proportion.
 D Random error | Unpredictable scatter of readings about the true value.
 D Accuracy | How close a measurement is to the true value.
+G targets
 D Precision | How close repeated measurements are to each other.
 D Scalar and vector | A scalar has magnitude only; a vector has magnitude and direction.
 I Base units to know: kg, m, s, A, K. Example: N = kg m s⁻², J = kg m² s⁻², Pa = kg m⁻¹ s⁻².
 I Prefixes: p 10⁻¹², n 10⁻⁹, μ 10⁻⁶, m 10⁻³, c 10⁻², d 10⁻¹, k 10³, M 10⁶, G 10⁹, T 10¹².
 I Give an uncertainty to one significant figure and round the value to the same decimal place.
 I A homogeneous equation can still be wrong: units do not check numbers such as ½.
+I Estimates: apple 1 N, adult 70 kg, car 1000 kg, walking 1.5 m s⁻¹, room height 3 m, atom 10⁻¹⁰ m, nucleus 10⁻¹⁵ m.
+I More base units: W = kg m² s⁻³, V = kg m² s⁻³ A⁻¹, C = A s, Ω = kg m² s⁻³ A⁻².
+I Measure a length as a difference between two scale readings: the uncertainties of both ends add.
+I Subtract vectors: reverse the second vector, then add head to tail.
 C Precise is not the same as accurate. Readings can agree with each other and all be wrong.
 C Averaging reduces random error only. A systematic error stays.
 C When you subtract two readings, their uncertainties still add.
+C For a constant such as 4 or π there is no uncertainty to add.
 ## 2 Kinematics
 F Equations of motion | \begin{aligned} v &= u + at \\ s &= \tfrac{1}{2}(u+v)t \\ s &= ut + \tfrac{1}{2}at^2 \\ v^2 &= u^2 + 2as \end{aligned} | Constant acceleration in a straight line only
+G vt-area
 F Velocity and acceleration | v = \frac{\Delta s}{\Delta t} \qquad a = \frac{\Delta v}{\Delta t} |
 F Projectile, horizontal | x = u\cos\theta \; t |
 F Projectile, vertical | y = u\sin\theta \; t - \tfrac{1}{2}gt^2 | Up is positive
+G projectile
+F Projectile on level ground | t = \frac{2u\sin\theta}{g} \qquad R = \frac{u^2\sin2\theta}{g} \qquad H = \frac{u^2\sin^2\theta}{2g} | Time, range, greatest height
 D Displacement | Distance moved in a stated direction from a fixed point.
 D Velocity | Rate of change of displacement.
 D Acceleration | Rate of change of velocity.
@@ -34,38 +44,54 @@ D Speed | Rate of change of distance, or distance travelled per unit time.
 I Displacement–time graph: gradient = velocity. Velocity–time graph: gradient = acceleration, area = displacement.
 I For a projectile, treat the horizontal and vertical motions separately. Time links them.
 I To find g: plot s against t². The gradient is g/2.
+I Landing speed: \(v = \sqrt{v_x^{\,2} + v_y^{\,2}}\), angle from \(\tan\theta = v_y/v_x\).
+I Instantaneous velocity = gradient of the tangent to a displacement–time graph.
 C At the top of its path a ball has zero vertical velocity, but its acceleration is still 9.81 m s⁻² downwards.
 C Choose a positive direction and keep it. If up is positive, a = −9.81 m s⁻².
 C Area under a graph below the time axis is negative displacement, but distance still adds.
+C The suvat equations work only when the acceleration is constant.
+C Air resistance makes a path that is not symmetrical: lower, shorter, and steeper on the way down.
 ## 3 Dynamics
 F Newton's second law | F = \frac{\Delta p}{\Delta t} | F = ma when the mass is constant
 F Linear momentum | p = mv | N s or kg m s⁻¹
 F Weight | W = mg |
 F Conservation of momentum | m_1u_1 + m_2u_2 = m_1v_1 + m_2v_2 |
+G collision
 F Perfectly elastic collision | u_1 - u_2 = v_2 - v_1 | relative speed of approach = relative speed of separation
+F Impulse | F\Delta t = \Delta p | Area under a force–time graph
+F Kinetic energy from momentum | E_K = \frac{p^2}{2m} |
 D Force | Rate of change of momentum.
 D Mass | The property of an object that resists change in motion.
 D Weight | The effect of a gravitational field on a mass: the gravitational force on it.
 D Momentum | Product of mass and velocity, p = mv.
 D Elastic collision | A collision in which total kinetic energy is conserved.
 D Terminal velocity | Constant velocity reached when drag equals weight, so resultant force is zero.
+G terminal
 D Inelastic collision | Total momentum is conserved, but some kinetic energy is transferred to other forms.
 L Newton's first law | An object stays at rest or at constant velocity unless a resultant force acts on it.
 L Newton's second law | Resultant force is proportional to the rate of change of momentum: F = Δp/Δt.
 L Newton's third law | If body A exerts a force on B, B exerts an equal and opposite force of the same type on A.
+G pair
 L Principle of conservation of momentum | The total momentum of a closed system is constant: no resultant external force acts on it.
 I In two dimensions, conserve momentum along x and along y separately.
 I Air resistance grows with speed, so a falling object reaches terminal velocity.
+I Lift: accelerating up, normal force = m(g + a). Accelerating down, m(g − a).
+I Jet of water or gas: \(F = v\,\frac{\Delta m}{\Delta t}\) when it is brought to rest.
+I Connected objects: use F = ma for the whole system first, then for one object to find the tension.
 C Newton's third law pairs act on two different objects and are the same type of force. Weight and normal contact force are not a pair.
 C Momentum is conserved in every collision. Kinetic energy is conserved only in an elastic one.
 C A rebound changes the sign of the velocity, so Δp is larger than mv.
+C Mass stays the same everywhere. Weight depends on g.
 ## 4 Forces, density and pressure
 F Moment of a force | \text{moment} = F d | d is the perpendicular distance to the line of action
+G moment-perp
 F Torque of a couple | \tau = F d | F is one of the forces, d is the distance between them
+G couple
 F Density | \rho = \frac{m}{V} |
 F Pressure | p = \frac{F}{A} |
 F Hydrostatic pressure | \Delta p = \rho g \Delta h |
 F Upthrust | F = \rho g V | ρ is the density of the fluid, V the volume displaced
+F Force on a slope | F_{\parallel} = mg\sin\theta \qquad F_{\perp} = mg\cos\theta | θ is the angle of the slope
 D Moment of a force | Force × perpendicular distance from the pivot to the line of action of the force.
 D Couple | A pair of equal, opposite forces whose lines of action do not coincide.
 D Torque of a couple | One of the forces × the perpendicular distance between them.
@@ -76,15 +102,23 @@ D Upthrust | The upward force on an object in a fluid, equal to the weight of fl
 L Principle of moments | In equilibrium, the sum of clockwise moments about any point equals the sum of anticlockwise moments.
 L Conditions for equilibrium | No resultant force and no resultant torque.
 L Archimedes' principle | The upthrust equals the weight of the fluid displaced.
+G upthrust
 L Triangle of forces | Three forces in the same plane are in equilibrium if they form a closed triangle, drawn head to tail.
+G triangle
 I Upthrust comes from the difference in pressure between the bottom and top of the object.
 I Take moments about a point where an unknown force acts. That force then drops out.
+I Derive Δp = ρgΔh: weight of a column = ρAΔh g, then divide by A.
+I Floating: upthrust = weight. Sinking: weight is greater than upthrust.
+I Uniform beam: put its weight at the middle.
 C A couple gives turning only. It has no resultant force.
 C Use the density of the fluid, not of the object, for upthrust.
+C The unit of a moment is N m. Do not call it a joule.
 ## 5 Work, energy and power
 F Work done | W = Fs\cos\theta | θ is the angle between force and displacement
+G work-angle
 F Gravitational potential energy | \Delta E_P = mg\Delta h | In a uniform field
 F Kinetic energy | E_K = \tfrac{1}{2}mv^2 |
+G energy-swap
 F Power | P = \frac{W}{t} = Fv | P = Fv for constant velocity along F
 F Efficiency | \text{efficiency} = \frac{\text{useful output}}{\text{total input}} \times 100\% |
 D Work done | Force × displacement in the direction of the force, W = Fs cos θ.
@@ -92,18 +126,26 @@ D Efficiency | Useful energy (or power) output ÷ total energy (or power) input.
 D Power | Rate of doing work or transferring energy, P = W/t.
 L Principle of conservation of energy | Energy cannot be created or destroyed, only transferred from one form to another.
 L Work–energy theorem | The work done by the resultant force equals the change in kinetic energy.
-I Derive E_K: start from v² = u² + 2as and W = Fs with F = ma.
-I With friction: loss of E_P = gain of E_K + work done against friction.
+I Derive \(E_\text{K}\): start from v² = u² + 2as and W = Fs with F = ma.
+I With friction: loss of \(E_\text{P}\) = gain of \(E_\text{K}\) + work done against friction.
+I Derive \(\Delta E_\text{P}\) = mgΔh: work done lifting at constant speed = force × distance = mg × Δh.
+I Derive P = Fv: P = W/t = Fs/t = Fv.
+I Car at top speed: driving force = drag, so P = Fv gives the drag.
 C In P = Fv, F is the driving force. At constant speed it equals the total resistive force.
 C A force at right angles to the motion does no work.
-C Use the vertical height for ΔE_P, not the length of the slope.
+C Use the vertical height for \(\Delta E_\text{P}\), not the length of the slope.
+C Doubling the speed needs four times the kinetic energy, and so four times the braking distance for the same force.
 ## 6 Deformation of solids
 F Hooke's law | F = kx |
+G force-ext
 F Stress | \sigma = \frac{F}{A} | Pa
 F Strain | \varepsilon = \frac{x}{L} | No unit
 F Young modulus | E = \frac{\sigma}{\varepsilon} = \frac{FL}{Ax} | Pa
+G stress-strain
 F Elastic potential energy | E_P = \tfrac{1}{2}Fx = \tfrac{1}{2}kx^2 | Up to the limit of proportionality
 F Springs in series and parallel | \frac{1}{k} = \frac{1}{k_1} + \frac{1}{k_2} \qquad k = k_1 + k_2 | Series, then parallel
+G springs
+F Energy stored per unit volume | \frac{E_P}{V} = \tfrac{1}{2}\sigma\varepsilon | Area under the stress–strain line
 D Limit of proportionality | The point beyond which force is no longer proportional to extension.
 D Elastic limit | The maximum force for which the material returns to its original length when removed.
 D Stress | Force per unit cross-sectional area, σ = F/A.
@@ -116,17 +158,24 @@ L Hooke's law | Extension is proportional to the applied force, F = kx, up to th
 I Area under a force–extension graph = work done.
 I Gradient of a stress–strain graph (straight part) = Young modulus.
 I Measure wire diameter with a micrometer in several places and directions.
+I Typical Young modulus: steel 2 × 10¹¹ Pa, copper 1.3 × 10¹¹ Pa, rubber about 10⁷ Pa.
+I Experiment: long thin wire, known loads, extension from a marker against a scale. Long and thin gives a larger, easier extension.
+I Work not recovered on unloading = area between the loading and unloading curves.
 C The elastic limit and the limit of proportionality are two different points.
 C The Young modulus belongs to the material. The spring constant belongs to one object.
 C The diameter is squared in the area, so its percentage uncertainty counts twice.
 ## 7 Waves
 F Wave equation | v = f\lambda |
+G wave
 F Frequency and period | f = \frac{1}{T} |
 F Phase difference | \phi = \frac{x}{\lambda} \times 360^\circ = \frac{2\pi x}{\lambda} | x is the distance between the points
+G phase
 F Intensity | I = \frac{P}{A} \qquad I \propto A_0^{\,2} | A₀ is the amplitude
 F Spherical spreading | I = \frac{P}{4\pi r^2} |
 F Doppler effect | f_o = \frac{f_s v}{v \pm v_s} | Minus when the source moves towards the observer
+G doppler
 F Malus's law | I = I_0\cos^2\theta |
+G malus
 D Progressive wave | A wave that transfers energy from one place to another without transferring matter.
 D Wavelength | The distance between two adjacent points in phase, e.g. crest to crest.
 D Frequency | Number of oscillations per unit time, f = 1/T.
@@ -136,22 +185,34 @@ D Displacement | Distance of a point on the wave from its equilibrium position, 
 D Amplitude | Maximum displacement from the equilibrium position.
 D Transverse wave | Oscillations are perpendicular to the direction of energy transfer.
 D Longitudinal wave | Oscillations are parallel to the direction of energy transfer.
+G longitudinal
 D Doppler effect | The change in observed frequency when a source moves relative to an observer.
 D Polarisation | Oscillations in one plane only, containing the direction of energy transfer.
 L Malus's law | The intensity of plane-polarised light passing through a filter is proportional to cos²θ, where θ is the angle between the filter's axis and the plane of polarisation.
 I Visible light: 400 nm (violet) to 700 nm (red) in free space.
 I All electromagnetic waves travel at 3.00 × 10⁸ m s⁻¹ in free space.
 I On an oscilloscope: time-base × divisions = period; Y-gain × divisions = amplitude.
+I Wavelengths: radio > 10⁻¹ m, microwave 10⁻³–10⁻¹ m, infrared 7 × 10⁻⁷–10⁻³ m, ultraviolet 10⁻⁸–4 × 10⁻⁷ m, X-ray 10⁻¹³–10⁻⁸ m, gamma < 10⁻¹⁰ m.
+I Derive v = fλ: in one period T the wave moves one wavelength, so v = λ/T = fλ.
+I Point source: I ∝ 1/r², so amplitude ∝ 1/r.
+I Crossed polarisers (θ = 90°): no light passes.
 C Only transverse waves can be polarised. Sound cannot.
 C Double the amplitude gives 4 times the intensity.
 C Unpolarised light loses half its intensity at the first filter. Malus's law starts after that.
 C The observed frequency is higher while the source approaches, but it does not keep rising if the speed is constant.
+C On a displacement–distance graph you read λ. On a displacement–time graph you read T.
 ## 8 Superposition
 F Double slit | \lambda = \frac{ax}{D} | a: slit separation, x: fringe spacing, D: distance to screen
+G double-slit
 F Diffraction grating | d\sin\theta = n\lambda | d = 1 ÷ (lines per metre)
+G grating
 F Path difference | \text{bright: } n\lambda \qquad \text{dark: } (n + \tfrac{1}{2})\lambda | For sources in phase
 F String fixed at both ends | L = \frac{n\lambda}{2} |
+G string-modes
 F Pipe closed at one end | L = \frac{n\lambda}{4} | n = 1, 3, 5 …
+G pipe-modes
+F Pipe open at both ends | L = \frac{n\lambda}{2} | Antinode at each end
+F Phase and path difference | \Delta\phi = \frac{2\pi}{\lambda} \times \text{path difference} |
 D Stationary wave | Formed by two waves of the same frequency travelling in opposite directions; stores energy, does not transfer it.
 D Node | A point of zero amplitude on a stationary wave.
 D Diffraction | The spreading of a wave through a gap or around an obstacle.
@@ -162,16 +223,25 @@ L Principle of superposition | When two or more waves meet at a point, the resul
 I Node to next node = λ/2. Node to next antinode = λ/4.
 I Two-source fringes need coherent sources, similar amplitudes and waves that overlap.
 I Highest grating order: largest whole number n with n ≤ d/λ.
+I Speed of sound with a resonance tube: the difference between two neighbouring resonance lengths is λ/2.
+I Microwaves and a metal sheet: move a detector between nodes, distance λ/2 each time.
+I Wider slit separation: fringes closer. Longer wavelength or larger D: fringes wider apart.
+I White light through a grating: white centre, then spectra with violet nearest to the centre.
 C In a stationary wave, all points between two neighbouring nodes are in phase. In a progressive wave, phase changes along the wave.
 C Coherent means constant phase difference, not zero phase difference.
 C Lines per mm must become lines per metre before you find d.
+C A grating gives sharper, brighter, wider-spaced maxima than a double slit.
+C θ in the grating equation is measured from the straight-through direction, not between two orders.
 ## 9 Electricity
 F Charge | Q = It |
 F Current in a conductor | I = Anvq | n: number density of charge carriers, v: drift speed
+G drift
 F Potential difference | V = \frac{W}{Q} |
 F Power | P = VI = I^2R = \frac{V^2}{R} |
 F Resistance | R = \frac{V}{I} |
 F Resistivity | R = \frac{\rho L}{A} | ρ in Ω m
+F Area of a wire | A = \pi r^2 = \frac{\pi d^2}{4} |
+F Energy | W = VIt = I^2Rt |
 D Electric current | A flow of charge carriers.
 D Coulomb | The charge that passes a point in one second when the current is one ampere.
 D Potential difference | Energy transferred from electrical to other forms per unit charge, V = W/Q.
@@ -180,37 +250,55 @@ D Volt | One joule per coulomb.
 D Ohm | One volt per ampere.
 D Resistivity | A property of a material: \(\rho = \frac{RA}{L}\).
 L Ohm's law | Current is proportional to p.d. for a metallic conductor at constant temperature.
+G iv-graphs
 I Charge is quantised: e = 1.60 × 10⁻¹⁹ C.
 I Filament lamp: resistance rises as it heats, because the metal ions vibrate more. Diode: very high resistance in reverse, low above about 0.6 V forwards.
 I NTC thermistor: resistance falls as temperature rises. LDR: resistance falls as light intensity rises.
+I Thinner part of a wire: same current, smaller A, so the drift speed is higher.
+I Stretch a wire to twice the length: volume is constant, so area halves and R becomes 4 times.
+I Resistivity experiment: plot R against L. Gradient = ρ/A.
+I Resistivity: copper about 1.7 × 10⁻⁸ Ω m. Conductors low, insulators very high.
 C Resistance is V/I at a point, not the gradient of the I–V graph.
 C Drift speed is tiny (about mm s⁻¹). The lamp lights at once because all the electrons start together.
 C Resistivity belongs to the material. Resistance also depends on length and area.
 ## 10 D.C. circuits
 F E.m.f. and internal resistance | E = I(R + r) = V + Ir |
+G internal-r
 F Resistors in series | R = R_1 + R_2 + \dots |
 F Resistors in parallel | \frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} + \dots |
 F Potential divider | V_{\text{out}} = \frac{R_2}{R_1 + R_2}\,V_{\text{in}} |
+G divider
 F Potentiometer | \frac{E_1}{E_2} = \frac{L_1}{L_2} | Balance lengths
+G potentiometer
+F Power in the load | P = I^2R = \frac{E^2R}{(R + r)^2} |
 D Electromotive force | Energy transferred from other forms to electrical per unit charge by a source.
 D Internal resistance | Resistance inside a source, causing lost volts: E = V + Ir.
 D Terminal p.d. | The p.d. across the terminals of a source when it drives a current.
 L Kirchhoff's first law | The sum of the currents entering a junction equals the sum leaving it. It follows from conservation of charge.
 L Kirchhoff's second law | Around any closed loop, the sum of the e.m.f.s equals the sum of the p.d.s. It follows from conservation of energy.
+G kirchhoff
 I Graph of V against I: intercept = E, gradient = −r.
 I At the balance point of a potentiometer the galvanometer reads zero, so no current is taken from the cell.
+I Derive series R: same I, V = V₁ + V₂. Derive parallel R: same V, I = I₁ + I₂.
+I Kirchhoff method: mark currents, choose loops, go round each loop: + for an e.m.f. along the current, − for each IR.
+I Thermistor or LDR in a divider: its share of the p.d. falls when it gets hotter or brighter.
+I Potentiometer: V ∝ length, for a uniform wire with a steady current.
 C E.m.f. and p.d. share a unit, but e.m.f. is energy put in per unit charge and p.d. is energy taken out.
 C The terminal p.d. equals the e.m.f. only when no current flows.
 C A real voltmeter in parallel lowers the resistance of that part of the circuit.
+C Connect the cell so that it opposes the driver cell, or there is no balance point.
 ## 11 Particle physics
 F Alpha decay | {}^{A}_{Z}\text{X} \rightarrow {}^{A-4}_{Z-2}\text{Y} + {}^{4}_{2}\alpha |
+G deflection
 F Beta-minus decay | {}^{1}_{0}\text{n} \rightarrow {}^{1}_{1}\text{p} + {}^{\ \ 0}_{-1}\text{e} + \bar{\nu}_e | quarks: d → u
 F Beta-plus decay | {}^{1}_{1}\text{p} \rightarrow {}^{1}_{0}\text{n} + {}^{\ \ 0}_{+1}\text{e} + \nu_e | quarks: u → d
 F Unified atomic mass unit | 1\ \text{u} = 1.66 \times 10^{-27}\ \text{kg} |
 D Nucleon number A | Number of protons + neutrons.
+G alpha-scatter
 D Proton number Z | Number of protons.
 D Isotopes | Nuclei with the same proton number but different neutron numbers.
 D Hadrons | Particles made of quarks: baryons (3 quarks) and mesons (quark + antiquark).
+G quarks
 D Leptons | Fundamental particles not made of quarks, e.g. electron and neutrino.
 D Antiparticle | A particle with the same mass as the matching particle, but opposite charge.
 D Fundamental particle | A particle that is not made of smaller particles, such as a quark or a lepton.
@@ -219,10 +307,16 @@ I Proton: u u d. Neutron: u d d.
 I Quark charges: up, charm, top +⅔e; down, strange, bottom −⅓e.
 I Alpha particles from one source have discrete energies. Beta particles have a continuous range, because the (anti)neutrino takes a share.
 I Alpha scattering shows the nucleus is very small, massive and charged.
+I Six quarks: up, down, strange, charm, top, bottom. Each has an antiquark with opposite charge.
+I Alpha: 2p + 2n, charge +2e, mass 4u. Beta: electron or positron, charge ∓e, mass about u/1800. Gamma: no charge, no mass.
+I Antiproton: ū ū d̄. Mesons such as π⁺ are made of u d̄.
+I Energy–mass is conserved: a small loss of mass appears as kinetic energy of the products.
 C Beta-minus comes with an antineutrino, beta-plus with a neutrino.
 C Protons and neutrons are not fundamental. Electrons and neutrinos are.
+C Hadrons feel the strong force. Leptons do not. Beta decay happens by the weak interaction.
 ## Practical skills (Paper 3)
 F Gradient | \text{gradient} = \frac{y_2 - y_1}{x_2 - x_1} | Points on the line, more than half its length apart
+G gradient
 F Intercept | c = y - mx | Use a point on the line if the axis does not start at zero
 F Percentage difference | \frac{\text{difference}}{\text{value}} \times 100\% | Compare with the percentage uncertainty to test a relationship
 F Uncertainty from repeats | \Delta x = \tfrac{1}{2}(\text{largest} - \text{smallest}) |
@@ -233,6 +327,16 @@ I Calculated values: same number of significant figures as the raw data, or one 
 I Use a wide range of values, and scales such as 1, 2, 5 or 10 (never 3) that fill more than half the grid.
 I Test a relationship: find k from two sets of readings, then compare the difference with a stated percentage.
 I Give four limitations and four matching improvements.
+I Graph: plotted points no bigger than half a small square. Read the gradient points to half a small square.
+I Uncertainty: for a length judged by eye 2–5 mm, for a stopwatch 0.2–0.5 s, for a ruler 1 mm.
+I Limitations that earn marks: parallax, hard to judge when or where something happens, short times, small changes with large percentage uncertainty.
+I Improvements that earn marks: video with a timer in the picture, a ruler fixed with a clamp, a set square, more readings and a graph.
 C "Use better equipment" gets no mark. Name the instrument and say what it improves.
 C Do not use points from the table for the gradient unless they lie on the line.
 C "Two readings are not enough to draw a valid conclusion" pairs with "take more readings and plot a graph".
+## Data to know
+I g = 9.81 m s⁻². c = 3.00 × 10⁸ m s⁻¹. e = 1.60 × 10⁻¹⁹ C. 1 u = 1.66 × 10⁻²⁷ kg.
+I Rest mass: electron 9.11 × 10⁻³¹ kg, proton 1.67 × 10⁻²⁷ kg, neutron about the same.
+I Speed of sound in air: about 330–340 m s⁻¹. Atmospheric pressure: 1.01 × 10⁵ Pa. Density of water: 1000 kg m⁻³.
+I Circle: circumference 2πr, area πr². Sphere: area 4πr², volume (4/3)πr³. Cylinder: volume πr²h.
+I Small change of units: 1 mm² = 10⁻⁶ m². 1 cm³ = 10⁻⁶ m³. 1 g cm⁻³ = 1000 kg m⁻³.

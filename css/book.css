@@ -4,44 +4,38 @@
 .bk-side .check { align-items: flex-start; }
 .bk-chs > .check { margin-top: .35rem; font-size: .92rem; }
 .bk-view { min-width: 0; }
-.bk { background: #fff; color: #1b2233; border-radius: 14px; padding: clamp(1rem, 4vw, 2.6rem); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); line-height: 1.5; }
-.bk h1, .bk h2, .bk h3, .bk p { color: inherit; }
-.bk-cover { text-align: center; padding: 2.4rem 1rem; border: 2px solid #1f4fbf; border-radius: 12px; }
-.bk-logo { font-size: 3.2rem; line-height: 1; color: #1f4fbf; }
-.bk-kick { margin-top: .6rem; letter-spacing: .08em; color: #56607a; }
-.bk-cover h1 { font-size: clamp(1.5rem, 4vw, 2.3rem); margin: .5rem 0 .2rem; }
-.bk-cover p { font-size: 1.15rem; margin: 0 0 1rem; }
-.bk-in { list-style: none; padding: 0; margin: 0 0 1.4rem; display: flex; flex-wrap: wrap; justify-content: center; gap: .3rem 1.1rem; color: #3b455e; }
-.bk-name { max-width: 320px; margin: 0 auto; border-bottom: 1px solid #8a93a8; text-align: left; color: #56607a; }
-.bk-toc { margin: 1.8rem 0; }
-.bk-toc ol { columns: 2; column-gap: 2rem; list-style: none; padding: 0; margin: .5rem 0 0; }
-.bk-toc li { padding: .15rem 0; break-inside: avoid; }
-.bk-ch { margin-top: 2.2rem; }
-.bk-ch > h2 { font-size: 1.45rem; border-bottom: 3px solid #1f4fbf; padding-bottom: .3rem; margin: 0 0 .8rem; }
-.bk-part h3 { font-size: 1.05rem; margin: 1.1rem 0 .5rem; color: #1f4fbf; }
-.bk-list { margin: 0; padding: 0; }
-.bk-F { display: grid; grid-template-columns: repeat(auto-fill, minmax(250px, 1fr)); gap: .6rem; }
-.bk-f { border: 1px solid #d5dbe8; border-radius: 10px; padding: .6rem .8rem; background: #f7f9fe; break-inside: avoid; min-width: 0; overflow-x: auto; }
-.bk-fn { font-weight: 600; font-size: .92rem; }
-.bk-fx { padding: .45rem 0; }
-.bk-note { font-size: .85rem; color: #4d5770; }
-.bk-d { padding: .35rem 0; border-bottom: 1px solid #e6eaf2; break-inside: avoid; display: grid; grid-template-columns: minmax(120px, 30%) 1fr; gap: 1rem; }
-.bk-d dt { font-weight: 600; } .bk-d dd { margin: 0; }
-ul.bk-list { padding-left: 1.2rem; } ul.bk-list li { margin: .25rem 0; break-inside: avoid; }
-ul.bk-C { list-style: none; padding: .6rem .9rem; background: #fff6e8; border: 1px solid #f0d3a2; border-radius: 10px; }
+/* The sheet: every size is in em, so one font size makes it bigger (screen) or smaller (print) */
+.bk { --c: #1f4fbf; background: #fff; color: #1b2233; border-radius: 14px; padding: clamp(.8rem, 2.5vw, 1.6rem); box-shadow: 0 12px 40px rgba(0, 0, 0, .18); font-size: .84rem; line-height: 1.38; }
+.bk h1, .bk h2, .bk h3, .bk p { color: inherit; margin: 0; letter-spacing: 0; }
+.bk-top { display: flex; flex-wrap: wrap; align-items: baseline; gap: .2em 1.2em; border-bottom: 2px solid #1f4fbf; padding-bottom: .4em; }
+.bk .bk-top h1 { font-size: 1.7em; line-height: 1.2; } .bk-top p { color: #56607a; }
+.bk-name { margin-left: auto; width: 16em; max-width: 100%; border-bottom: 1px solid #8a93a8; color: #56607a; }
+.bk-ch { margin-top: 1em; }
+.bk .bk-ch > h2 { font-size: 1.15em; line-height: 1.3; background: #1f4fbf; color: #fff; padding: .22em .6em; border-radius: .3em; margin-bottom: .45em; }
+.bk-cols { columns: 21em; column-gap: 1.3em; column-rule: 1px solid #e1e6f0; }
+.bk-part { border-left: .2em solid var(--c); padding-left: .6em; margin-bottom: .7em; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
+.bk .bk-part h3 { font-size: .9em; line-height: 1.3; text-transform: uppercase; letter-spacing: .04em; color: var(--c); break-after: avoid; }
+.bk-D { --c: #0f7a4d; } .bk-L { --c: #7b2fbf; } .bk-I { --c: #a15c00; } .bk-C { --c: #c62828; }
+.bk-e { padding: .12em 0; break-inside: avoid; }
+.bk-eF { border-bottom: 1px solid #e6eaf2; } .bk-eF:last-child { border-bottom: 0; }
+.bk-eI, .bk-eC { padding-left: .9em; } .bk-eI::before, .bk-eC::before { content: '•'; float: left; margin-left: -.8em; color: var(--c); font-weight: 700; } .bk-eC::before { content: '!'; }
+.bk-f { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 0 .8em; }
+.bk-fx { margin-left: auto; max-width: 100%; overflow-x: auto; overflow-y: hidden; padding: .12em 0; }
+.bk .katex { font-size: 1.08em; }
+.bk-note { font-size: .9em; color: #4d5770; }
+.bk-fig { text-align: center; padding: .25em 0; } .bk-fig svg { width: calc(var(--w) * .105em); max-width: 100%; height: auto; }
 .module-book { display: flex; align-items: center; gap: 1rem; padding: 1rem 1.2rem; text-decoration: none; color: inherit; }
 .module-book .bk-ic { font-size: 1.9rem; } .module-book strong { display: block; font-size: 1.08rem; } .module-book .btn { margin-left: auto; }
 .btn.ghost.hero-book { color: #fff; border-color: rgba(255, 255, 255, .7); background: rgba(8, 13, 26, .28); }
 .btn.ghost.hero-book:hover { color: #fff; background: rgba(8, 13, 26, .45); }
 @media (max-width: 900px) { .bk-layout { grid-template-columns: minmax(0, 1fr); } .bk-side { position: static; max-height: none; } }
-@media (max-width: 560px) { .bk-toc ol { columns: 1; } .bk-d { grid-template-columns: 1fr; gap: .1rem; } .module-book { flex-wrap: wrap; } .module-book .btn { margin-left: 0; } }
+@media (max-width: 560px) { .module-book { flex-wrap: wrap; } .module-book .btn { margin-left: 0; } }
+@page sheet { size: A4; margin: 9mm 8mm 10mm; }
 @media print {
-  .print-root .bk { padding: 0; box-shadow: none; border-radius: 0; }
-  .print-root .bk-cover { min-height: 235mm; display: flex; flex-direction: column; align-items: center; justify-content: center; border: 2px solid #1f4fbf !important; break-after: page; }
-  .print-root .bk-name { width: 80mm; }
-  .print-root .bk-toc { break-after: page; margin: 0; }
-  .print-root .bk-ch { margin: 0 0 9mm; }
-  .print-root .bk-ch > h2, .print-root .bk-part h3 { break-after: avoid; }
-  .print-root .bk-F { grid-template-columns: 1fr 1fr; gap: 2.5mm; }
-  .print-root .bk-f, .print-root ul.bk-C { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
+  .print-root .bk { page: sheet; padding: 0; box-shadow: none; border-radius: 0; font-size: 7.3pt; line-height: 1.28; }
+  .print-root .bk-cols { columns: 3; column-gap: 3.5mm; }
+  .print-root .bk-ch { margin-top: 2.2mm; }
+  .print-root .bk-ch > h2 { break-after: avoid; }
+  .print-root .bk-fx { overflow: visible; }
+  .print-root .bk, .print-root .bk * { print-color-adjust: exact; -webkit-print-color-adjust: exact; }
 }

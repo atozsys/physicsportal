@@ -1,12 +1,13 @@
-// "Student Resources": a book of formulas, definitions, laws, key points and points of
-// confusion for a course. The learner ticks what to keep, then prints it or saves it as a PDF.
-// The words are in content/book/*.txt: one line = one entry (F, D, L, I or C), ## = a chapter.
+// "Student Resources": a cheat sheet (small print, three columns, diagrams) of formulas,
+// definitions, laws, key points and points of confusion for a course. The learner ticks what to keep, then prints it or saves it as a PDF.
+// The words are in content/book/*.txt: one line = one entry (F, D, L, I or C), G = a diagram for the entry above, ## = a chapter.
 import { h, add, clear, toast, pageHead, select } from '../../ui.js';
 import { sb, q } from '../../supa.js';
 import { paths } from '../../course/data.js';
 import { renderMath } from '../../course/content.js';
 import { printDocs } from '../../report.js';
 import { PORTAL_NAME } from '../../config.js';
+import { fig } from './book-figs.js';
 
 const PARTS = [
   ['F', '🧮', 'Formulas'], ['D', '📖', 'Definitions'], ['L', '⚖️', 'Laws, principles and theorems'],
@@ -22,6 +23,7 @@ async function loadBook(id) {
   for (const line of (await r.text()).split('\n')) {
     if (line.startsWith('## ')) book.chapters.push({ key: `${id}:${book.chapters.length}`, title: line.slice(3).trim(), items: [] });
     else if (line.startsWith('# ')) book.title = line.slice(2).trim();
+    else if (line.startsWith('G ')) { const x = book.chapters.at(-1).items.at(-1); x.figs = [...(x.figs || []), line.slice(2).trim()]; }
     else if (/^[FDLIC] /.test(line)) {
       const [a, b = '', c = ''] = line.slice(2).split(' | ').map((x) => x.replace(/\s*\|$/, '').trim());
       book.chapters.at(-1).items.push({ kind: line[0], a, b, c });
@@ -39,25 +41,23 @@ function booksFor(course, chapters, all) {
   return fit.length ? fit : all.filter((b) => (course.levels || []).includes(b.id));
 }
 
-const entry = (x) => (x.kind === 'F'
-  ? h('div', { class: 'bk-f' }, h('div', { class: 'bk-fn' }, x.a), h('div', { class: 'bk-fx' }, `\\(\\displaystyle ${x.b}\\)`), x.c ? h('div', { class: 'bk-note' }, x.c) : null)
-  : x.kind === 'D' || x.kind === 'L' ? h('div', { class: 'bk-d' }, h('dt', x.a), h('dd', x.b))
-    : h('li', x.a));
-const block = (kind, items) => h(kind === 'F' ? 'div' : kind === 'D' || kind === 'L' ? 'dl' : 'ul', { class: `bk-list bk-${kind}` }, items.map(entry));
+// "Table: a heading with…" -> the words before the colon are bold, so the eye finds them fast
+const lead = (t) => { const m = t.match(/^([^:.\\(]{2,42}): (?=\S)/); return m ? [h('b', `${m[1]}:`), ` ${t.slice(m[0].length)}`] : t; };
+const entry = (x, figs) => h('div', { class: `bk-e bk-e${x.kind}` },
+  x.kind === 'F' ? [h('div', { class: 'bk-f' }, h('span', { class: 'bk-fn' }, x.a), h('span', { class: 'bk-fx' }, `\\(\\displaystyle ${x.b}\\)`)), x.c ? h('div', { class: 'bk-note' }, x.c) : null]
+    : x.kind === 'D' || x.kind === 'L' ? [h('b', `${x.a}: `), x.b] : lead(x.a),
+  figs ? (x.figs || []).map((k) => h('div', { class: 'bk-fig', html: fig(k) })) : null);
 
 function bookPages(title, chapters, f) {
   const parts = PARTS.filter(([k]) => f.parts.includes(k));
   const has = (list, k) => list.filter((x) => x.kind === k);
+  const block = (k, items, head) => h('section', { class: `bk-part bk-${k}` }, h('h3', head), items.map((x) => entry(x, f.figs)));
   const sections = f.by === 'part'
-    ? parts.map(([k, icon, label]) => ({ title: `${icon} ${label}`, body: chapters.filter((c) => has(c.items, k).length).map((c) => h('section', { class: 'bk-part' }, h('h3', c.title), block(k, has(c.items, k)))) }))
-    : chapters.map((c) => ({ title: c.title, body: parts.filter(([k]) => has(c.items, k).length).map(([k, icon, label]) => h('section', { class: `bk-part bk-part-${k}` }, h('h3', `${icon} ${label}`), block(k, has(c.items, k)))) }));
-  const full = sections.filter((s) => s.body.length);
+    ? parts.map(([k, icon, label]) => ({ title: `${icon} ${label}`, body: chapters.filter((c) => has(c.items, k).length).map((c) => block(k, has(c.items, k), c.title)) }))
+    : chapters.map((c) => ({ title: c.title, body: parts.filter(([k]) => has(c.items, k).length).map(([k, , label]) => block(k, has(c.items, k), label)) }));
   const el = h('article', { class: 'bk' },
-    h('header', { class: 'bk-cover' }, h('div', { class: 'bk-logo' }, '⚛'), h('div', { class: 'bk-kick' }, PORTAL_NAME), h('h1', title), h('p', 'Student Resources'),
-      h('ul', { class: 'bk-in' }, parts.map(([, icon, label]) => h('li', `${icon} ${label}`))),
-      h('div', { class: 'bk-name' }, 'Name')),
-    h('nav', { class: 'bk-toc' }, h('h2', 'Contents'), h('ol', full.map((s) => h('li', s.title)))),
-    full.map((s) => h('section', { class: 'bk-ch' }, h('h2', s.title), s.body)));
+    h('header', { class: 'bk-top' }, h('h1', title), h('p', `${PORTAL_NAME} · Student Resources`), h('div', { class: 'bk-name' }, 'Name')),
+    sections.filter((s) => s.body.length).map((s) => h('section', { class: 'bk-ch' }, h('h2', s.title), h('div', { class: 'bk-cols' }, s.body))));
   renderMath(el);
   return el;
 }
@@ -78,10 +78,10 @@ export default async function resources(root, { params, session }) {
   }
   const chapters = books.flatMap((b) => b.chapters);
   const KEY = `pp-book:${books.map((b) => b.id).join('+')}`;
-  const f = { parts: PARTS.map(([k]) => k), off: [], by: 'chapter' };
+  const f = { parts: PARTS.map(([k]) => k), off: [], by: 'chapter', figs: true };
   try {
     const s = JSON.parse(localStorage.getItem(KEY) || '{}');
-    if (Array.isArray(s.parts)) f.parts = s.parts; if (Array.isArray(s.off)) f.off = s.off; if (s.by === 'part') f.by = 'part';
+    if (Array.isArray(s.parts)) f.parts = s.parts; if (Array.isArray(s.off)) f.off = s.off; if (s.by === 'part') f.by = 'part'; if (s.figs === false) f.figs = false;
   } catch { /* private mode */ }
   const chosen = () => chapters.filter((c) => !f.off.includes(c.key));
   const count = (k) => chosen().reduce((n, c) => n + c.items.filter((x) => x.kind === k).length, 0);
@@ -97,18 +97,19 @@ export default async function resources(root, { params, session }) {
     PARTS.forEach(([k]) => { nums[k].textContent = count(k); });
     const n = f.parts.reduce((t, k) => t + count(k), 0);
     info.textContent = `${n} entries from ${chosen().length} chapter${chosen().length === 1 ? '' : 's'}. In the print window choose “Save as PDF”, or print it.`;
-    clear(view).append(ready() ? bookPages(course.title, chosen(), f) : h('div', { class: 'empty-state' }, h('p', { class: 'muted' }, 'Tick at least one part and one chapter to see your book.')));
+    clear(view).append(ready() ? bookPages(course.title, chosen(), f) : h('div', { class: 'empty-state' }, h('p', { class: 'muted' }, 'Tick at least one part and one chapter to see your cheat sheet.')));
   }
   const chapterTicks = chapters.map((c) => h('input', { type: 'checkbox', checked: !f.off.includes(c.key), onchange: (e) => { f.off = e.target.checked ? f.off.filter((x) => x !== c.key) : [...f.off, c.key]; draw(); } }));
   const setAll = (on) => { f.off = on ? [] : chapters.map((c) => c.key); chapterTicks.forEach((t) => { t.checked = on; }); draw(); };
 
   add(root, back,
-    pageHead('Student Resources', 'Your own revision book for this course. Tick what you need, then download it as a PDF or print it.'),
+    pageHead('Student Resources', 'Your own cheat sheet for this course. Tick what you need, then download it as a PDF or print it.'),
     h('div', { class: 'bk-layout' },
       h('aside', { class: 'card bk-side' },
         h('h2', { class: 'card-title' }, 'What goes in'),
         PARTS.map(([k, icon, label]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f.parts.includes(k), onchange: (e) => { f.parts = e.target.checked ? [...f.parts, k] : f.parts.filter((x) => x !== k); draw(); } }),
           h('span', `${icon} ${label} `, nums[k] = h('small', { class: 'muted' })))),
+        h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: f.figs, onchange: (e) => { f.figs = e.target.checked; draw(); } }), h('span', '📐 Diagrams')),
         h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Order'),
           select([{ value: 'chapter', label: 'Chapter by chapter' }, { value: 'part', label: 'All formulas, then all definitions…' }], f.by, { onchange: (e) => { f.by = e.target.value; draw(); } })),
         h('details', { class: 'bk-chs' }, h('summary', 'Choose chapters'),

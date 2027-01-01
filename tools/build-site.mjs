@@ -133,14 +133,21 @@ for (const out of ['igcse', 'as-level', 'a-level']) {
         + step(go(list[i - 1]), go(list[i + 1])) });
   });
 }
+// Every topic is the same sticker, in all three courses: picture, number, name, then the same kinds of buttons.
+const TOPIC_ICON = { 1.1: '📏', 1.2: '🏃', 1.3: '⚖️', 1.4: '🧊', 1.5: '🏹', 1.6: '🎱', 1.7: '🎢', 1.8: '🤿', 2.1: '🫧', 2.2: '🌡️', 2.3: '🔥', 3.1: '🌊', 3.2: '🔍', 3.3: '🌈', 3.4: '🔊', 4.1: '🧲', 4.2: '⚡', 4.3: '💡', 4.4: '🔌', 5.1: '⚛️', 5.2: '☢️', 6.1: '🪐', 6.2: '🌌',
+  1: '📏', 2: '🏃', 3: '🎱', 4: '🏗️', 5: '🎢', 6: '🪢', 7: '🌊', 8: '🎸', 9: '⚡', 10: '💡', 11: '⚛️', 12: '🎡', 13: '🍎', 14: '🌡️', 15: '🎈', 16: '🔥', 17: '🕰️', 18: '🌩️', 19: '🔋', 20: '🧲', 21: '🔌', 22: '🔦', 23: '☢️', 24: '🩻', 25: '🌌' };
 const noteList = (out, title, intro) => {
   const list = notes.filter((n) => n.out === out); const chapters = [...new Set(list.map((n) => n.chapter))];
-  return `<section class="st-sec" id="${out}"><h2>${title}</h2><p>${intro}</p><div class="st-chapters">${chapters.map((c) => `<div><h3>${esc(c)}</h3><ul>${list.filter((n) => n.chapter === c).map((n) => `<li><a href="${n.path.replace('notes/', '')}">${esc(n.cards ? 'Revision cards' : n.h1)}</a></li>`).join('')}</ul></div>`).join('')}</div></section>`;
+  const btn = (href, icon, label) => `<li><a href="${href}"><span>${icon}</span>${esc(label)}</a></li>`;
+  return `<section class="st-sec" id="${out}"><h2>${title}</h2><p>${intro}</p><div class="st-stickers">${chapters.map((c) => {
+    const mine = list.filter((n) => n.chapter === c); const { num, topic } = mine[0];
+    return `<div class="st-sticker"><h3><span class="ico">${TOPIC_ICON[num] || '⚛️'}</span><small>${num}</small>${esc(topic)}</h3><ul>${mine.map((n) => btn(n.path.replace('notes/', ''), n.cards ? '🃏' : '📖', n.cards ? 'Revision cards' : n.h1)).join('')}${simsFor(mine[0]).map((s) => btn(simHref(s), '🔬', s.title)).join('')}${btn(`{{up}}#/practice?chapter=${PRACTICE[num] || `A${num}`}`, '🎯', 'Practise questions')}</ul></div>`;
+  }).join('')}</div></section>`;
 };
 page('notes/index.html', { active: 'notes/', wide: true, type: 'CollectionPage', title: 'Free Cambridge Physics notes: IGCSE 0625, AS and A Level 9702', h1: 'Notes', desc: 'Free Cambridge Physics notes and flip cards for IGCSE 0625, AS and A Level 9702: diagrams you can move, worked examples and quick checks.',
   body: `<h1>Physics notes that move</h1><p class="st-lead">Short pages, live diagrams, worked examples and quick checks. Jump to <a href="#igcse">IGCSE</a>, <a href="#as-level">AS Level</a> or <a href="#a-level">A Level</a>.</p>
-<label class="st-search">Find a topic <input type="search" data-find=".st-chapters > div" placeholder="e.g. momentum"></label>`
-    + noteList('igcse', 'IGCSE Physics 0625', 'Flip cards for every topic. Say the answer, then flip.') + noteList('as-level', 'AS Level Physics 9702', 'Full notes for topics 1 to 11.') + noteList('a-level', 'A Level Physics 9702', 'Full notes for topics 12 to 25.')
+<label class="st-search">Find a topic <input type="search" data-find=".st-sticker" placeholder="e.g. momentum"></label>`
+    + noteList('igcse', 'IGCSE Physics 0625', 'Topics 1 to 6: flip cards, simulators and practice.') + noteList('as-level', 'AS Level Physics 9702', 'Topics 1 to 11: notes, flip cards, simulators and practice.') + noteList('a-level', 'A Level Physics 9702', 'Topics 12 to 25: notes, flip cards, simulators and practice.')
     + cta('🧭', 'New to Cambridge exams?', 'Learn how the papers and the marking work first.', [['{{up}}guide/', 'Open the exam guide']]) });
 
 // ---------- Simulators ----------

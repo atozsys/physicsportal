@@ -19,7 +19,7 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - "Ask teacher" on course pages: a `requests` row with kind `doubt` and `page_id` (SQL 0027); learners read replies on `#/me/requests`
 - `js/course/flow.js`: picture layout on course pages when they open (left/right with text round it, centred, in rows; writing in pictures kept readable). Only for pictures with automatic size (`max-width` in px, drawn diagrams); a side or width set in the editor (`width` in %) wins
 - `js/kinds.js`: kinds of question (MCQ, structured, practical) and out-of-syllabus questions (`questions.off_syllabus`, SQL 0030): left out of practice, quizzes, games and worksheets unless the tick box is on; full papers keep them
-- `js/views/learn/resources.js` + `content/book/*.txt` + `css/book.css`: "Student Resources", a printable book at the end of each course (one line = one entry: F formula, D definition, L law, I important point, C confusion)
+- `js/views/learn/resources.js` + `content/book/*.txt` + `css/book.css`: "Student Resources", a printable cheat sheet at the end of each course (one line = one entry: F formula, D definition, L law, I important point, C confusion; `G key` = a diagram from `js/views/learn/book-figs.js` for the line above)
 - `js/present.js`: full-screen slides for course pages and papers
 - `js/views/staff/*.js`: admin and teacher pages
 - `js/views/student/*.js`: student pages

@@ -32,8 +32,13 @@
 .st-step a:hover { border-color: var(--accent); } .st-step small { display: block; color: var(--muted); font-weight: 500; } .st-step .next { text-align: right; }
 .st-links { padding-left: 1.2em; } .st-links li { margin: .35em 0; }
 .st-two { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(320px, 100%), 1fr)); gap: 0 2.5rem; }
-.st-chapters { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(290px, 100%), 1fr)); gap: 1rem; }
-.st-chapters > div { padding: .9rem 1.2rem; border: 1px solid var(--line); border-radius: 14px; background: var(--panel); } .st-chapters h3 { margin: 0 0 .3em; font-size: 1.05rem; } .st-chapters ul { margin: 0; padding-left: 1.1em; line-height: 1.5; } .st-chapters li { margin: .4em 0; }
+.st-stickers { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(250px, 100%), 1fr)); gap: 1.1rem; }
+.st-sticker { display: flex; flex-direction: column; border: 1px solid var(--line); border-radius: 18px; background: var(--panel); overflow: hidden; transition: transform .18s, border-color .18s; }
+.st-sticker:hover { transform: translateY(-3px); border-color: var(--accent); }
+.st-main .st-sticker h3 { position: relative; display: flex; flex-direction: column; justify-content: flex-end; min-height: 8.2rem; margin: 0; padding: .9rem 4.6rem .8rem 1rem; color: #fff; font-size: 1.12rem; line-height: 1.25; background: linear-gradient(135deg, #1480c4, #4a5fdc 55%, #8a45cc); }
+.st-sticker .ico { position: absolute; right: .8rem; top: .7rem; font-size: 2.5rem; line-height: 1; } .st-sticker h3 small { font-size: .9rem; font-weight: 700; }
+.st-sticker ul { list-style: none; margin: 0; padding: .6rem; display: grid; gap: .15rem; line-height: 1.35; }
+.st-sticker li a { display: flex; gap: .55rem; padding: .45rem .5rem; border-radius: 10px; color: var(--ink); text-decoration: none; font-size: 1rem; } .st-sticker li a:hover { background: var(--accent-soft); }
 .st-search { display: block; font-weight: 600; } .st-search input { display: block; width: min(420px, 100%); margin-top: .3rem; min-height: 46px; }
 .st-chips { display: flex; flex-wrap: wrap; gap: .6rem; } .st-chips a { padding: .55rem 1rem; border: 1px solid var(--line); border-radius: 12px; text-decoration: none; color: var(--muted); background: var(--panel); } .st-chips a b { color: var(--ink); margin-right: .3em; } .st-chips a:hover { border-color: var(--accent); }
 .st-facts { border-collapse: collapse; width: 100%; } .st-facts th, .st-facts td { text-align: left; padding: .6rem .8rem; border-bottom: 1px solid var(--line); vertical-align: top; } .st-facts th { width: 6.5rem; color: var(--muted); }
@@ -72,7 +77,7 @@
 @media (max-width: 1000px) { .st-top { flex-wrap: wrap; justify-content: space-between; } .st-nav { order: 3; width: 100%; margin: 0; } }
 @media (max-width: 640px) { .st-cta { grid-template-columns: auto 1fr; } .st-cta .btns { grid-column: 1 / -1; } .st-path { grid-template-columns: 1fr 1fr; } .stw label.rng { grid-template-columns: 1fr 5em; } .stw label.rng span { grid-column: 1 / -1; } .st-main table { font-size: .9em; } .st-main td, .st-main th { padding: .45em .5em; } }
 @media print { .st-top, .st-foot, .st-step, .st-cta, .st-crumbs, .stw > .stw-ask { display: none !important; } body::before { display: none; } }
-@media (prefers-reduced-motion: reduce) { .st-tile { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .st-tile, .st-sticker { transition: none; } }
 /* Long formulas scroll inside their own box on phones */
 @media (max-width: 640px) { .st-main .katex-display, .st-main :is(p, li, div, dd):has(> .katex), .st-main .pp-content table { overflow-x: auto; overflow-y: hidden; } .st-main .pp-content table { display: block; } }
 /* Question lists */
