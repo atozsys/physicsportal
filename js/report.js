@@ -204,7 +204,7 @@ export function buildSolvedPaper(paper, { print = false, extra } = {}) {
     const answer = a.answers?.[q.id];
     const node = renderQuestion(q, {
       number: i + 1, answer: a.on_paper ? undefined : answer ?? (q.type === 'mcq' ? null : {}), showKey: rel.solutions, seed, marking: full ? a.marking?.[q.id] : null,
-      awarded: full ? a.item_scores?.[q.id] : undefined, schemeOpen: print || q.type === 'structured',
+      awarded: full ? a.item_scores?.[q.id] : undefined, schemeOpen: print || q.type !== 'mcq',
     });
     if (print) node.removeAttribute('id');
     const line = q.type === 'mcq' && !a.on_paper ? h('div', { class: `rp-answer ${full ? o.kind : ''}` },

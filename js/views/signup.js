@@ -1,6 +1,6 @@
 // Public sign-up: anyone can make a free learner account and use everything
 // (courses, simulators, practice, question papers), with their own progress.
-// A Brainworks learner can add the class code; the admin approves the request.
+// A student of Nikhil Sir can add the class code; the admin approves the request.
 // The account is made by the public-signup Edge Function (captcha + limits).
 import { sb, loginEmail } from '../supa.js';
 import { h, clear } from '../ui.js';
@@ -92,8 +92,8 @@ export function renderSignup(root) {
   h('div', { class: 'grid-2' },
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Password'), pw),
     h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Confirm password'), pw2)),
-  h('details', { class: 'who-more' }, h('summary', 'Brainworks student? Add your class code'), h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Brainworks join code'), code,
-    h('span', { class: 'hint' }, 'Only for Brainworks classes. Your request is checked before you join the class.'))),
+  h('details', { class: 'who-more' }, h('summary', 'Nikhil Sir’s Student? Add your class code'), h('label', { class: 'field' }, h('span', { class: 'field-label' }, 'Class code'), code,
+    h('span', { class: 'hint' }, 'Only for Nikhil’s Physics class (Sec 3 to Sec 6). Your request is checked before you join the class.'))),
   captchaBox,
   err, btn,
   h('p', { class: 'muted small center' }, 'Write down your username and password. There is no email reset.'),

@@ -21,7 +21,7 @@ export default async function dashboard(root, { session }) {
     pageHead(`Hello, ${session.profile.full_name?.split(' ')[0] || 'there'}`, admin ? 'Admin dashboard' : 'Teacher dashboard'),
     h('div', { class: 'stats' },
       stat(admin ? 'Learners' : 'My students', students, admin ? '#/staff/users' : '#/staff/students'),
-      stat(admin ? 'Brainworks classes' : 'My classes', batches, '#/staff/batches'),
+      stat(admin ? 'Classes' : 'My classes', batches, '#/staff/batches'),
       stat('Questions', questions, '#/staff/questions'),
       stat('Tests', tests, '#/staff/tests'),
       stat('Awaiting marking', toMark, '#/staff/results?status=submitted'),

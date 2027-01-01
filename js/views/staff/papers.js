@@ -8,7 +8,7 @@ import { paperCode, linkButton, questionUrl } from '../../qlink.js';
 
 const SESSIONS = { 'Feb/Mar': 'fm', 'May/June': 'mj', 'Oct/Nov': 'on', School: 'sc' };   // name -> colour class (css/paper.css)
 const SYLLABUS = { '0625': 'IGCSE 0625', '9702': 'AS & A Level 9702' };
-const KINDS = { '0625': { 1: 'Multiple choice', 2: 'Multiple choice', 3: 'Theory', 4: 'Theory', 5: 'Practical', 6: 'Practical' }, 9702: { 1: 'Multiple choice', 2: 'Theory', 3: 'Practical', 4: 'Theory', 5: 'Practical' } };
+const KINDS = { '0625': { 1: 'Multiple choice', 2: 'Multiple choice', 3: 'Theory', 4: 'Theory', 5: 'Practical test', 6: 'Alternative to practical' }, 9702: { 1: 'Multiple choice', 2: 'Theory', 3: 'Advanced practical skills', 4: 'Theory', 5: 'Planning, analysis and evaluation' } };
 const kindOf = (p) => (p.session === 'School' ? 'School' : KINDS[p.syllabus_code]?.[String(p.paper_number || p.variant || '')[0]] || 'Other');
 // The page opens on a choice of class; each class shows only its own papers.
 const CLASSES = {

@@ -18,7 +18,7 @@ const STAFF = ['admin', 'teacher'];
 const routes = [
   { path: '/staff', view: () => import('./views/staff/dashboard.js'), roles: STAFF },
   { path: '/staff/users', view: () => import('./views/staff/users.js'), roles: ['admin'] },
-  { path: '/staff/brainworks', view: () => import('./views/staff/brainworks.js'), roles: ['admin'] },
+  { path: '/staff/physics-class', view: () => import('./views/staff/physics-class.js'), roles: ['admin'] },
   { path: '/staff/students', view: () => import('./views/staff/students.js'), roles: STAFF },
   { path: '/staff/students/:id', view: () => import('./views/staff/student-detail.js'), roles: STAFF },
   { path: '/staff/batches', view: () => import('./views/staff/batches.js'), roles: STAFF },
@@ -44,6 +44,7 @@ const routes = [
   { path: '/staff/pages/:id/edit', view: () => import('./views/staff/page-edit.js'), roles: STAFF },
   { path: '/staff/course-style', view: () => import('./views/staff/course-style.js'), roles: ['admin'] },
   { path: '/staff/learn/:id', view: () => import('./views/learn/course.js'), roles: STAFF },
+  { path: '/staff/learn/:id/resources', view: () => import('./views/learn/resources.js'), roles: STAFF },
   { path: '/staff/learn/page/:id', view: () => import('./views/learn/page.js'), roles: STAFF },
   { path: '/staff/learn/practice/:id', view: () => import('./views/learn/practice.js'), roles: STAFF },
   { path: '/staff/learn/quiz/:id', view: () => import('./views/learn/quiz.js'), roles: STAFF },
@@ -67,6 +68,7 @@ const routes = [
   { path: '/me/account', view: () => import('./views/account.js'), roles: ['student'] },
   { path: '/me/courses', view: () => import('./views/learn/courses.js'), roles: ['student'] },
   { path: '/me/courses/:id', view: () => import('./views/learn/course.js'), roles: ['student'] },
+  { path: '/me/courses/:id/resources', view: () => import('./views/learn/resources.js'), roles: ['student'] },
   { path: '/me/pages/:id', view: () => import('./views/learn/page.js'), roles: ['student'] },
   { path: '/me/practice/:id', view: () => import('./views/learn/practice.js'), roles: ['student'] },
   { path: '/me/sims', view: () => import('./views/sims.js'), roles: ['student'] },
@@ -79,7 +81,7 @@ const NAV = {
   // Staff links sit in groups: [group name, links]. One group is open at a time.
   admin: [
     ['#/staff', 'Dashboard'],
-    ['👥 Students', [['#/staff/brainworks', 'Brainworks'], ['#/staff/users', 'Users'], ['#/staff/batches', 'Classes'], ['#/staff/signups', 'Sign-ups']]],
+    ['👥 Students', [['#/staff/physics-class', 'Nikhil’s Physics class'], ['#/staff/users', 'Users'], ['#/staff/batches', 'Classes'], ['#/staff/signups', 'Sign-ups']]],
     ['📚 Learning', [['#/staff/courses', 'Courses'], ['#/staff/sims', 'Simulators'], ['#/staff/practice', 'Practice']]],
     ['❓ Questions', [['#/staff/questions', 'Question bank'], ['#/staff/papers', 'Past papers'], ['#/staff/import', 'Import']]],
     ['📝 Tests', [['#/staff/tests', 'Tests & papers'], ['#/staff/written', 'Written work'], ['#/staff/results', 'Results']]],
@@ -103,11 +105,11 @@ const NAV = {
 };
 
 // Everyone who signs up is a "learner" (database role 'student') and gets everything.
-// Tests and results show only for learners the admin put in a Brainworks class.
+// Tests and results show only for learners the admin put in one of Nikhil's Physics classes.
 const BW_ONLY = ['#/me/history'];
-const inBrainworks = () => session.profile?.cohort === 'bw';
+const inClass = () => session.profile?.cohort === 'bw';
 export const roleLabel = (r) => (r === 'student' ? 'learner' : r);
-const navFor = () => NAV[session.profile.role].filter(([href]) => session.profile.role !== 'student' || inBrainworks() || !BW_ONLY.includes(href));
+const navFor = () => NAV[session.profile.role].filter(([href]) => session.profile.role !== 'student' || inClass() || !BW_ONLY.includes(href));
 
 function match(path) {
   for (const r of routes) {
@@ -250,7 +252,7 @@ async function loadProfile(user) {
   if (!profile.is_active) throw new Error('Your account is disabled. Please speak to your teacher.');
   profile.email = user.email;  // own login email (profiles.email is not readable from the site)
   if (profile.role === 'student') {
-    // 'bw' = in a Brainworks class (only the admin puts people there); everyone else 'general'.
+    // 'bw' = in one of Nikhil's Physics classes (only the admin puts people there); everyone else 'general'.
     const { data: links } = await sb.from('batch_students').select('batch:batches(cohort)').eq('student_id', user.id);
     profile.cohort = (links || []).some((l) => l.batch?.cohort === 'bw') ? 'bw' : 'general';
     const { data: me } = await sb.from('profiles').select('self_signup').eq('id', user.id).maybeSingle();

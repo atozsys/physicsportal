@@ -16,13 +16,45 @@ function checkPack(p) {
   return p;
 }
 
+// What is already in the portal? Pages carry data-pack="<id>@<version>" (added by build-packs).
+// Packs imported before that marker existed are recognised by their flashcard question cards.
+const count = async (build) => { const { count: n, error } = await build(sb.from('course_pages').select('id', { count: 'exact', head: true })); return error ? 0 : n || 0; };
+async function status(p, existing) {
+  const ver = p.version || 1;
+  const current = await count((x) => x.like('content', `%data-pack=_${p.id}@${ver}_%`));
+  if (current >= p.pages) return 'done';
+  const any = await count((x) => x.like('content', `%data-pack=_${p.id}@%`));
+  if (any > current) return 'update';   // pages of an older version are left
+  if (any) return 'done';               // some pages were deleted on purpose
+  if (p.patch) {
+    const names = [p.title, ...(p.match || [])].map(norm);
+    const target = existing.find((x) => names.some((n) => norm(x.title).includes(n)));
+    if (target && await count((x) => x.eq('course_id', target.id).like('content', '%pp-qcard%')) >= p.pages) return 'done';
+    return 'new';
+  }
+  const course = existing.find((x) => norm(x.title) === norm(p.title));
+  if (!course) return 'new';
+  return (await count((x) => x.eq('course_id', course.id).like('content', '%pp-qcard%'))) ? 'done' : 'update';
+}
+// Packs that still have something to offer: [{ p, st: 'new' | 'update' }]. Packs already in
+// the portal, and packs the admin said are not needed, are left out.
+const SKIP = 'pp-packs-skip';
+const skipped = () => { try { return JSON.parse(localStorage.getItem(SKIP) || '[]'); } catch { return []; } };
+const packKey = (p) => `${p.id}@${p.version || 1}`;
+const packBase = () => new URL('content/packs/', location.href.split('#')[0]).href;
+export async function openPacks(existing) {
+  let index = [];
+  try { index = (await (await fetch(`${packBase()}index.json`, { cache: 'no-cache' })).json()).packs || []; } catch { return []; }
+  const off = skipped();
+  const list = await Promise.all(index.filter((p) => !off.includes(packKey(p))).map(async (p) => ({ p, st: await status(p, existing).catch(() => 'done') })));
+  return list.filter((x) => x.st !== 'done');
+}
+
 export default async function packImport(root, { session }) {
   const log = h('div', { class: 'log' });
   const say = (msg, kind = '') => { log.append(h('div', { class: kind }, msg)); log.scrollTop = log.scrollHeight; };
   const optionsBox = h('div', { class: 'stack' });
-  const base = new URL('content/packs/', location.href.split('#')[0]).href;
-  let index = [];
-  try { index = (await (await fetch(`${base}index.json`, { cache: 'no-cache' })).json()).packs || []; } catch { index = []; }
+  const base = packBase();
   const existing = await q(sb.from('courses').select('id, title'));
 
   async function choose(pack) {
@@ -172,7 +204,7 @@ export default async function packImport(root, { session }) {
         }
         say(`✓ ${st.label}`);
       }
-      say(`Done: ${updated} pages updated, ${added} added. Reopen this page and it moves to “Already imported”.`, 'good');
+      say(`Done: ${updated} pages updated, ${added} added. `, 'good');
       say(h('span', {}, '→ ', h('a', { href: `#/staff/courses/${plan.course}` }, 'Open the course in the course builder')), 'good');
       toast('Import finished');
     } catch (err) { say(`✗ ${err.message}`, 'bad'); errorToast(err); } finally { btn.disabled = false; }
@@ -183,47 +215,27 @@ export default async function packImport(root, { session }) {
     try { await choose(checkPack(JSON.parse(await f.text()))); } catch (err) { errorToast(err); }
   } });
 
-  // What is already in the portal? Pages carry data-pack="<id>@<version>" (added by build-packs).
-  // Packs imported before that marker existed are recognised by their flashcard question cards.
-  const count = async (build) => { const { count: n, error } = await build(sb.from('course_pages').select('id', { count: 'exact', head: true })); return error ? 0 : n || 0; };
-  async function status(p) {
-    const ver = p.version || 1;
-    const current = await count((x) => x.like('content', `%data-pack=_${p.id}@${ver}_%`));
-    if (current >= p.pages) return 'done';
-    const any = current || await count((x) => x.like('content', `%data-pack=_${p.id}@%`));
-    if (any) return 'update';
-    if (p.patch) {
-      const names = [p.title, ...(p.match || [])].map(norm);
-      const target = existing.find((x) => names.some((n) => norm(x.title).includes(n)));
-      if (target && await count((x) => x.eq('course_id', target.id).like('content', '%pp-qcard%')) >= p.pages) return 'done';
-      return 'new';
-    }
-    const course = existing.find((x) => norm(x.title) === norm(p.title));
-    if (!course) return 'new';
-    return (await count((x) => x.eq('course_id', course.id).like('content', '%pp-qcard%'))) ? 'done' : 'update';
-  }
-  const states = await Promise.all(index.map((p) => status(p).catch(() => 'new')));
-  const row = (p, st) => h('div', { style: { display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '1rem', flexWrap: 'wrap' } },
-    h('div', {}, h('strong', `${p.icon || '📘'} ${p.title} `),
-      st === 'update' ? badge('Update available', 'warn') : st === 'done' ? badge('Imported', 'good') : p.patch ? badge('Adds pages to an existing course') : null,
-      h('div', { class: 'muted small' }, `${p.chapters} chapters · ${p.pages} pages · version ${p.version || 1} · ${p.updated || ''}`)),
-    h('button', { class: st === 'done' ? 'btn ghost' : 'btn', onclick: async () => {
-      try { await choose(checkPack(await (await fetch(`${base}${p.file}`, { cache: 'no-cache' })).json())); } catch (err) { errorToast(err); }
-    } }, st === 'update' ? 'Update' : st === 'done' ? 'Import again' : 'Choose'));
-  const fresh = index.filter((_, i) => states[i] === 'new');
-  const updates = index.filter((_, i) => states[i] === 'update');
-  const done = index.filter((_, i) => states[i] === 'done');
+  const open = await openPacks(existing);
+  const row = ({ p, st }) => {
+    const el = h('div', { class: 'pack-row' },
+      h('div', {}, h('strong', `${p.icon || '📘'} ${p.title} `),
+        st === 'update' ? badge('Update available', 'warn') : p.patch ? badge('Adds pages to an existing course') : badge('New course'),
+        h('div', { class: 'muted small' }, `${p.chapters} chapters · ${p.pages} pages · version ${p.version || 1} · ${p.updated || ''}`)),
+      h('div', { class: 'row-actions' },
+        h('button', { class: 'btn ghost small', title: 'Take it off this page', onclick: () => {
+          try { localStorage.setItem(SKIP, JSON.stringify([...skipped(), packKey(p)])); } catch { /* private mode */ }
+          el.remove();
+        } }, 'Not needed'),
+        h('button', { class: 'btn', onclick: async () => {
+          try { await choose(checkPack(await (await fetch(`${base}${p.file}`, { cache: 'no-cache' })).json())); } catch (err) { errorToast(err); }
+        } }, st === 'update' ? 'Update' : 'Choose')));
+    return el;
+  };
 
   add(root,
-    pageHead('Import a course pack', 'Ready-made courses (chapters and pages with notes, interactive diagrams and quick checks). They arrive as drafts so you can check them first.',
+    pageHead('Course updates', 'New and improved course pages made for this portal. Updating keeps student progress and your own pages.',
       h('a', { class: 'btn ghost', href: '#/staff/courses' }, '← Courses')),
-    updates.length ? card('Updates available', h('p', { class: 'muted small' }, 'A newer version of a pack you imported. Updating replaces those pages and keeps student progress and your own pages.'),
-      h('div', { class: 'stack' }, updates.map((p) => row(p, 'update')))) : null,
-    card('Ready-made courses',
-      fresh.length ? h('div', { class: 'stack' }, fresh.map((p) => row(p, 'new')))
-        : h('p', { class: 'muted' }, index.length ? '✓ Everything here is already in the portal. New packs and updates will appear here.' : 'No ready-made packs found.'),
-      done.length ? h('details', { style: { marginTop: '1rem' } }, h('summary', { class: 'small muted' }, `Already imported (${done.length})`),
-        h('div', { class: 'stack', style: { marginTop: '.6rem' } }, done.map((p) => row(p, 'done')))) : null),
-    card('Or upload a pack file', h('div', { class: 'field' }, fileInput)),
+    card(null, open.length ? h('div', { class: 'stack' }, open.map(row)) : h('p', { class: 'muted', style: { margin: 0 } }, '✓ Your courses are up to date. There is nothing to import.')),
+    h('details', {}, h('summary', { class: 'small muted' }, 'Upload a course pack file'), h('div', { class: 'field' }, fileInput)),
     optionsBox, log);
 }

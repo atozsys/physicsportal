@@ -484,3 +484,8 @@ button.option:hover:not(:disabled) { box-shadow: var(--glow); }
 .game-strip-row { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 230px), 1fr)); gap: .9rem; }
 .game-card { display: grid; align-content: start; overflow: hidden; border-radius: 14px; border: 1px solid var(--line); background: var(--panel); color: inherit; text-decoration: none; padding-bottom: .75rem; transition: border-color .18s; } .game-card:hover { border-color: var(--accent); text-decoration: none; } .game-card canvas { width: 100%; aspect-ratio: 16 / 9; display: block; background: #0a1020; } .game-card b { padding: .6rem .8rem 0; } .game-card small { padding: .1rem .8rem 0; color: var(--muted); }
 @media (max-width: 560px) { .game-strip-row { grid-template-columns: 1fr 1fr; gap: .6rem; } }
+
+/* Course updates list; tick box for topics no longer in the syllabus */
+.pack-row { display: flex; justify-content: space-between; align-items: center; gap: 1rem; flex-wrap: wrap; }
+.old-tick { margin: .6rem 0; }
+.btn[hidden] { display: none; }

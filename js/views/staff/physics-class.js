@@ -1,4 +1,4 @@
-// Admin: the Brainworks learners on one page. Add any learner to a class, follow
+// Admin: the learners of Nikhil's Physics classes on one page. Add any learner to a class, follow
 // tests, written work, course pages and simulators, print or download reports.
 // One database call (bw_report, SQL 0024). Practice scores are not here: the
 // portal tells learners that practice stays private.
@@ -12,7 +12,7 @@ const pct = (v) => (v === null || v === undefined ? '—' : `${Math.round(v)}%`)
 const mean = (list) => (list.length ? list.reduce((a, b) => a + Number(b), 0) / list.length : null);
 const day = (n) => new Date(Date.now() - n * 864e5).toISOString().slice(0, 10);
 
-export default async function brainworks(root) {
+export default async function physicsClass(root) {
   const f = { batch: '', days: '' , text: '' };
   let rows = []; let classes = [];
   const box = h('div'); const top = h('div', { class: 'stats' });
@@ -20,7 +20,7 @@ export default async function brainworks(root) {
 
   async function load() {
     try { rows = await rpc('bw_report', { p_batch: f.batch || null, p_from: f.days ? day(Number(f.days)) : null, p_to: null }); } catch (e) {
-      clear(top); clear(box).append(h('div', { class: 'empty-state' }, h('h2', 'Brainworks is almost ready'),
+      clear(top); clear(box).append(h('div', { class: 'empty-state' }, h('h2', 'This page is almost ready'),
         h('p', { class: 'muted' }, /bw_report|schema cache/i.test(e.message) ? 'Run supabase/migrations/0024_one_learner.sql in the Supabase SQL Editor, then reload this page.' : e.message)));
       return;
     }
@@ -79,15 +79,15 @@ export default async function brainworks(root) {
           : [h('span', { class: 'muted small' }, 'No match.')]));
       } catch (e) { errorToast(e); }
     };
-    const m = modal('Add learners to Brainworks', h('div', { class: 'stack' }, field('Class', batch),
+    const m = modal('Add learners to Nikhil’s Physics class', h('div', { class: 'stack' }, field('Class', batch),
       h('input', { type: 'search', placeholder: 'Search every learner by name or username', oninput: debounce((e) => find(e.target.value)) }),
       list, count, h('div', { class: 'actions' }, go)));
     show(); find('');
   }
 
   // ---------- Reports ----------
-  const scope = () => [f.batch ? classes.find((b) => b.id === f.batch)?.name : 'All Brainworks classes', PERIODS.find(([v]) => v === f.days)[1]].join(' · ');
-  const head = (title, sub) => h('div', { class: 'rp-head' }, h('div', { class: 'rp-brand' }, h('span', { class: 'rp-logo' }, '⚛'), PORTAL_NAME, h('span', { class: 'rp-kind' }, 'Brainworks')),
+  const scope = () => [f.batch ? classes.find((b) => b.id === f.batch)?.name : 'Nikhil’s Physics class: Sec 3 to Sec 6', PERIODS.find(([v]) => v === f.days)[1]].join(' · ');
+  const head = (title, sub) => h('div', { class: 'rp-head' }, h('div', { class: 'rp-brand' }, h('span', { class: 'rp-logo' }, '⚛'), PORTAL_NAME, h('span', { class: 'rp-kind' }, 'Nikhil’s Physics class')),
     h('h1', { class: 'rp-title' }, title), h('p', { class: 'muted' }, sub));
   const grid = (heads, body) => h('table', { class: 'bw-print' }, h('thead', h('tr', heads.map((x) => h('th', x)))), h('tbody', body.map((r) => h('tr', r.map((x) => h('td', String(x ?? '—')))))));
   const classDoc = () => h('div', { class: 'rp' }, head('Class report', `${scope()} · ${fmtDate(new Date().toISOString(), false)}`),
@@ -98,16 +98,16 @@ export default async function brainworks(root) {
     h('h2', 'Tests'), r.tests_list ? grid(['Test', 'Best score', 'Date'], r.tests_list.map((t) => [t.title, pct(t.pct), fmtDate(t.at, false)])) : h('p', 'No tests finished in this period.'),
     h('h2', 'Teacher’s comment'), h('div', { class: 'bw-comment' }));
   const need = (fn) => () => (shown().length ? fn() : toast('No learners to report on yet.', 'warn'));
-  const csv = () => downloadText('brainworks-report.csv', toCSV([['name', 'username', 'code', 'class', 'tests_done', 'tests_set', 'average_percent', 'missed', 'written', 'written_percent', 'pages_done', 'missions', 'last_active'],
+  const csv = () => downloadText('physics-class-report.csv', toCSV([['name', 'username', 'code', 'class', 'tests_done', 'tests_set', 'average_percent', 'missed', 'written', 'written_percent', 'pages_done', 'missions', 'last_active'],
     ...shown().map((r) => [r.name, r.login, r.code, r.class, r.tests, r.set, r.avg, r.missed, r.written, r.written_avg, r.pages, r.missions, r.last ? r.last.slice(0, 10) : ''].map((v) => v ?? ''))]));
 
   classes = await q(sb.from('batches').select('id, name, level').eq('cohort', 'bw').eq('archived', false).order('name'));
   pick.append(h('option', { value: '' }, 'All classes'), ...classes.map((b) => h('option', { value: b.id }, b.name)));
   add(root,
-    pageHead('Brainworks', 'Your own learners, kept apart from everyone else who uses the portal.',
+    pageHead('Nikhil’s Physics class', 'Your own learners (Sec 3 to Sec 6), kept apart from everyone else who uses the portal.',
       h('button', { class: 'btn ghost', onclick: need(csv) }, 'Spreadsheet (CSV)'),
-      h('button', { class: 'btn ghost', onclick: need(() => printDocs('Brainworks class report', [classDoc()])) }, 'Class report'),
-      h('button', { class: 'btn ghost', onclick: need(() => printDocs('Brainworks learner reports', shown().map(learnerDoc))) }, 'All learner reports'),
+      h('button', { class: 'btn ghost', onclick: need(() => printDocs('Class report', [classDoc()])) }, 'Class report'),
+      h('button', { class: 'btn ghost', onclick: need(() => printDocs('Learner reports', shown().map(learnerDoc))) }, 'All learner reports'),
       h('button', { class: 'btn', onclick: addLearners }, '+ Add learners')),
     top,
     card(null, h('div', { class: 'filters' }, h('input', { type: 'search', placeholder: 'Search', oninput: debounce((e) => { f.text = e.target.value.trim().toLowerCase(); draw(); }) }), pick,

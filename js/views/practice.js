@@ -13,6 +13,7 @@ import { renderQuestion, renderRich, shownLabel, inlineHtml } from '../render.js
 import { flagButton } from '../flags.js';
 import { paperCode, linkButton, showAddress, startAt } from '../qlink.js';
 import { answerEditor, photoPanel } from '../course/written.js';
+import { withOld, oldArg, oldTick, oldCount, hasPractical } from '../kinds.js';
 
 const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 const KEY = (uid) => `pp-practice:${uid}`;
@@ -41,10 +42,10 @@ export default async function practice(root, { session, query }) {
   const staff = session.profile.role !== 'student';
   const st = loadPrefs(uid);
   let cat;
-  try { cat = await rpc('practice_catalog', { p_levels: st.levels }); } catch (e) { notReady(root, e); return; }
+  try { cat = withOld(await rpc('practice_catalog', { p_levels: st.levels })); } catch (e) { notReady(root, e); return; }
   if (st.levels === null) {
     st.levels = staff ? [] : cat.my_levels || [];
-    if (st.levels.length) cat = await rpc('practice_catalog', { p_levels: st.levels });
+    if (st.levels.length) cat = withOld(await rpc('practice_catalog', { p_levels: st.levels }));
   }
 
   // Mistakes from graded tests + weak topics (SQL 0021). Optional: Practice works without it.
@@ -63,7 +64,8 @@ export default async function practice(root, { session, query }) {
     const s = cat.stats || {};
     const chapters = cat.chapters || [];
     const papers = cat.papers || [];
-    const hasKind = (x) => (st.kind === 'mcq' ? x.mcq : x.written) > 0;
+    if (st.kind === 'practical' && !hasPractical(cat)) st.kind = 'mcq';
+    const hasKind = (x) => x[st.kind] > 0;
 
     const hero = h('section', { class: 'px-hero' },
       h('div', { class: 'px-hero-main' },
@@ -87,7 +89,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
 
     // Builder
     const kindTabs = h('div', { class: 'px-seg', role: 'tablist' },
-      [['mcq', '🔘 Multiple choice'], ['written', '✍️ Written (exam-style)']].map(([k, label]) =>
+      [['mcq', '🔘 Multiple choice'], ['written', '✍️ Structured / theory'], ...(hasPractical(cat) ? [['practical', '🔬 Practical skills']] : [])].map(([k, label]) =>
         h('button', { type: 'button', role: 'tab', 'aria-selected': String(st.kind === k), class: st.kind === k ? 'on' : '', onclick: () => { st.kind = k; setup(); } }, label)));
 
     const levelChips = h('div', { class: 'px-chips' },
@@ -112,7 +114,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
         groups.size ? [...groups].map(([b, list]) => h('div', { class: 'px-block' },
           h('div', { class: 'px-block-name' }, b),
           h('div', { class: 'px-topic-grid' }, list.map((c) => {
-            const total = st.kind === 'mcq' ? c.mcq : c.written;
+            const total = c[st.kind];
             const doneN = st.kind === 'mcq' ? c.tried : c.done;
             const on = sel.has(c.code);
             return h('button', { type: 'button', class: `px-topic ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => { on ? sel.delete(c.code) : sel.add(c.code); st.chapters = [...sel]; setup(); } },
@@ -133,7 +135,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
         h('div', { class: 'px-chips' }, yearsAll.map((y) => chipBtn(String(y), ys.has(y), () => { ys.has(y) ? ys.delete(y) : ys.add(y); st.years = [...ys]; st.papers = st.papers.filter((c) => papers.find((p) => p.code === c && (!ys.size || ys.has(p.year)))); setup(); }))),
         h('div', { class: 'px-pick-head' }, h('strong', 'Paper'), h('span', { class: 'muted small' }, ps.size ? `${ps.size} picked` : 'none picked = all papers above')),
         h('div', { class: 'px-paper-grid' }, shown.map((p) => {
-          const on = ps.has(p.code); const n = st.kind === 'mcq' ? p.mcq : p.written;
+          const on = ps.has(p.code); const n = p[st.kind];
           return h('button', { type: 'button', class: `px-paper ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => { on ? ps.delete(p.code) : ps.add(p.code); st.papers = [...ps]; setup(); } },
             h('strong', `${p.session || ''} ${p.year || ''}`.trim() || p.code),
             h('span', `${String(p.code).startsWith('9702') ? 'AS & A Level · ' : ''}Paper ${p.paper_number || '?'}${p.variant ? ` · variant ${p.variant}` : ''}`),
@@ -152,6 +154,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
       labeled('Order', select([{ value: 'random', label: 'Shuffled' }, { value: 'paper', label: 'Paper order' }], st.order, { onchange: (e) => { st.order = e.target.value; } })),
       labeled('How many', select([{ value: 10, label: '10' }, { value: 20, label: '20' }, { value: 40, label: '40' }, { value: 500, label: 'All' }], st.count, { onchange: (e) => { st.count = Number(e.target.value); } })));
 
+    const tick = oldTick(oldCount(cat, st.kind), () => { withOld(cat); setup(); });
     const startBtn = h('button', { type: 'button', class: 'btn px-start', onclick: () => run({ ...st }) }, '▶ Start practice');
 
     clear(ui).append(hero, quick, gamesStrip(session, { few: true }), weakTopics,
@@ -159,7 +162,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
         h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '🧭 Build your own practice'), kindTabs),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Level'), levelChips),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Choose'), h('div', { class: 'px-grow' }, byTabs, picker)),
-        opts,
+        opts, tick,
         h('div', { class: 'px-start-row' },
           h('span', { class: 'muted small' }, 'Questions that are in a test you are taking stay hidden until the test is over.'), startBtn)),
       staff ? h('p', { class: 'muted small' }, '👩‍🏫 Teacher view: this is what students see. Your own answers here are saved like a student’s, only for you.') : null);
@@ -187,13 +190,13 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
   async function mistakes() {
     showAddress();
     clear(ui).append(h('div', { class: 'loading' }, 'Finding your mistakes…'));
-    const get = (kind, filter) => rpc('practice_questions', { p_kind: kind, p_levels: [], p_chapters: [], p_papers: [], p_years: [], p_difficulty: null, p_filter: filter, p_order: 'random', p_seed: `${uid}:${Date.now()}`, p_limit: 500 });
+    const get = (kind, filter) => rpc('practice_questions', { p_kind: kind, ...oldArg(cat), p_levels: [], p_chapters: [], p_papers: [], p_years: [], p_difficulty: null, p_filter: filter, p_order: 'random', p_seed: `${uid}:${Date.now()}`, p_limit: 500 });
     const both = async (kind) => {
       const [mine, tests] = await Promise.all([get(kind, 'wrong'), get(kind, 'test_wrong')]);
       return [...new Map([...mine, ...tests].map((x) => [x.id, x])).values()];   // the test copy knows the test mark
     };
     let all;
-    try { const [mcq, written] = await Promise.all([both('mcq'), both('written')]); all = { mcq, written }; } catch (e) { errorToast(e); setup(); return; }
+    try { const [mcq, written, practical] = await Promise.all([both('mcq'), both('written'), hasPractical(cat) ? both('practical') : []]); all = { mcq, written: [...written, ...practical] }; } catch (e) { errorToast(e); setup(); return; }
     window.scrollTo(0, 0);
     if (!all.mcq.length && !all.written.length) { empty('Redo my mistakes', 'wrong'); return; }
     let topic = '';
@@ -219,7 +222,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
 
   async function setLevels(levels) {
     st.levels = levels;
-    try { cat = await rpc('practice_catalog', { p_levels: levels }); } catch (e) { errorToast(e); }
+    try { cat = withOld(await rpc('practice_catalog', { p_levels: levels })); } catch (e) { errorToast(e); }
     setup();
   }
 
@@ -229,7 +232,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
     let list;
     try {
       list = await rpc('practice_questions', {
-        p_kind: opts.kind, p_levels: opts.levels, p_chapters: opts.by === 'topic' || title ? opts.chapters : [],
+        p_kind: opts.kind, ...oldArg(cat), p_levels: opts.levels, p_chapters: opts.by === 'topic' || title ? opts.chapters : [],
         p_papers: opts.by === 'paper' || title ? opts.papers : [], p_years: opts.by === 'paper' || title ? opts.years : [],
         p_difficulty: opts.diff ? Number(opts.diff) : null, p_filter: opts.filter, p_order: opts.order,
         p_seed: `${uid}:${Date.now()}`, p_limit: opts.count,
@@ -248,7 +251,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
     if (o.by === 'paper' && o.years.length) parts.push(o.years.slice().sort().join(', '));
     if (o.by === 'paper' && o.papers.length) parts.push(`${o.papers.length} paper${o.papers.length === 1 ? '' : 's'}`);
     if (o.diff) parts.push(DIFF[o.diff]);
-    return parts.join(' · ') || (o.kind === 'mcq' ? 'Mixed MCQs' : 'Written practice');
+    return parts.join(' · ') || (o.kind === 'mcq' ? 'Mixed MCQs' : o.kind === 'practical' ? 'Practical skills' : 'Written practice');
   }
 
   function empty(title, filter) {
@@ -265,7 +268,7 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
   }
 
   async function refreshAndSetup() {
-    try { cat = await rpc('practice_catalog', { p_levels: st.levels }); } catch (_) { /* keep old */ }
+    try { cat = withOld(await rpc('practice_catalog', { p_levels: st.levels })); } catch (_) { /* keep old */ }
     if (!staff) await loadReview();
     setup();
     window.scrollTo(0, 0);
@@ -470,9 +473,9 @@ quickBtn('🔁', 'Redo my mistakes', 'From practice and tests', mistakes),
   const goQ = query?.get('go'); const chQ = query?.get('chapter');
   const paperQ = paperCode(query?.get('paper')); const numQ = query?.get('q');   // links to a paper or one question (js/qlink.js)
   if (paperQ) {
-    if (st.levels.length) { st.levels = []; cat = await rpc('practice_catalog', { p_levels: [] }).catch(() => cat); }
+    if (st.levels.length) { st.levels = []; cat = withOld(await rpc('practice_catalog', { p_levels: [] }).catch(() => cat)); }
     const p = (cat.papers || []).find((x) => x.code === paperQ);
-    Object.assign(st, { by: 'paper', papers: [paperQ], years: [], diff: '', filter: 'all', kind: p && !p.mcq ? 'written' : 'mcq', order: 'paper', count: 40 });
+    Object.assign(st, { by: 'paper', papers: [paperQ], years: [], diff: '', filter: 'all', kind: p && !p.mcq ? (p.practical ? 'practical' : 'written') : 'mcq', order: 'paper', count: 40 });
   }
   if (chQ) { st.by = 'topic'; st.chapters = chQ.split(','); st.kind = 'mcq'; }
   if (!paperQ) setup();

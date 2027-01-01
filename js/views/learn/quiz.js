@@ -5,6 +5,7 @@ import { paths, coverStyle, progressRing } from '../../course/data.js';
 import { renderQuestion } from '../../render.js';
 import { flagButton } from '../../flags.js';
 import { confetti } from '../../course/widgets.js';
+import { oldOn, oldTick } from '../../kinds.js';
 
 export default async function quiz(root, { params, session }) {
   const P = paths(session);
@@ -14,13 +15,16 @@ export default async function quiz(root, { params, session }) {
   const hero = (kicker, sub) => h('section', { class: 'pyq-hero', style: coverStyle(ch.course?.color) },
     h('div', h('div', { class: 'resume-kicker light' }, kicker), h('h1', { class: 'course-hero-title' }, ch.title), sub ? h('p', { class: 'course-hero-sub' }, sub) : null));
 
+  let nOld = 0;   // questions on topics no longer in the syllabus
+
   // ---------- Intro ----------
   async function intro() {
     const [counts, past] = await Promise.all([
       rpc('pyq_counts', { p_course: ch.course_id }),
       q(sb.from('topic_quizzes').select('id, score, total, points, submitted_at').eq('chapter_id', ch.id).eq('student_id', session.user.id).not('submitted_at', 'is', null).order('submitted_at', { ascending: false }).limit(10)),
     ]);
-    const n = Math.min(20, counts?.[ch.id] || 0);
+    nOld = counts?.old?.[ch.id] || 0;
+    const n = Math.min(20, (counts?.[ch.id] || 0) + (oldOn() ? nOld : 0));
     const best = past.reduce((b, x) => (!b || x.points > b.points ? x : b), null);
     clear(root).append(back, hero('🏆 Topic quiz', `${n} past paper MCQs, shuffled. A new mix every time.`),
       h('div', { class: 'grid-2 quiz-intro' },
@@ -30,6 +34,7 @@ export default async function quiz(root, { params, session }) {
             h('li', `🎯 +25 bonus for full marks (${n}/${n})`),
             h('li', '📈 Your best quiz for this chapter counts towards your course points, so retakes can only help'),
             h('li', '✅ Answers and the correct key are shown after you submit')),
+          oldTick(nOld, () => intro().catch(errorToast)),
           n ? h('button', { class: 'btn big-btn', onclick: () => start().catch(errorToast) }, past.length ? 'Start a new quiz' : 'Start the quiz') : h('p', { class: 'muted' }, 'No past paper MCQs are linked to this chapter yet.')),
         h('section', { class: 'card' }, h('h2', 'Your attempts'),
           best ? h('div', { class: 'best-box' }, progressRing(Math.round((best.score / best.total) * 100), 90),
@@ -40,7 +45,7 @@ export default async function quiz(root, { params, session }) {
 
   // ---------- Taking ----------
   async function start() {
-    const data = await rpc('start_topic_quiz', { p_chapter: ch.id, p_size: 20 });
+    const data = await rpc('start_topic_quiz', { p_chapter: ch.id, p_size: 20, ...(nOld && oldOn() ? { p_old: true } : {}) });
     const qs = data.questions || [];
     const key = `topic-quiz-${data.quiz_id}`;
     let answers = { ...(data.answers || {}) };

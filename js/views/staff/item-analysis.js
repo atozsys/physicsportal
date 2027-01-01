@@ -6,6 +6,7 @@ import { sb, q } from '../../supa.js';
 import { h, clear, card, modal, badge, fmtNum, toCSV, downloadText } from '../../ui.js';
 import { renderQuestion, snippet } from '../../render.js';
 import { hasAnswer } from '../../parts.js';
+import { KIND_LABEL } from '../../kinds.js';
 
 const isNum = (v) => v !== null && v !== undefined && v !== '' && !Number.isNaN(Number(v));
 const pctOf = (x) => (x === null || x === undefined ? '—' : `${Math.round(x * 100)}%`);
@@ -96,7 +97,7 @@ export async function itemAnalysisCard(a, rows) {
     h('div', { class: 'ia-no' }, `Q${x.no}`),
     h('div', { class: 'ia-main' },
       h('div', { class: 'ia-meta' },
-        badge(x.qq.type === 'mcq' ? 'MCQ' : 'Structured', x.qq.type === 'mcq' ? 'info' : 'warn'),
+        badge(KIND_LABEL[x.qq.type], x.qq.type === 'mcq' ? 'info' : 'warn'),
         x.qq.chapter_code ? badge(x.qq.chapter_code) : null,
         h('span', { class: 'muted small' }, ref),
         h('span', { class: 'muted small' }, `${fmtNum(x.max)} mk`),

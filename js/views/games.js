@@ -9,6 +9,7 @@ import { runGame, loadCss, badge, goFull, endFull } from '../games/host.js';
 import { preview } from '../games/scene.js';
 import { wake } from '../games/sound.js';
 import { rid } from '../games/net.js';
+import { withOld, oldArg, oldTick, oldCount } from '../kinds.js';
 
 const KEY = 'gm-setup'; const USED = 'gm-used';
 const load = (k, d) => { try { return JSON.parse(sessionStorage.getItem(k)) || d; } catch { return d; } };
@@ -51,7 +52,7 @@ export default async function view(root, { session, query }) {
 
   async function catalog() {
     const key = s.levels.join(); if (key === catFor) return; catFor = key;
-    try { cat = await rpc(guest ? 'guest_catalog' : 'paper_catalog', { p_levels: s.levels }); if (key === catFor) draw(); } catch (e) { errorToast(e); }
+    try { cat = withOld(await rpc(guest ? 'guest_catalog' : 'paper_catalog', { p_levels: s.levels })); if (key === catFor) draw(); } catch (e) { errorToast(e); }
   }
   async function addClass(id) {
     try {
@@ -96,6 +97,7 @@ export default async function view(root, { session, query }) {
         field('Time for each', select([[0, 'No timer'], [20, '20 seconds'], [30, '30 seconds'], [45, '45 seconds'], [60, '1 minute'], [90, '1½ minutes'], [120, '2 minutes']].map(([value, label]) => ({ value, label })), s.seconds, { onchange: (e) => set({ seconds: Number(e.target.value) }) })),
         field('Difficulty', select([{ value: '', label: 'Any' }, { value: 1, label: 'Easy' }, { value: 2, label: 'Medium' }, { value: 3, label: 'Hard' }], s.difficulty, { onchange: (e) => set({ difficulty: e.target.value }) }))),
       [['noPics', 'Only questions without pictures or tables (quicker to read)'], staff ? ['skipTests', 'Leave out questions that are in open or unused tests'] : null, ['calm', 'Calm effects: fewer moving details']].filter(Boolean).map(([k, label]) => h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s[k] || null, onchange: (e) => { s[k] = e.target.checked; save(KEY, s); } }), label)),
+      oldTick(oldCount(cat, 'mcq'), () => { withOld(cat); draw(); }),
       h('details', { class: 'gm-more' }, h('summary', '✍️ Add your own questions'), field('One on each line: question | right answer | wrong | wrong | wrong', own, 'The choices are mixed for you.'), h('label', { class: 'check' }, h('input', { type: 'checkbox', checked: s.onlyOwn || null, onchange: (e) => { s.onlyOwn = e.target.checked; save(KEY, s); } }), 'Use only my questions')));
     const go = h('button', { type: 'button', class: 'btn big gm-start', onclick: () => begin(go) }, phones() ? '📱 Open the game for joining' : '▶ Start the game');
     clear(body).append(card('1. Choose a game', h('div', { class: 'gm-tiles games' }, GAMES.map((g) => tile(g, s.game === g.id, () => set({ game: g.id }), false, pics.get(g.id))))),
@@ -110,11 +112,11 @@ export default async function view(root, { session, query }) {
     const own = ownQuestions(s.own); if (s.onlyOwn) { if (!own.length) throw new Error('Add at least one question of your own, or untick "Use only my questions".'); return shuffle(own); }
     const need = Math.max(0, s.count - own.length); if (!need) return shuffle(own).slice(0, s.count);
     const base = staff && s.skipTests ? await inTests() : []; const used = load(USED, []);
-    const ask = async (skip) => (await rpc('paper_questions', { p_kind: 'mcq', p_levels: s.levels, p_chapters: s.chapters, p_years: [], p_difficulty: Number(s.difficulty) || null, p_search: null, p_order: 'random', p_seed: rid(10), p_limit: staff ? (s.noPics ? 100 : Math.min(100, need + 10)) : Math.min(60, s.noPics ? need * 2 + 6 : need + 3), p_exclude: skip.slice(0, 1000) }))
+    const ask = async (skip) => (await rpc('paper_questions', { p_kind: 'mcq', ...oldArg(cat), p_levels: s.levels, p_chapters: s.chapters, p_years: [], p_difficulty: Number(s.difficulty) || null, p_search: null, p_order: 'random', p_seed: rid(10), p_limit: staff ? (s.noPics ? 100 : Math.min(100, need + 10)) : Math.min(60, s.noPics ? need * 2 + 6 : need + 3), p_exclude: skip.slice(0, 1000) }))
       .filter((x) => x.answer && (x.options || []).length >= 2 && x.options.some((o) => o.label === x.answer) && !(s.noPics && (x.images?.length || /\{\{/.test(x.stem))));
     if (guest) {   // at most 20 in one call, and without the answers: runGame fetches those one at a time
       const seen = new Set(); let got = [];
-      const more = async (skip) => (await rpc('guest_questions', { p_kind: 'mcq', p_levels: s.levels, p_chapters: s.chapters, p_papers: [], p_years: [], p_difficulty: Number(s.difficulty) || null, p_order: 'random', p_seed: rid(10), p_limit: 20, p_exclude: skip.slice(0, 600) })).filter((x) => !seen.has(x.id) && seen.add(x.id));
+      const more = async (skip) => (await rpc('guest_questions', { p_kind: 'mcq', ...oldArg(cat), p_levels: s.levels, p_chapters: s.chapters, p_papers: [], p_years: [], p_difficulty: Number(s.difficulty) || null, p_order: 'random', p_seed: rid(10), p_limit: 20, p_exclude: skip.slice(0, 600) })).filter((x) => !seen.has(x.id) && seen.add(x.id));
       let skip = used.slice(-500);
       for (let i = 0; i < 4 && got.length < need; i++) { const list = await more([...seen, ...skip]); if (!list.length) { if (!skip.length) break; skip = []; save(USED, []); continue; } got.push(...list.filter((x) => (x.options || []).length >= 2 && !(s.noPics && (x.images?.length || /\{\{/.test(x.stem))))); }
       got = got.slice(0, need); save(USED, [...load(USED, []), ...got.map((x) => x.id)].slice(-400)); return shuffle([...own, ...got]);

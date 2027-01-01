@@ -1,6 +1,6 @@
 // Staff: all courses, create a new one.
 import { sb, q } from '../../supa.js';
-import { h, add, pageHead, modal, field, levelLabel, formData, badge, COHORTS, cohortBadge } from '../../ui.js';
+import { h, add, pageHead, modal, field, levelLabel, formData, badge, COHORTS, cohortLabel } from '../../ui.js';
 import { LEVELS } from '../../config.js';
 import { coverStyle, COVERS, ICONS } from '../../course/data.js';
 
@@ -24,7 +24,7 @@ export function courseForm(c = {}, onSave) {
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Which groups see it'),
       h('div', { class: 'chips-select' }, COHORTS.map((g) => h('label', { class: 'check inline' },
         h('input', { type: 'checkbox', name: `grp_${g.value}`, checked: (c.cohorts || ['bw', 'general']).includes(g.value) }),
-        g.value === 'bw' ? 'Brainworks classes' : 'Everyone (every learner)')))),
+        g.value === 'bw' ? 'Nikhil’s Physics class' : 'General (everyone else)')))),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Icon'), iconRow),
     h('div', { class: 'field' }, h('span', { class: 'field-label' }, 'Cover colour'), colorRow),
     h('label', { class: 'check' }, h('input', { type: 'checkbox', name: 'published', checked: !!c.published }), 'Published (students in those classes can see it)'),
@@ -58,11 +58,14 @@ export default async function courses(root, { session }) {
       location.hash = `#/staff/courses/${created.id}`;
     }), { wide: false });
   };
+  // Shown only when a ready-made course or an update is waiting.
+  const packLink = h('a', { class: 'btn ghost', href: '#/staff/courses/import-pack', hidden: true }, '📦 Course updates');
+  import('./pack-import.js').then((m) => m.openPacks(list)).then((open) => { if (open.length) { packLink.hidden = false; packLink.textContent = `📦 Course updates (${open.length})`; } }).catch(() => {});
   add(root,
     pageHead('Courses', 'Build courses like Canvas: chapters, pages with notes, simulations, videos and quick checks.',
       session.profile.role === 'admin' ? h('a', { class: 'btn ghost', href: '#/staff/course-style' }, '🎨 Course style') : null,
       session.profile.role === 'admin' ? h('a', { class: 'btn ghost', href: '#/staff/courses/tidy' }, '🧹 Tidy pages') : null,
-      h('a', { class: 'btn ghost', href: '#/staff/courses/import-pack' }, '📦 Ready-made courses'),
+      packLink,
       h('a', { class: 'btn ghost', href: '#/staff/courses/import-canvas' }, '⬇ Import from Canvas'),
       h('button', { class: 'btn', onclick: newCourse }, '+ New course')),
     list.length ? h('div', { class: 'course-grid' }, list.map((c) => {
@@ -73,7 +76,7 @@ export default async function courses(root, { session }) {
           h('div', { class: 'course-levels' }, (c.levels || []).map((l) => h('span', levelLabel(l).replace(/ \(.*\)/, ''))))),
         h('div', { class: 'course-body' },
           h('h3', c.title, c.published ? badge('Published', 'good') : badge('Draft', 'warn')),
-          c.cohorts ? h('div', { class: 'course-groups' }, c.cohorts.length ? c.cohorts.map(cohortBadge) : badge('No group sees it', 'bad')) : null,
+          c.cohorts ? h('div', { class: 'course-groups' }, c.cohorts.length ? c.cohorts.map((g) => badge(cohortLabel(g))) : badge('No group sees it', 'bad')) : null,
           c.subtitle ? h('p', { class: 'muted small' }, c.subtitle) : null,
           h('div', { class: 'course-meta' },
             h('span', { class: 'muted small' }, `${chapters.filter((x) => x.course_id === c.id).length} chapters · ${pg.length} pages`),

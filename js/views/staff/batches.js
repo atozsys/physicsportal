@@ -8,7 +8,6 @@ export default async function batches(root, { session }) {
   const listBox = h('div');
   let data = { batches: [], students: [], teachers: [], people: [] };
   let showArchived = false;
-  let group = '';
 
   async function load() {
     const [b, s, t, p] = await Promise.all([
@@ -24,16 +23,19 @@ export default async function batches(root, { session }) {
   const name = (id) => data.people.find((p) => p.id === id)?.full_name || '—';
 
   function draw() {
-    const rows = data.batches.filter((b) => (showArchived || !b.archived) && (!group || (b.cohort || 'bw') === group));
+    const rows = data.batches.filter((b) => showArchived || !b.archived);
     clear(listBox).append(table([
-      { label: 'Class', render: (b) => h('div', h('strong', b.name), b.archived ? badge('Archived') : null) },
-      { label: 'Group', render: (b) => cohortBadge(b.cohort) },
+      { label: 'Class', render: (b) => h('div', h('strong', b.name), ' ', cohortBadge(b.cohort), b.archived ? badge('Archived') : null) },
       { label: 'Level', render: (b) => levelLabel(b.level) },
       { label: 'Year', key: 'academic_year' },
       { label: 'Learners', render: (b) => data.students.filter((x) => x.batch_id === b.id).length },
       { label: 'Teachers', render: (b) => data.teachers.filter((x) => x.batch_id === b.id).map((x) => name(x.teacher_id)).join(', ') || '—' },
       { label: 'Join code', render: (b) => (b.join_code ? h('code', b.join_code) : h('span', { class: 'muted' }, '—')) },
     ], rows, { empty: admin ? 'No classes yet. Add your first class.' : 'You have not been given any classes yet.', onRow: openBatch }));
+    if (!admin) return;
+    const placed = new Set(data.students.filter((x) => data.batches.some((b) => b.id === x.batch_id && !b.archived && b.cohort !== 'general')).map((x) => x.student_id));
+    const rest = data.people.filter((p) => p.role === 'student' && p.is_active && !placed.has(p.id)).length;
+    listBox.append(h('p', { class: 'muted' }, h('strong', 'General: '), `everyone else, ${rest} learner${rest === 1 ? '' : 's'}. They need no class: courses, practice, simulators and games are open to them.`));
   }
 
   function editBatch(b = null) {
@@ -41,7 +43,7 @@ export default async function batches(root, { session }) {
       e.preventDefault();
       const d = formData(form);
       const row = { name: d.name.trim(), level: d.level, academic_year: d.academic_year.trim(), archived: d.archived === true };
-      if (!b) row.cohort = 'bw';   // new classes are Brainworks classes
+      if (!b) row.cohort = 'bw';   // new classes are Nikhil's Physics classes
       try {
         if (b) await q(sb.from('batches').update(row).eq('id', b.id));
         else await q(sb.from('batches').insert(row));
@@ -155,10 +157,8 @@ export default async function batches(root, { session }) {
   }
 
   add(root, 
-    pageHead(admin ? 'Classes' : 'My classes', admin ? 'Brainworks classes. Add any learner to a class; reports are under Brainworks.' : 'Classes you teach.',
+    pageHead(admin ? 'Classes' : 'My classes', admin ? 'Nikhil’s Physics class: Sec 3 to Sec 6. Add any learner to a class; reports are under “Nikhil’s Physics class”.' : 'Classes you teach.',
       h('label', { class: 'check inline' }, h('input', { type: 'checkbox', onchange: (e) => { showArchived = e.target.checked; draw(); } }), 'Show archived'),
-      select([{ value: '', label: 'All classes' }, { value: 'bw', label: 'Brainworks classes' }, { value: 'general', label: 'Old General classes' }], '',
-        { onchange: (e) => { group = e.target.value; draw(); }, 'aria-label': 'Group' }),
       admin ? h('button', { class: 'btn', onclick: () => editBatch() }, '+ New class') : null),
     card(null, listBox));
   await load();

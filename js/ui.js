@@ -137,10 +137,11 @@ export function fmtNum(n) { return n === null || n === undefined ? '—' : Strin
 
 export function badge(text, kind = '') { return h('span', { class: `badge ${kind}` }, text); }
 
-// Class groups: Brainworks (the admin adds learners) and General (old classes; no new ones).
-export const COHORTS = [{ value: 'bw', label: 'Brainworks' }, { value: 'general', label: 'General' }];
-export const cohortLabel = (c) => COHORTS.find((x) => x.value === c)?.label || 'Brainworks';
-export function cohortBadge(c) { return h('span', { class: `badge cohort cohort-${c || 'bw'}` }, cohortLabel(c)); }
+// Groups: 'bw' = Nikhil's Physics classes (the admin adds learners), 'general' = everyone else.
+export const COHORTS = [{ value: 'bw', label: 'Nikhil’s Physics class' }, { value: 'general', label: 'General' }];
+export const cohortLabel = (c) => COHORTS.find((x) => x.value === c)?.label || 'Nikhil’s Physics class';
+// Only the old General classes need a label; the class name says the rest.
+export function cohortBadge(c) { return c !== 'general' ? null : h('span', { class: `badge cohort cohort-${c || 'bw'}` }, cohortLabel(c)); }
 
 export const STATUS_KIND = {
   open: 'warn', in_review: 'info', resolved: 'good', declined: 'bad',

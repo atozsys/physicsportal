@@ -133,7 +133,7 @@ export default async function importer(root) {
         source_ref: x.id,
         paper_id: paperId.get(x.paper) || null,
         question_number: x.question_number ?? x.qno ?? null,
-        type: String(x.type).toLowerCase() === 'mcq' ? 'mcq' : 'structured',
+        type: String(x.type).toLowerCase() === 'mcq' ? 'mcq' : /^practical/i.test(x.type) || /^(0625\/[56]|9702\/[35])/.test(x.paper || '') ? 'practical' : 'structured',
         stem: x.question_text_raw || x.question_text || x.question || '',
         answer_layout: x.answer_layout_raw || x.layout || null,
         options: (x.options || []).map((o, i) => (typeof o === 'string' ? { label: String.fromCharCode(65 + i), text: o } : { label: o.label, text: o.text })),

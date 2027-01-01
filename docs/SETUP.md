@@ -88,14 +88,13 @@ A username such as `aarav.s` is stored as `aarav.s@students.example.com`. No ema
 Students type just `aarav.s` on the login page. The domain is set in two places that must match:
 `USERNAME_EMAIL_DOMAIN` in `js/config.js` and in `supabase/functions/admin-users/index.ts`.
 
-## Public sign-up (BW and General classes)
+## Public sign-up
 
-Anyone can make a student account from the **Sign up** page. They are put in
-the **General** class for the level they choose. Your school classes are
-**BW** classes: General and BW students never share a class, test, result,
-notice or roster, and nobody can be in both. To reach a BW class a student
-types that class's **join code** (Classes > open a class > Make code) and a
-teacher approves the request under **Sign-ups**.
+Anyone can make a free learner account from the **Sign up** page. They need no
+class: everyone outside Nikhil's Physics classes is simply "General". A student of
+Nikhil Sir types the **class code** (Classes > open a class > Make code), and the
+admin approves the request under **Sign-ups**. Then the learner is in Sec 3, Sec 4,
+Sec 5 or Sec 6 of **Nikhil's Physics class**.
 
 Sign-up stays **off** until you do these steps once:
 
@@ -115,10 +114,7 @@ Sign-up stays **off** until you do these steps once:
 
 Turn sign-up off at any time with the switch on the **Sign-ups** page, and
 change the hourly/daily limits there. Courses have a "Which groups see it"
-setting: existing courses are open to both; untick General to keep one for BW.
-General students see every published course that is open to General (all
-classes), simulators, practice, profile and help, but not the test results or
-requests area (those are for BW classes).
+setting: untick General to keep a course for Nikhil's Physics classes.
 
 ### One learner account (SQL 0024)
 
@@ -129,9 +125,17 @@ matching website version goes live. It is safe to run twice and deletes nothing.
   the question paper maker (with answers) are open to every learner. Visitors can
   use them too, without saving, and without answers in the paper maker.
 - Only the admin controls stay closed.
-- **Brainworks** page (admin menu): add any learner to a Brainworks class, follow
+- **Nikhil's Physics class** page (admin menu): add any learner to a class, follow
   their tests, written work, pages and simulators, and print class or learner
   reports. Practice scores are not shown, because learners are told they are private.
+
+### Practical skills, old topics and class names (SQL 0029, then 0030)
+
+Run `0029_practical_type.sql`, then `0030_practical_syllabus_classes.sql`, in the SQL
+Editor. Both are safe to run twice and delete nothing. They add the "Practical
+skills" kind of question, mark topics that are no longer in the syllabus (left out of
+practice, quizzes, games and worksheets unless ticked; full papers keep them), and
+name the classes "Nikhil's Physics class · Sec 3" to "Sec 6".
 
 ### Google (public pages)
 

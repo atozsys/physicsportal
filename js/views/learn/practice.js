@@ -5,6 +5,7 @@ import { paths, coverStyle } from '../../course/data.js';
 import { renderQuestion, shownLabel } from '../../render.js';
 import { flagButton } from '../../flags.js';
 import { confetti } from '../../course/widgets.js';
+import { oldOn, oldTick } from '../../kinds.js';
 
 const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 
@@ -12,6 +13,7 @@ export default async function practice(root, { params, session }) {
   const P = paths(session);
   const ch = await q(sb.from('course_chapters').select('id, title, course_id, course:courses(id, title, icon, color)').eq('id', params.id).maybeSingle());
   if (!ch) throw new Error('Chapter not found.');
+  const nOld = (await rpc('pyq_counts', { p_course: ch.course_id }).catch(() => ({})))?.old?.[ch.id] || 0;   // topics no longer in the syllabus
   let filter = 'all'; let diff = '';
   let list = []; let i = 0; let points = 0;
   const results = new Map(); // id -> {choice, correct, answer, explanation}
@@ -22,7 +24,7 @@ export default async function practice(root, { params, session }) {
 
   async function load() {
     clear(stage).append(h('div', { class: 'loading' }, 'Loading questions…'));
-    list = await rpc('pyq_questions', { p_chapter: ch.id, p_filter: filter, p_difficulty: diff ? Number(diff) : null });
+    list = await rpc('pyq_questions', { p_chapter: ch.id, p_filter: filter, p_difficulty: diff ? Number(diff) : null, ...(nOld && oldOn() ? { p_old: true } : {}) });
     i = 0; results.clear();
     draw();
   }
@@ -86,6 +88,6 @@ export default async function practice(root, { params, session }) {
       h('div', h('div', { class: 'resume-kicker light' }, '📝 Practice past paper questions'), h('h1', { class: 'course-hero-title' }, ch.title),
         h('p', { class: 'course-hero-sub' }, 'Pick an answer to check it straight away. A right answer on your first try earns 1 point.')),
       h('a', { class: 'btn hero-btn', href: P.quiz(ch.id) }, '🏆 Topic quiz')),
-    h('div', { class: 'filters' }, filt, dsel), score, dots, stage);
+    h('div', { class: 'filters' }, filt, dsel, oldTick(nOld, () => load().catch(errorToast))), score, dots, stage);
   await load();
 }

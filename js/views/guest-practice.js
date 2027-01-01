@@ -12,6 +12,7 @@ import { schemeView, ring, cheer } from './practice.js';
 import { SIMS } from '../../sims/catalog.js';
 import { guestFlagButton } from '../guest-flag.js';
 import { paperCode, linkButton, showAddress, startAt } from '../qlink.js';
+import { withOld, oldArg, oldTick, oldCount, hasPractical } from '../kinds.js';
 
 const DIFF = { 1: 'Easy', 2: 'Medium', 3: 'Hard' };
 const KEY = 'pp-guest-practice';
@@ -28,7 +29,7 @@ export default async function guestPractice(root, { query }) {
   const v = visit();
   const st = { kind: 'mcq', levels: [], by: 'topic', chapters: [], years: [], papers: [], diff: '', fresh: true, order: 'random', count: 10 };
   let cat;
-  try { cat = await rpc('guest_catalog', { p_levels: [] }); } catch (e) {
+  try { cat = withOld(await rpc('guest_catalog', { p_levels: [] })); } catch (e) {
     clear(root).append(h('div', { class: 'card empty-state' }, h('div', { class: 'empty-emoji' }, '🛠️'), h('h2', 'Practice without an account is almost ready'),
       h('p', { class: 'muted' }, NOT_READY.test(e.message) ? 'It switches on once the site owner runs the latest database update.' : e.message),
       h('a', { class: 'btn', href: '#/login' }, 'Log in to practise')));
@@ -47,7 +48,8 @@ export default async function guestPractice(root, { query }) {
   function setup() {
     showAddress();
     const chapters = cat.chapters || []; const papers = cat.papers || [];
-    const hasKind = (x) => (st.kind === 'mcq' ? x.mcq : x.written) > 0;
+    if (!hasPractical(cat) && st.kind === 'practical') st.kind = 'mcq';
+    const hasKind = (x) => x[st.kind] > 0;
     const hero = h('section', { class: 'px-hero' },
       h('div', { class: 'px-hero-main' },
         h('div', { class: 'px-kicker' }, '🎯 Free practice · no account needed'),
@@ -64,7 +66,7 @@ export default async function guestPractice(root, { query }) {
       quickBtn('🔥', 'Hard ones', 'Ten hard MCQs', () => run({ ...st, kind: 'mcq', chapters: [], years: [], papers: [], diff: '3', count: 10 }, 'Hard ones')),
       quickBtn('✍️', 'Written question', 'Exam-style, with mark scheme', () => run({ ...st, kind: 'written', chapters: [], years: [], papers: [], diff: '', count: 5 }, 'Written practice')));
 
-    const kindTabs = seg([['mcq', '🔘 Multiple choice'], ['written', '✍️ Written (exam-style)']], st.kind, (k) => { st.kind = k; setup(); });
+    const kindTabs = seg([['mcq', '🔘 Multiple choice'], ['written', '✍️ Structured / theory'], ...(hasPractical(cat) ? [['practical', '🔬 Practical skills']] : [])], st.kind, (k) => { st.kind = k; setup(); });
     const levelChips = h('div', { class: 'px-chips' },
       chipBtn('All levels', !st.levels.length, () => setLevels([])),
       LEVELS.map((l) => chipBtn(l.label, st.levels.includes(l.value), () => {
@@ -82,7 +84,7 @@ export default async function guestPractice(root, { query }) {
           sel.size ? h('button', { type: 'button', class: 'linkish', onclick: () => { st.chapters = []; setup(); } }, 'Clear') : null),
         groups.size ? [...groups].map(([b, list]) => h('div', { class: 'px-block' }, h('div', { class: 'px-block-name' }, b),
           h('div', { class: 'px-topic-grid' }, list.map((c) => {
-            const n = st.kind === 'mcq' ? c.mcq : c.written; const on = sel.has(c.code);
+            const n = c[st.kind]; const on = sel.has(c.code);
             return h('button', { type: 'button', class: `px-topic ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => { on ? sel.delete(c.code) : sel.add(c.code); st.chapters = [...sel]; setup(); } },
               h('span', { class: 'px-topic-code' }, c.code), h('span', { class: 'px-topic-name' }, c.name),
               h('span', { class: 'px-topic-meta' }, `${n} question${n === 1 ? '' : 's'}`));
@@ -97,7 +99,7 @@ export default async function guestPractice(root, { query }) {
         h('div', { class: 'px-chips' }, yearsAll.map((y) => chipBtn(String(y), ys.has(y), () => { ys.has(y) ? ys.delete(y) : ys.add(y); st.years = [...ys]; setup(); }))),
         h('div', { class: 'px-pick-head' }, h('strong', 'Paper'), h('span', { class: 'muted small' }, ps.size ? `${ps.size} picked` : 'none picked = all papers above')),
         h('div', { class: 'px-paper-grid' }, shown.map((p) => {
-          const on = ps.has(p.code); const n = st.kind === 'mcq' ? p.mcq : p.written;
+          const on = ps.has(p.code); const n = p[st.kind];
           return h('button', { type: 'button', class: `px-paper ${on ? 'on' : ''}`, 'aria-pressed': String(on), onclick: () => { on ? ps.delete(p.code) : ps.add(p.code); st.papers = [...ps]; setup(); } },
             h('strong', `${p.session || ''} ${p.year || ''}`.trim() || p.code), h('span', `${String(p.code).startsWith('9702') ? 'AS & A Level · ' : ''}Paper ${p.paper_number || '?'}${p.variant ? ` · variant ${p.variant}` : ''}`),
             h('small', { class: 'muted' }, `${n} question${n === 1 ? '' : 's'}`));
@@ -115,7 +117,7 @@ export default async function guestPractice(root, { query }) {
         h('div', { class: 'px-builder-head' }, h('h2', { class: 'card-title' }, '🧭 Build your own practice'), kindTabs),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Level'), levelChips),
         h('div', { class: 'px-row' }, h('div', { class: 'px-label' }, 'Choose'), h('div', { class: 'px-grow' }, byTabs, picker)),
-        opts,
+        opts, oldTick(oldCount(cat, st.kind), () => { withOld(cat); setup(); }),
         h('div', { class: 'px-start-row' }, h('span', { class: 'muted small' }, `Up to ${perCall} questions at a time. Questions in a running class test are kept out.`),
           h('button', { type: 'button', class: 'btn px-start', onclick: () => run({ ...st }) }, '▶ Start practice'))),
       loginNudge());
@@ -123,7 +125,7 @@ export default async function guestPractice(root, { query }) {
 
   async function setLevels(levels) {
     st.levels = levels;
-    try { cat = await rpc('guest_catalog', { p_levels: levels }); } catch (e) { errorToast(e); }
+    try { cat = withOld(await rpc('guest_catalog', { p_levels: levels })); } catch (e) { errorToast(e); }
     setup();
   }
 
@@ -132,7 +134,7 @@ export default async function guestPractice(root, { query }) {
     clear(ui).append(h('div', { class: 'loading' }, 'Finding questions…'));
     let list = [];
     const more = () => rpc('guest_questions', {
-        p_kind: o.kind, p_levels: o.levels, p_chapters: o.by === 'topic' || title ? o.chapters : [],
+        p_kind: o.kind, ...oldArg(cat), p_levels: o.levels, p_chapters: o.by === 'topic' || title ? o.chapters : [],
         p_papers: o.by === 'paper' || title ? o.papers : [], p_years: o.by === 'paper' || title ? o.years : [],
         p_difficulty: o.diff ? Number(o.diff) : null, p_order: o.order, p_seed: `${Date.now()}:${Math.random()}`,
         p_limit: Math.min(o.count, perCall), p_exclude: o.link ? list.map((x) => x.id) : o.fresh ? v.seen.slice(-500) : [],
@@ -158,7 +160,7 @@ export default async function guestPractice(root, { query }) {
     if (o.by === 'paper' && o.years.length) parts.push(o.years.slice().sort().join(', '));
     if (o.by === 'paper' && o.papers.length) parts.push(`${o.papers.length} paper${o.papers.length === 1 ? '' : 's'}`);
     if (o.diff) parts.push(DIFF[o.diff]);
-    return parts.join(' · ') || (o.kind === 'mcq' ? 'Mixed MCQs' : 'Written practice');
+    return parts.join(' · ') || (o.kind === 'mcq' ? 'Mixed MCQs' : o.kind === 'practical' ? 'Practical skills' : 'Written practice');
   }
 
   function empty(title, o) {
@@ -295,7 +297,7 @@ export default async function guestPractice(root, { query }) {
 
   const chQ = query?.get('chapter'); const goQ = query?.get('go');
   const paperQ = paperCode(query?.get('paper')); const numQ = query?.get('q');   // links to a paper or one question (js/qlink.js)
-  if (paperQ) { const p = (cat.papers || []).find((x) => x.code === paperQ); Object.assign(st, { by: 'paper', papers: [paperQ], kind: p && !p.mcq ? 'written' : 'mcq', order: 'paper', count: perCall }); }
+  if (paperQ) { const p = (cat.papers || []).find((x) => x.code === paperQ); Object.assign(st, { by: 'paper', papers: [paperQ], kind: p && !p.mcq ? (p.practical ? 'practical' : 'written') : 'mcq', order: 'paper', count: perCall }); }
   if (chQ) { st.by = 'topic'; st.chapters = chQ.split(',').slice(0, 30); }
   if (!paperQ) setup();
   if (goQ === 'quick') run({ ...st, count: 10 }, 'Quick 10');

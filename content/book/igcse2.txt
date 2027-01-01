@@ -1,0 +1,173 @@
+// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion.
+# IGCSE Physics 0625: Topics 4 to 6
+## 4.1 Magnetism
+D Magnet | An object that produces a magnetic field and attracts magnetic materials.
+D Magnetic field | The region around a magnet where a magnetic force acts.
+D Magnetic field lines | Show the direction of the field, from N to S; closer lines mean a stronger field.
+D Permanent magnet | Made of a magnetically hard material such as steel; keeps its magnetism.
+D Electromagnet | A soft iron core in a coil of wire; magnetic only when current flows.
+D Induced magnetism | A magnetic material near a magnet becomes a temporary magnet.
+L Law of magnetic poles | Like poles repel. Unlike poles attract.
+I Magnetic materials: iron, steel, nickel, cobalt.
+I Soft iron is easy to magnetise and loses it quickly (electromagnets). Steel is harder to magnetise and keeps it (permanent magnets).
+I Field lines run from N to S and never cross. Closer lines: stronger field.
+I Plot a field with a small compass or with iron filings.
+C Attraction does not prove that something is a magnet. Only repulsion does.
+C Not all metals are magnetic. Copper and aluminium are not.
+## 4.2 Electrical quantities
+F Current | I = \frac{Q}{t} | I in A, Q in C, t in s
+F Electromotive force | E = \frac{W}{Q} | V (1 V = 1 J/C)
+F Potential difference | V = \frac{W}{Q} |
+F Resistance | R = \frac{V}{I} | Ω
+F Resistance of a wire | R \propto \frac{L}{A} | Longer: more resistance. Thicker: less resistance.
+F Electrical power | P = IV | W
+F Electrical energy | E = IVt | J, with t in seconds
+F Energy in kilowatt-hours | E\,(\text{kW h}) = P\,(\text{kW}) \times t\,(\text{h}) | Cost = kW h × price for one kW h
+D Electric charge | Property that causes electric forces; measured in coulombs (C).
+D Electric field | Region where a charge experiences a force.
+D Electric current | Rate of flow of charge: I = Q ÷ t.
+D Electromotive force (e.m.f.) | Energy supplied by a source per unit charge driven round a complete circuit.
+D Potential difference | Work done per unit charge passing through a component: V = W ÷ Q.
+D Resistance | R = V ÷ I, in ohms.
+D Electrical power | P = IV.
+D Kilowatt-hour | Energy used by a 1 kW appliance in 1 hour.
+D Conventional current | The flow of charge from positive to negative. Free electrons flow the other way.
+L Law of electric charges | Like charges repel. Unlike charges attract.
+L Ohm's law | For a metal conductor at constant temperature, current is directly proportional to potential difference.
+I Charging by friction moves electrons only. Gaining electrons gives a negative charge.
+I Ammeter in series. Voltmeter in parallel.
+I I–V graph of a resistor: straight line through the origin. Filament lamp: curve that flattens as it gets hot. Diode: current one way only.
+C Protons never move when an object is charged by rubbing.
+C E.m.f. is for the source: energy given to the charge. P.d. is for a component: energy taken from the charge.
+C Double the diameter of a wire gives 4 times the area, so a quarter of the resistance.
+C Kilowatt-hour is a unit of energy, not power.
+## 4.3 Electric circuits and safety
+F Resistors in series | R = R_1 + R_2 + \dots |
+F Two resistors in parallel | \frac{1}{R} = \frac{1}{R_1} + \frac{1}{R_2} | The total is less than the smallest resistor
+F Potential divider | \frac{R_1}{R_2} = \frac{V_1}{V_2} |
+D Series circuit | Same current everywhere; p.d.s add up; R = R₁ + R₂.
+D Parallel circuit | Same p.d. across each branch; currents add up.
+D Diode | Lets current flow in one direction only.
+D Light-emitting diode (LED) | A diode that gives out light when current flows forwards.
+D Thermistor and LDR | Thermistor: resistance falls as temperature rises. LDR: resistance falls in brighter light.
+D Fuse | A thin wire that melts if the current is too large, breaking the circuit.
+D Circuit breaker | An automatic switch that trips when current is too large; can be reset.
+L Current rule at a junction | Total current into a junction = total current out of it.
+L P.d. rule | In series, the p.d.s add up to the p.d. of the source. In parallel, every branch has the same p.d.
+I Lamps are connected in parallel: each gets the full p.d. and the others stay on if one breaks.
+I Choose a fuse a little above the normal current of the appliance.
+I Wires: live (brown), neutral (blue), earth (green and yellow). Fuse and switch go in the live wire.
+I Hazards: damaged insulation, overheating cables, damp conditions, too many plugs in one socket.
+I Double-insulated appliances have a plastic case and need no earth wire.
+C Current is not used up in a circuit. It is the same before and after a lamp.
+C Adding a resistor in parallel makes the total resistance smaller.
+C Thermistor: hotter, less resistance. LDR: brighter, less resistance.
+C A fuse protects the cable and the appliance. The earth wire protects the person, together with the fuse.
+## 4.4 Electromagnetic effects
+F Transformer | \frac{V_p}{V_s} = \frac{N_p}{N_s} |
+F Transformer, 100% efficient | I_pV_p = I_sV_s |
+F Power lost in a cable | P = I^2R |
+D Electromagnetic induction | An e.m.f. is induced when a conductor cuts magnetic field lines (or the field through a coil changes).
+D a.c. generator | A coil rotating in a magnetic field produces an alternating e.m.f.
+D Magnetic effect of a current | A current makes a magnetic field: circles round a wire, bar-magnet shape for a solenoid.
+D Motor effect | A current-carrying wire in a magnetic field feels a force.
+D d.c. motor | A coil turns because of the motor effect; a split-ring commutator reverses the current every half turn.
+D Transformer | Changes a.c. voltage: Vp/Vs = Np/Ns.
+L Direction of an induced e.m.f. | The induced e.m.f. always opposes the change that causes it.
+L Fleming's left-hand rule (motors) | First finger: field. Second finger: current. Thumb: force. All at right angles.
+L Fleming's right-hand rule (generators) | Same fingers on the right hand. Thumb: motion. Second finger: induced current.
+L Right-hand grip rule | Thumb along the current: the fingers curl in the direction of the field.
+I Bigger induced e.m.f.: faster movement, stronger magnet, more turns.
+I Slip rings in an a.c. generator. Split-ring commutator in a d.c. motor.
+I Stronger motor: more current, more turns, stronger magnet.
+I Step-up transformer: more turns on the secondary coil, higher voltage, lower current.
+I High voltage in power lines means a small current, so less energy is lost as heat.
+C A transformer works only with a.c. A steady d.c. gives no changing field.
+C No electricity flows through the iron core. It carries the magnetic field.
+C A magnet at rest inside a coil induces nothing. The field through the coil must change.
+## 5.1 The nuclear model of the atom
+F Nucleon number | A = Z + N | Z: protons, N: neutrons
+F Nuclide notation | {}^{A}_{Z}\text{X} |
+D Atom | A tiny positive nucleus surrounded by electrons.
+D Nucleus | Contains protons and neutrons (nucleons).
+D Proton number Z | Number of protons in the nucleus.
+D Nucleon number A | Number of protons + neutrons.
+D Isotopes | Atoms of the same element with different numbers of neutrons.
+D Nuclear fission | A large nucleus splits into two smaller ones, releasing energy.
+D Nuclear fusion | Small nuclei join to form a larger one, releasing energy.
+I Alpha scattering: most went straight through (atom is mostly empty space); a few turned through large angles (nucleus is tiny, heavy and positive).
+I Relative charge: proton +1, neutron 0, electron −1.
+I Ions: losing electrons gives a positive ion, gaining them gives a negative ion.
+I In fission and fusion some mass turns into energy.
+C Isotopes have the same number of protons. Only the neutrons differ.
+C Nucleon number counts protons AND neutrons, not just neutrons.
+C Fission splits, fusion joins.
+## 5.2 Radioactivity
+F Corrected count rate | \text{corrected} = \text{measured} - \text{background} |
+F Amount left after n half-lives | N = \frac{N_0}{2^{n}} | \(n = \frac{\text{time}}{\text{half-life}}\)
+F Alpha decay | {}^{A}_{Z}\text{X} \rightarrow {}^{A-4}_{Z-2}\text{Y} + {}^{4}_{2}\alpha |
+F Beta decay | {}^{A}_{Z}\text{X} \rightarrow {}^{A}_{Z+1}\text{Y} + {}^{\ \ 0}_{-1}\beta | neutron → proton + electron
+D Background radiation | Radiation around us all the time, from rocks, air (radon), space and food.
+D Alpha (α) | Helium nucleus: 2 protons + 2 neutrons.
+D Beta (β) | Fast electron from the nucleus.
+D Gamma (γ) | Electromagnetic radiation.
+D Radioactive decay | Random, spontaneous change of an unstable nucleus, emitting radiation.
+D Half-life | Time for half the nuclei in a sample to decay (or the count rate to halve).
+D Ionisation | Radiation knocks electrons off atoms, which can damage cells.
+L Balancing a decay equation | The totals of the top numbers, and of the bottom numbers, are the same on both sides.
+I Stopped by: alpha – paper or a few cm of air; beta – a few mm of aluminium; gamma – reduced by thick lead or concrete.
+I Ionising power: alpha most, beta middle, gamma least.
+I In a field: alpha and beta bend in opposite directions, beta bends more, gamma goes straight.
+I Uses: smoke alarms (alpha), thickness control (beta), sterilising, tracers and cancer treatment (gamma).
+I Safety: shorter time, longer distance, shielding. Store sources in a lead-lined box.
+C Subtract the background count before finding a half-life.
+C After two half-lives a quarter is left, not zero.
+C Beta particles come from the nucleus, not from the electron shells.
+C Irradiated does not mean contaminated. Gamma rays do not make food radioactive.
+## 6.1 Earth and the Solar System
+F Orbital speed | v = \frac{2\pi r}{T} | r: average radius of the orbit, T: orbital period
+F Travel time of light | t = \frac{d}{c} | About 500 s from the Sun to the Earth
+D Day | The time for the Earth to spin once on its axis (24 hours).
+D Year | The time for the Earth to orbit the Sun once (about 365 days).
+D The Solar System | The Sun, eight planets, dwarf planets, moons, asteroids and comets.
+D Comet | A small icy body in a very elliptical orbit; speeds up near the Sun.
+I Order from the Sun: Mercury, Venus, Earth, Mars, Jupiter, Saturn, Uranus, Neptune.
+I The inner four are small and rocky. The outer four are large and made of gas.
+I The Earth spins once in about 24 h. The Moon orbits in about one month. The Earth orbits in about 365 days.
+I Planets formed from a spinning disc of gas and dust pulled together by gravity (accretion).
+I Further from the Sun: weaker gravitational field, slower orbit, longer period.
+C Seasons come from the tilt of the Earth's axis, not from its distance to the Sun.
+C Moon phases are not the Earth's shadow. That is an eclipse.
+C A comet moves fastest when it is closest to the Sun.
+## 6.2 Stars and the Universe
+F Hubble constant | H_0 = \frac{v}{d} | About \(2.2 \times 10^{-18}\) per second
+F Age of the Universe | \frac{d}{v} = \frac{1}{H_0} | Estimate
+F Light-year | 1\ \text{light-year} = 9.5 \times 10^{15}\ \text{m} |
+D Star | A huge ball of gas, mainly hydrogen, releasing energy by nuclear fusion.
+D Galaxy | A huge group of billions of stars; ours is the Milky Way.
+D Light-year | Distance light travels in one year, about 9.5 × 10¹⁵ m.
+D Redshift | Light from distant galaxies has longer wavelengths than expected.
+D Big Bang theory | The Universe started from a tiny point about 13.8 billion years ago and is expanding.
+D Hubble constant | H₀ = v ÷ d, about 2.2 × 10⁻¹⁸ per second.
+D CMBR | Cosmic microwave background radiation: leftover radiation from the early Universe.
+L Hubble's law | The speed at which a galaxy moves away from us is proportional to its distance from us.
+I Small star: red giant → planetary nebula and white dwarf. Large star: red supergiant → supernova → neutron star or black hole.
+I A stable star: gravity inwards is balanced by the outward push from its hot centre.
+I The Milky Way is about 100 000 light-years across.
+I Evidence for the Big Bang: redshift of distant galaxies and the CMBR.
+C A light-year is a distance, not a time.
+C Redshift means the galaxy is moving away, not that it looks red.
+C The Sun will not become a supernova. It is not heavy enough.
+## Practical skills (Papers 5 and 6)
+F Gradient of a line | \text{gradient} = \frac{\Delta y}{\Delta x} | Use a large triangle and show it on the graph
+F Average of repeats | \text{average} = \frac{\text{sum of readings}}{\text{number of readings}} |
+D Independent variable | The quantity you choose to change.
+D Dependent variable | The quantity you measure.
+D Control variable | A quantity you keep the same to make the test fair.
+D Anomalous result | A result that does not fit the pattern. Check it, and leave it out of the average.
+I Table: a heading with a unit for every column, and the same number of decimal places down a column.
+I Graph: label axes with units, use more than half the grid, plot small crosses, draw one thin line of best fit.
+I A plan needs: variables, apparatus, method, table, and how you will use the results.
+I Avoid parallax: put your eye level with the reading.
+C "Human error" gets no marks. Say what was hard to measure and why.
+C "Within the limits of experimental accuracy" means the two values are close, about 10%.

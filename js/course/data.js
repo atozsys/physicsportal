@@ -35,6 +35,7 @@ export function paths(session) {
     preview: staff,
     courses: staff ? '#/staff/courses' : '#/me/courses',
     course: (id) => (staff ? `#/staff/learn/${id}` : `#/me/courses/${id}`),
+    resources: (id) => (staff ? `#/staff/learn/${id}/resources` : `#/me/courses/${id}/resources`),
     page: (id) => (staff ? `#/staff/learn/page/${id}` : `#/me/pages/${id}`),
     practice: (id) => (staff ? `#/staff/learn/practice/${id}` : `#/me/practice/${id}`),
     quiz: (id) => (staff ? `#/staff/learn/quiz/${id}` : `#/me/quiz/${id}`),

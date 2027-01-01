@@ -236,7 +236,7 @@ export default async function users(root, { session }) {
   // ---------- Page ----------
   const roleSel = select([{ value: '', label: 'All roles' }, ...ROLE_OPTS], '', { onchange: (e) => { filters.role = e.target.value; draw(); } });
   const batchSel = h('select', { onchange: (e) => { filters.batch = e.target.value; draw(); } });
-  const groupSel = select([{ value: '', label: 'Everyone' }, { value: 'bw', label: 'In Brainworks' },
+  const groupSel = select([{ value: '', label: 'Everyone' }, { value: 'bw', label: 'In Nikhil’s Physics class' },
     { value: 'self', label: 'Signed up themselves' }, { value: 'none', label: 'Not in a class' }], '', { onchange: (e) => { filters.group = e.target.value; draw(); } });
   const search = h('input', { type: 'search', placeholder: 'Search name, login, code', oninput: debounce((e) => { filters.text = e.target.value; draw(); }) });
 

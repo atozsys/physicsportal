@@ -89,7 +89,7 @@ export default async function signups(root, { session }) {
 
   add(root,
     pageHead(admin ? 'Sign-ups' : 'Join requests',
-      admin ? 'Anyone can make a free learner account. Learners who type a Brainworks class code wait here until you approve them.'
+      admin ? 'Anyone can make a free learner account. Learners who type a class code wait here until you approve them.'
         : 'Students who typed the join code of one of your classes. The admin approves them.'),
     card('Waiting for approval', reqBox),
     admin ? adminBox : null,

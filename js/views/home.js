@@ -56,8 +56,8 @@ const PUZZLES = [
 ];
 
 const STEPS = [
-  ['🔑', 'Get your login', 'Sign up free: one account for everyone, learner or teacher. In a Brainworks class? Add your class code.'],
-  ['🧭', 'Log in and look around', 'Your dashboard has your courses, practice and progress. In a Brainworks class it also shows your tests and what is due.'],
+  ['🔑', 'Get your login', 'Sign up free: one account for everyone, learner or teacher. Nikhil Sir’s Student? Add your class code.'],
+  ['🧭', 'Log in and look around', 'Your dashboard has your courses, practice and progress. In Nikhil’s Physics class it also shows your tests and what is due.'],
   ['📚', 'Learn from the notes', 'Open the courses to read notes, watch videos and play with simulations. Every level is open to everyone.'],
   ['📝', 'Take tests and practice', 'Multiple choice answers are marked instantly. Written answers come with a mark scheme.'],
   ['🔍', 'Review your mistakes', 'Open any finished attempt to see the correct answers, comments and where you lost marks.'],
@@ -69,7 +69,7 @@ const FAQ = [
   ['I don\'t have an account yet.', `You can use the simulators and practice questions without one. For your own account, press Sign up. It is free.`],
   ['I am a teacher. What can I do here?', 'Everything, with the same free account as everyone else: every course as notes or full-screen slides, all simulators, and a question paper maker: your school\'s name, logo, header and footer, past paper questions or your own, answers and mark schemes, then print, PDF or Word.'],
   ['Can I use the portal without an account?', 'Yes. Every simulator, the notes, the past paper practice and the question paper maker are free to use with no sign-up. Nothing is saved, so your score is gone when you close the tab. Log in to keep scores, streaks and mission points.'],
-  ['Who can see my marks?', 'Only you, and your teacher if you are in a Brainworks class. Other people can never see your results.'],
+  ['Who can see my marks?', 'Only you, and your teacher if you are in Nikhil’s Physics class. Other people can never see your results.'],
   ['Can I use the portal on my phone?', 'Yes. It works in any modern browser on phones, tablets and computers. Nothing to install.'],
   ['I think a question was marked wrong.', 'Open the attempt and raise a request (Score review). Your teacher will look at it and reply.'],
   ['Can I retake a test?', 'You can request a retest from the Requests page. Your teacher decides if it is allowed.'],

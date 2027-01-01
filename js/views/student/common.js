@@ -31,7 +31,7 @@ export async function myAssignments(userId) {
   });
 }
 
-// ---------- Classes and join codes (Brainworks) ----------
+// ---------- Classes and join codes (Nikhil's Physics classes) ----------
 // My classes and my join requests. Works (empty) before migration 0017.
 export async function myClassStatus(uid) {
   const [links, reqs] = await Promise.all([
@@ -62,9 +62,9 @@ export function joinCodeCard(status, onDone) {
     } catch (ex) { msg.textContent = ex.message; msg.className = 'small form-error'; }
     btn.disabled = false;
   } }, input, btn);
-  return card('Brainworks class',
+  return card('Nikhil’s Physics class',
     pending.length ? h('div', { class: 'join-pending' }, pending.map((r) => h('p', '⏳ Waiting for approval to join ',
       h('strong', r.batch?.name || 'a class'), h('span', { class: 'muted small' }, ` · asked ${fmtDate(r.created_at, false)}`)))) : null,
-    h('p', { class: 'muted small' }, 'Brainworks student with a class code? Type it here. Once it is approved, the class tests and notices appear.'),
+    h('p', { class: 'muted small' }, 'Nikhil Sir’s Student with a class code? Type it here. Once it is approved, the class tests and notices appear.'),
     form, msg);
 }

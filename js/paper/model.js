@@ -82,7 +82,7 @@ export function fixPaper(p) {
     if (it?.k === 'break') return { k: 'break' };
     if (it?.k !== 'q' || !it.q) return null;
     const q = it.q;
-    return { k: 'q', q: { ...q, id: str(q.id, 60) || uid(), type: q.type === 'mcq' ? 'mcq' : 'structured', stem: str(q.stem, 30000), marks: Number(q.marks) || 1,
+    return { k: 'q', q: { ...q, id: str(q.id, 60) || uid(), type: ['mcq', 'practical'].includes(q.type) ? q.type : 'structured', stem: str(q.stem, 30000), marks: Number(q.marks) || 1,
       options: (Array.isArray(q.options) ? q.options : []).slice(0, 8).map((o) => ({ label: str(o?.label, 3), text: str(o?.text, 3000) })),
       images: (Array.isArray(q.images) ? q.images : []).filter((i) => typeof i?.path === 'string'), mark_scheme: Array.isArray(q.mark_scheme) ? q.mark_scheme : [] } };
   }).filter(Boolean);

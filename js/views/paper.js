@@ -14,6 +14,7 @@ import { renderQuestion, snippet, inlineHtml } from '../render.js';
 import { fileName } from '../course/export.js';
 import { FONTS, SIZES, FIELDS, PRESETS, newPaper, fixPaper, store, fromBank, questions, total, hasAnswers, versioned, mark } from '../paper/model.js';
 import { buildPages, printPages, richHtml, pageMm } from '../paper/pages.js';
+import { withOld, oldArg, oldTick, oldCount, hasPractical, KIND_LABEL, oldBadge } from '../kinds.js';
 
 const blockName = (b) => String(b || 'Other').replace(/^Block \d+:\s*/, '');
 // renderQuestion does not know the paper maker's **bold** and __underline__.
@@ -47,9 +48,9 @@ export default async function paperMaker(root, { session, query }) {
   let cat; let old = false; let hits = null; let tab = query?.get('tab') === 'save' ? 'save' : 'find'; let part = 'paper'; let left = null;
 
   async function loadCat() {
-    try { cat = await rpc('paper_catalog', { p_levels: f.levels }); left = cat.left; } catch (e) {
+    try { cat = withOld(await rpc('paper_catalog', { p_levels: f.levels })); left = cat.left; } catch (e) {
       if (!missingFn(e) || !staff) throw e;
-      old = true; cat = await rpc('worksheet_catalog', { p_levels: f.levels });   // before SQL 0023: no search
+      old = true; cat = withOld(await rpc('worksheet_catalog', { p_levels: f.levels }));   // before SQL 0023: no search
       cat.years = [...new Set((cat.papers || []).map((x) => x.year).filter(Boolean))].sort((a, b) => b - a);
     }
   }
@@ -59,7 +60,7 @@ export default async function paperMaker(root, { session, query }) {
     return;
   }
   async function fetchQs(o = {}) {
-    const a = { p_kind: f.kind, p_levels: f.levels, p_chapters: f.chapters, p_years: f.years, p_difficulty: f.diff ? Number(f.diff) : null, p_order: f.order,
+    const a = { p_kind: f.kind, ...oldArg(cat), p_levels: f.levels, p_chapters: f.chapters, p_years: f.years, p_difficulty: f.diff ? Number(f.diff) : null, p_order: f.order,
       p_seed: `${Date.now()}:${Math.random()}`, p_limit: o.limit || f.count, p_exclude: questions(paper).map((q) => q.id).filter((i) => /^[0-9a-f-]{36}$/.test(i)).concat(o.exclude || []) };
     const rows = old ? await rpc('worksheet_questions', { ...a, p_papers: [], ...o.args }) : await rpc('paper_questions', { ...a, p_search: f.search.trim() || null, ...o.args });
     if (left !== null) left = Math.max(0, left - rows.length);
@@ -126,7 +127,7 @@ export default async function paperMaker(root, { session, query }) {
   async function swap(i) {
     const q = paper.items[i].q;
     try {
-      const [n] = await fetchQs({ limit: 1, args: { p_kind: q.type === 'mcq' ? 'mcq' : 'written', p_chapters: q.chapter_code ? [q.chapter_code] : f.chapters, p_order: 'random', p_years: [], p_difficulty: null, ...(old ? {} : { p_search: null }) } });
+      const [n] = await fetchQs({ limit: 1, args: { p_kind: q.type === 'structured' ? 'written' : q.type, p_chapters: q.chapter_code ? [q.chapter_code] : f.chapters, p_order: 'random', p_years: [], p_difficulty: null, ...(old ? {} : { p_search: null }) } });
       if (!n) { toast('No other question on this topic.', 'warn'); return; }
       paper.items[i] = { k: 'q', q: n }; changed({ now: true });
     } catch (e) { errorToast(e); }
@@ -176,7 +177,7 @@ export default async function paperMaker(root, { session, query }) {
   const flip = (list, v) => (list.includes(v) ? list.filter((z) => z !== v) : [...list, v]);
 
   function findTab() {
-    const hasKind = (c) => (f.kind === 'mcq' ? c.mcq : f.kind === 'written' ? c.written : c.mcq + c.written);
+    const hasKind = (c) => (f.kind === 'mix' ? c.mcq + c.written + (c.practical || 0) : c[f.kind] || 0);
     const groups = new Map(); (cat.chapters || []).filter(hasKind).forEach((c) => { const b = c.course === 'IGCSE' ? blockName(c.block) : (c.block || c.course); if (!groups.has(b)) groups.set(b, []); groups.get(b).push(c); });
     const setLevel = async (l) => { f.levels = l; try { await loadCat(); } catch (e) { errorToast(e); } f.chapters = f.chapters.filter((c) => (cat.chapters || []).some((z) => z.code === c)); drawSide(); };
     const topics = h('div', { class: 'pm-topics' }, [...groups].map(([b, list]) => h('div', h('div', { class: 'px-block-name' }, b), h('div', { class: 'px-chips' }, list.map((c) => chip(`${c.code} ${c.name}`, f.chapters.includes(c.code), (e) => { f.chapters = flip(f.chapters, c.code); e.target.classList.toggle('on'); cnt.textContent = f.chapters.length ? `${f.chapters.length} picked` : 'none picked = all'; }, `${hasKind(c)} questions`))))));
@@ -198,7 +199,7 @@ export default async function paperMaker(root, { session, query }) {
       found.append(h('div', { class: 'actions' }, h('button', { type: 'button', class: 'btn small', onclick: () => { const used = new Set(questions(paper).map((q) => q.id)); hits.filter((q) => !used.has(q.id)).forEach((q) => paper.items.push({ k: 'q', q })); drawHits(); changed({ now: true }); } }, `Add all ${hits.length}`)));
       const used = new Set(questions(paper).map((q) => q.id));
       hits.forEach((q) => found.append(h('div', { class: `pm-hit ${used.has(q.id) ? 'used' : ''}` },
-        h('div', { class: 'pm-hit-f muted small' }, h('b', q.type === 'mcq' ? 'MCQ' : 'Written'), `${q.marks} mark${Number(q.marks) === 1 ? '' : 's'}`, q.chapter_name || '', q.paper || ''),
+        h('div', { class: 'pm-hit-f muted small' }, h('b', KIND_LABEL[q.type]), oldBadge(q), `${q.marks} mark${Number(q.marks) === 1 ? '' : 's'}`, q.chapter_name || '', q.paper || ''),
         h('div', { class: 'pm-hit-t', html: inlineHtml(snippetText(q.stem)) }),
         h('div', { class: 'pm-hit-f' }, used.has(q.id) ? h('span', { class: 'muted small' }, '✓ In the paper')
           : h('button', { type: 'button', class: 'btn small', onclick: () => { paper.items.push({ k: 'q', q }); drawHits(); changed({ now: true }); } }, '+ Add'),
@@ -206,9 +207,9 @@ export default async function paperMaker(root, { session, query }) {
     };
     setTimeout(drawHits);
     return [h('h3', 'From the question bank'),
-      h('div', { class: 'px-seg small' }, [['mix', 'All'], ['mcq', 'MCQ'], ['written', 'Written']].map(([k, l]) => h('button', { type: 'button', class: f.kind === k ? 'on' : '', onclick: () => { f.kind = k; drawSide(); } }, l))),
+      h('div', { class: 'px-seg small' }, [['mix', 'All'], ['mcq', 'MCQ'], ['written', 'Theory'], ...(hasPractical(cat) ? [['practical', 'Practical']] : [])].map(([k, l]) => h('button', { type: 'button', class: f.kind === k ? 'on' : '', onclick: () => { f.kind = k; drawSide(); } }, l))),
       h('div', { class: 'ws-row' }, h('div', { class: 'px-chips' }, chip('All levels', !f.levels.length, () => setLevel([])), LEVELS.map((l) => chip(l.label, f.levels.includes(l.value), () => setLevel(flip(f.levels, l.value)))))),
-      h('div', { class: 'ws-row' }, h('span', { class: 'px-label' }, 'Topics '), cnt), topics,
+      h('div', { class: 'ws-row' }, h('span', { class: 'px-label' }, 'Topics '), cnt), topics, oldTick(oldCount(cat, f.kind), () => { withOld(cat); drawSide(); }),
       old ? null : field('Word in the question', h('input', { type: 'search', value: f.search, maxlength: 80, placeholder: 'e.g. transformer', oninput: (e) => { f.search = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(false); } } })),
       h('div', { class: 'pm-4' },
         field('Year', select([{ value: '', label: 'Any' }, ...(cat.years || []).map((y) => ({ value: y, label: String(y) }))], f.years[0] || '', { onchange: (e) => { f.years = e.target.value ? [Number(e.target.value)] : []; } })),
@@ -220,7 +221,7 @@ export default async function paperMaker(root, { session, query }) {
       h('h3', 'Your own'), h('div', { class: 'actions' }, addButtons())];
   }
   const snippetText = (s) => snippet(String(s).replace(/\{\{(lines|space):\d+\}\}|\*\*|__/g, ''), 400).replace(/\\[a-zA-Z]+\s?|[{}]/g, '');
-  const addButtons = () => [['+ MCQ', () => editItem(-1, { k: 'q', q: blank('mcq') })], ['+ Written question', () => editItem(-1, { k: 'q', q: blank('structured') })], ['+ Section heading', () => editItem(-1, { k: 'section', title: 'Section A', note: '' })], ['+ Text', () => editItem(-1, { k: 'text', text: '' })], ['+ Page break', () => { paper.items.push({ k: 'break' }); changed({ now: true }); }]]
+  const addButtons = () => [['+ MCQ', () => editItem(-1, { k: 'q', q: blank('mcq') })], ['+ Written question', () => editItem(-1, { k: 'q', q: blank('structured') })], ['+ Practical question', () => editItem(-1, { k: 'q', q: blank('practical') })], ['+ Section heading', () => editItem(-1, { k: 'section', title: 'Section A', note: '' })], ['+ Text', () => editItem(-1, { k: 'text', text: '' })], ['+ Page break', () => { paper.items.push({ k: 'break' }); changed({ now: true }); }]]
     .map(([l, fn]) => h('button', { type: 'button', class: 'btn ghost small', onclick: fn }, l));
   const blank = (type) => ({ id: `own-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`, own: true, type, stem: '', options: type === 'mcq' ? ['A', 'B', 'C', 'D'].map((label) => ({ label, text: '' })) : [], images: [], marks: type === 'mcq' ? 1 : 3, answer: null, mark_scheme: [], explanation: '' });
 

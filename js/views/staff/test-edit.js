@@ -3,10 +3,11 @@ import {
   h, clear, card, pageHead, table, modal, field, select, toast, errorToast, confirmBox, badge,
   levelLabel, fmtDate, fmtNum, toLocalInput, fromLocalInput, DIFFICULTY, add, cohortBadge } from '../../ui.js';
 import { renderQuestion, snippet } from '../../render.js';
-import { loadLookups, questionBrowser } from './questions.js';
+import { loadLookups, questionBrowser, hasSyllabusMarks } from './questions.js';
 import { testSettingsFields, readTestSettings, REVEAL_OPTS } from './tests.js';
 import { REPORT_RELEASE_OPTS, optLabel, lcFirst } from '../../report.js';
 import { ANSWER_MODES } from '../../parts.js';
+import { KIND_LABEL } from '../../kinds.js';
 
 export default async function testEdit(root, { params, session }) {
   const id = params.id;
@@ -39,7 +40,7 @@ export default async function testEdit(root, { params, session }) {
     clear(itemsBox).append(items.length ? h('ol', { class: 'test-items' }, items.map((it, i) => h('li', { class: 'test-item' },
       h('div', { class: 'ti-main', onclick: () => modal('Question', renderQuestion({ ...it.question, marks: it.marks ?? it.question.marks }, { showKey: true, schemeOpen: true }), { wide: true }) },
         h('div', { class: 'q-row-meta' },
-          badge(it.question.type === 'mcq' ? 'MCQ' : 'Structured', it.question.type === 'mcq' ? 'info' : 'warn'),
+          badge(KIND_LABEL[it.question.type], it.question.type === 'mcq' ? 'info' : 'warn'),
           it.question.chapter_code ? badge(it.question.chapter_code) : null,
           it.question.difficulty ? badge(DIFFICULTY[it.question.difficulty]) : null,
           (() => { const k = items.findIndex((o) => sameAs(o.question, it.question)); return k < i ? badge(`Same as Q${k + 1}: remove one`, 'bad') : null; })(),
@@ -85,19 +86,22 @@ export default async function testEdit(root, { params, session }) {
   function addRandom() {
     const chosen = h('div', { class: 'check-list tall' }, look.chapters.map((c) => h('label', { class: 'check' }, h('input', { type: 'checkbox', value: c.code }), `${c.code} ${c.name}`)));
     const n = h('input', { type: 'number', min: 1, max: 60, value: 10 });
-    const type = select([{ value: 'mcq', label: 'MCQ only' }, { value: 'structured', label: 'Structured only' }, { value: '', label: 'Any' }], 'mcq');
+    const type = select([{ value: 'mcq', label: 'MCQ only' }, { value: 'structured', label: 'Structured only' }, { value: 'practical', label: 'Practical skills only' }, { value: '', label: 'Any' }], 'mcq');
+    let marks = false; const withOldOnes = h('input', { type: 'checkbox' }); 
     const diff = select([{ value: '', label: 'Any difficulty' }, { value: 1, label: 'Easy' }, { value: 2, label: 'Medium' }, { value: 3, label: 'Hard' }], '');
     const form = h('form', { class: 'stack', onsubmit: async (e) => {
       e.preventDefault();
       const codes = [...chosen.querySelectorAll('input:checked')].map((i) => i.value);
       const matching = () => {
         let qry = sb.from('questions').select('id, source_ref, type, stem, options, answer, marks, chapter_code, difficulty, images, mark_scheme, shuffle_choices, dup_key').eq('is_active', true).order('id');
+        if (marks && !withOldOnes.checked) qry = qry.is('off_syllabus', null);
         if (codes.length) qry = qry.in('chapter_code', codes);
         if (type.value) qry = qry.eq('type', type.value);
         if (diff.value) qry = qry.eq('difficulty', Number(diff.value));
         return qry;
       };
       try {
+        marks = await hasSyllabusMarks();
         // The server returns at most 1000 rows at a time, so read the whole bank page by page.
         const found = [];
         for (let from = 0; ; from += 1000) {
@@ -118,6 +122,7 @@ export default async function testEdit(root, { params, session }) {
     } },
     h('div', { class: 'grid-3' }, field('How many', n), field('Type', type), field('Difficulty', diff)),
     field('From chapters (none ticked = all)', chosen),
+    h('label', { class: 'check' }, withOldOnes, 'Include questions that are out of the current syllabus'),
     h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'submit' }, 'Add random questions')));
     const m = modal('Add random questions', form, { wide: true });
   }

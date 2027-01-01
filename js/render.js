@@ -6,6 +6,7 @@
 import { h } from './ui.js';
 import { imageUrl } from './supa.js';
 import { partBlocks } from './parts.js';
+import { oldBadge } from './kinds.js';
 
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
@@ -222,7 +223,7 @@ export function renderQuestion(q, opts = {}) {
     h('span', { class: 'q-num' }, opts.number ? `Q${opts.number}` : ''),
     h('span', { class: 'q-marks' }, `${q.marks ?? 1} mark${Number(q.marks) === 1 ? '' : 's'}`),
     opts.awarded !== undefined && opts.awarded !== null ? h('span', { class: `q-awarded ${Number(opts.awarded) > 0 ? 'good' : 'bad'}` }, `${opts.awarded} awarded`) : null,
-    opts.flag || null));
+    oldBadge(q), opts.flag || null));
   const written = q.type !== 'mcq' && (opts.onPart || opts.partTools || opts.answer !== undefined);
   box.append(written ? partBlocks(q, opts) : renderRich(q.stem, q.images, { placeLeftovers: true }));
 
@@ -242,7 +243,7 @@ export function renderQuestion(q, opts = {}) {
     box.append(list);
   }
 
-  if (opts.showKey && q.type === 'structured' && Array.isArray(q.mark_scheme) && q.mark_scheme.length) {
+  if (opts.showKey && q.type !== 'mcq' && Array.isArray(q.mark_scheme) && q.mark_scheme.length) {
     box.append(h('details', { class: 'scheme', open: opts.schemeOpen || null }, h('summary', 'Mark scheme'),
       h('table', { class: 'q-table' }, h('tr', h('th', 'Part'), h('th', 'Marks'), h('th', 'Answer')),
         q.mark_scheme.map((r) => h('tr', h('td', r.part || ''), h('td', r.marks || ''), h('td', { html: inlineHtml(r.answer || '') }))))));

@@ -1,0 +1,252 @@
+// Student Resources book. F formula | LaTeX | note, D definition, L law or principle, I important point, C point of confusion.
+# A Level Physics 9702: Topics 12 to 25
+## 12 Motion in a circle
+F Angle in radians | \theta = \frac{s}{r} | 2π rad = 360°
+F Angular speed | \omega = \frac{\Delta\theta}{\Delta t} = \frac{2\pi}{T} = 2\pi f | rad s⁻¹
+F Linear speed | v = r\omega |
+F Centripetal acceleration | a = r\omega^2 = \frac{v^2}{r} |
+F Centripetal force | F = mr\omega^2 = \frac{mv^2}{r} |
+D Radian | The angle subtended at the centre of a circle by an arc equal in length to the radius.
+D Angular speed | Rate of change of angular displacement.
+D Centripetal force | The resultant force towards the centre of the circle, at right angles to the velocity.
+I A centripetal force does no work, so the speed stays constant.
+I Vertical circle: at the bottom, T − mg = mv²/r. At the top, T + mg = mv²/r.
+C Centripetal force is not an extra force. It is the resultant of the real ones, such as tension, friction or gravity.
+C Put your calculator in radian mode.
+C The velocity changes even at constant speed, so there is an acceleration.
+## 13 Gravitational fields
+F Newton's law of gravitation | F = \frac{Gm_1m_2}{r^2} |
+F Field strength of a point mass | g = \frac{GM}{r^2} |
+F Gravitational potential | \phi = -\frac{GM}{r} | J kg⁻¹
+F Gravitational potential energy | E_P = -\frac{GMm}{r} |
+F Speed in a circular orbit | v = \sqrt{\frac{GM}{r}} |
+F Period of an orbit | T^2 = \frac{4\pi^2}{GM}\,r^3 |
+D Gravitational field | A region where a mass experiences a force.
+D Gravitational field strength | Force per unit mass, g = F/m.
+D Gravitational potential | Work done per unit mass in bringing a small test mass from infinity to the point.
+D Geostationary orbit | An orbit above the equator, west to east, with a period of 24 hours, so the satellite stays above one point.
+L Newton's law of gravitation | The force between two point masses is proportional to the product of the masses and inversely proportional to the square of their separation.
+I Outside a uniform sphere, treat all the mass as if it were at the centre.
+I In orbit, gravity provides the centripetal force: GMm/r² = mv²/r.
+C r is measured from the centre of the planet, not from its surface. Add the radius to the height.
+C Potential is negative because it is zero at infinity and gravity always attracts.
+C Field strength follows 1/r². Potential follows 1/r.
+## 14 Temperature
+F Kelvin and Celsius | T\,/\,\text{K} = \theta\,/\,^\circ\text{C} + 273.15 |
+F Specific heat capacity | c = \frac{Q}{m\Delta\theta} | J kg⁻¹ K⁻¹
+F Specific latent heat | L = \frac{Q}{m} | J kg⁻¹
+D Thermal equilibrium | No net transfer of thermal energy between objects: they are at the same temperature.
+D Thermodynamic scale | An absolute scale that does not depend on the property of any substance.
+D Absolute zero | 0 K: the temperature at which a system has minimum internal energy.
+D Specific heat capacity | Energy per unit mass needed to raise the temperature of a substance by one unit.
+D Specific latent heat | Energy per unit mass needed to change the state of a substance at constant temperature.
+D Fusion and vaporisation | Fusion: solid to liquid. Vaporisation: liquid to gas.
+L Direction of thermal transfer | Thermal energy moves from a region of higher temperature to one of lower temperature.
+I Latent heat of vaporisation is larger than that of fusion: molecules are separated much further and work is done pushing back the atmosphere.
+I Run the heater at two powers to cancel the heat lost to the surroundings.
+C Temperature is not a measure of the amount of thermal energy in an object.
+C A temperature change has the same value in K and °C. Do not add 273 to a difference.
+## 15 Ideal gases
+F Equation of state | pV = nRT = NkT | T in kelvin
+F Amount of substance | n = \frac{N}{N_A} \qquad k = \frac{R}{N_A} |
+F Kinetic theory | pV = \tfrac{1}{3}Nm\langle c^2\rangle \qquad p = \tfrac{1}{3}\rho\langle c^2\rangle |
+F Mean kinetic energy of a molecule | \tfrac{1}{2}m\langle c^2\rangle = \tfrac{3}{2}kT |
+F Root-mean-square speed | c_{\text{r.m.s.}} = \sqrt{\langle c^2\rangle} = \sqrt{\frac{3kT}{m}} |
+D Mole | The amount of substance containing 6.02 × 10²³ particles (the Avogadro number).
+D Ideal gas | A gas that obeys pV ∝ T, where T is the thermodynamic temperature.
+D Root-mean-square speed | The square root of the mean of the squared speeds of the molecules.
+L Assumptions of the kinetic theory | Many molecules in random motion; their volume is negligible; no forces between them except in collisions; collisions are perfectly elastic and take negligible time.
+I Mean kinetic energy depends only on the temperature, not on the type of gas.
+I Gas pressure comes from the change of momentum of molecules hitting the walls.
+C Always change °C to K in gas equations.
+C N is the number of molecules, n is the number of moles.
+C Mean square speed is not the square of the mean speed.
+## 16 Thermodynamics
+F First law | \Delta U = q + W | q: heat supplied to the system, W: work done on the system
+F Work at constant pressure | W = p\Delta V |
+D Internal energy | The sum of the random distribution of kinetic and potential energies of the molecules of a system.
+L First law of thermodynamics | The increase in internal energy of a system equals the heating of the system plus the work done on it.
+I Ideal gas: no potential energy, so U depends only on temperature.
+I Constant volume: W = 0. Constant temperature (ideal gas): ΔU = 0. No heating: ΔU = W.
+I Area under a p–V graph = work done.
+C Compression: W is positive (work done on the gas). Expansion: W is negative.
+C Around a full cycle ΔU = 0, but q and W need not be zero.
+## 17 Oscillations
+F Defining equation of s.h.m. | a = -\omega^2x |
+F Displacement | x = x_0\sin\omega t | Starting from the centre
+F Velocity | v = v_0\cos\omega t \qquad v = \pm\omega\sqrt{x_0^{\,2} - x^2} |
+F Greatest speed and acceleration | v_0 = \omega x_0 \qquad a_0 = \omega^2x_0 |
+F Total energy | E = \tfrac{1}{2}m\omega^2x_0^{\,2} |
+F Angular frequency | \omega = 2\pi f = \frac{2\pi}{T} |
+D Simple harmonic motion | Motion in which the acceleration is proportional to the displacement from a fixed point and always directed towards that point.
+D Damping | Loss of energy, so amplitude decreases, caused by resistive forces.
+D Critical damping | Returns to equilibrium in the shortest time without oscillating.
+D Resonance | Maximum amplitude when the driving frequency equals the natural frequency.
+D Free oscillation | Oscillation at the natural frequency with no external driving force.
+D Forced oscillation | Oscillation kept going by an external periodic force.
+I Centre: greatest speed, zero acceleration. Ends: zero speed, greatest acceleration.
+I Light damping: amplitude falls slowly. Critical: back to rest in the shortest time. Heavy: slow return, no oscillation.
+I More damping: lower, wider resonance peak, at a slightly lower frequency.
+C The minus sign in a = −ω²x is part of the definition: acceleration is opposite to displacement.
+C The period of s.h.m. does not depend on the amplitude.
+C Energy depends on amplitude squared.
+## 18 Electric fields
+F Electric field strength | E = \frac{F}{Q} | N C⁻¹ or V m⁻¹
+F Uniform field between plates | E = \frac{\Delta V}{\Delta d} |
+F Coulomb's law | F = \frac{Q_1Q_2}{4\pi\varepsilon_0r^2} |
+F Field of a point charge | E = \frac{Q}{4\pi\varepsilon_0r^2} |
+F Electric potential | V = \frac{Q}{4\pi\varepsilon_0r} |
+F Field and potential | E = -\frac{\Delta V}{\Delta r} | Negative of the potential gradient
+F Electric potential energy | E_P = \frac{Qq}{4\pi\varepsilon_0r} |
+D Electric field | A region where a charge experiences a force.
+D Electric field strength | Force per unit positive charge.
+D Electric potential | Work done per unit positive charge in bringing a small test charge from infinity to the point.
+L Coulomb's law | The force between two point charges is proportional to the product of the charges and inversely proportional to the square of their separation.
+I Field lines go from positive to negative.
+I Inside a charged conducting sphere: E = 0 and V is constant.
+I A charge crossing a uniform field follows a parabola, like a projectile.
+C Gravity only attracts. Electric forces can attract or repel, so potential can be positive or negative.
+C Potential is a scalar: add the values with their signs. Field strength is a vector: add with directions.
+## 19 Capacitance
+F Capacitance | C = \frac{Q}{V} | F
+F Isolated sphere | C = 4\pi\varepsilon_0r |
+F Capacitors in parallel | C = C_1 + C_2 + \dots |
+F Capacitors in series | \frac{1}{C} = \frac{1}{C_1} + \frac{1}{C_2} + \dots |
+F Energy stored | W = \tfrac{1}{2}QV = \tfrac{1}{2}CV^2 = \frac{Q^2}{2C} |
+F Discharge | x = x_0\,e^{-t/RC} | x can be charge, p.d. or current
+F Time constant | \tau = RC | s
+D Capacitance | Charge per unit potential difference. For a parallel-plate capacitor, Q is the charge on one plate.
+D Time constant | The time for the charge, p.d. or current to fall to 1/e (37%) of its starting value.
+D Farad | One coulomb per volt.
+I Area under a graph of V against Q = energy stored.
+I A graph of ln V against t is a straight line of gradient −1/RC.
+C The rules for capacitors are the opposite of those for resistors: parallel adds, series uses reciprocals.
+C Capacitors in series carry the same charge.
+C The energy is ½QV, not QV. The other half is lost in the circuit while charging.
+## 20 Magnetic fields
+F Force on a wire | F = BIL\sin\theta | θ is between the wire and the field
+F Force on a moving charge | F = BQv\sin\theta |
+F Radius of the path | r = \frac{mv}{BQ} | From BQv = mv²/r
+F Velocity selector | v = \frac{E}{B} |
+F Hall voltage | V_H = \frac{BI}{ntq} | t is the thickness along the field
+F Magnetic flux | \Phi = BA | Wb, with A at right angles to B
+F Flux linkage | N\Phi = BAN\cos\theta | θ is between B and the normal to the coil
+F Induced e.m.f. | E = -\frac{\Delta(N\Phi)}{\Delta t} |
+D Magnetic field | A field of force produced by moving charges or by permanent magnets.
+D Magnetic flux density | Force per unit current per unit length on a wire placed at right angles to the field.
+D Tesla | One newton per ampere per metre.
+D Magnetic flux | The product of the flux density and the area at right angles to the field.
+L Faraday's law | The induced e.m.f. is proportional to the rate of change of magnetic flux linkage.
+L Lenz's law | The induced e.m.f. acts in a direction to produce effects that oppose the change causing it. It follows from conservation of energy.
+L Fleming's left-hand rule | First finger: field. Second finger: conventional current. Thumb: force.
+I Parallel currents in the same direction attract. In opposite directions they repel.
+I A ferrous core makes the field of a solenoid stronger.
+C A magnetic force does no work on a moving charge. The direction changes, the speed does not.
+C For an electron, the conventional current is opposite to its velocity.
+C A large flux gives no e.m.f. unless it changes.
+## 21 Alternating currents
+F Sinusoidal a.c. | I = I_0\sin\omega t \qquad V = V_0\sin\omega t |
+F Root-mean-square values | I_{\text{r.m.s.}} = \frac{I_0}{\sqrt{2}} \qquad V_{\text{r.m.s.}} = \frac{V_0}{\sqrt{2}} | Sinusoidal only
+F Mean power in a resistor | \langle P\rangle = I_{\text{r.m.s.}}^{\,2}R = \tfrac{1}{2}P_0 |
+D Root-mean-square value | The value of the steady direct current that gives the same mean power in a resistor.
+D Peak value | The greatest value of the current or voltage in a cycle.
+D Rectification | Changing alternating current into direct current.
+D Half-wave rectification | One diode: only half of each cycle passes.
+D Full-wave rectification | Bridge of four diodes: both halves pass in the same direction.
+D Smoothing | A capacitor across the load; larger RC gives less ripple.
+I Half-wave: one diode. Full-wave: bridge of four diodes.
+I Less ripple: larger capacitance or larger load resistance (bigger RC).
+C Mains voltage is quoted as the r.m.s. value. The peak is √2 times larger.
+C The capacitor for smoothing goes in parallel with the load.
+C Two diodes of the bridge conduct in each half cycle, not all four.
+## 22 Quantum physics
+F Energy of a photon | E = hf = \frac{hc}{\lambda} |
+F Momentum of a photon | p = \frac{E}{c} |
+F Photoelectric equation | hf = \Phi + \tfrac{1}{2}mv_{\max}^{\,2} |
+F Threshold frequency | f_0 = \frac{\Phi}{h} |
+F de Broglie wavelength | \lambda = \frac{h}{p} |
+F Photon from an energy level change | hf = E_1 - E_2 |
+F Electronvolt | 1\ \text{eV} = 1.60 \times 10^{-19}\ \text{J} |
+D Photon | A quantum (packet) of electromagnetic energy.
+D Work function | The minimum energy needed to remove an electron from the surface of a metal.
+D Threshold frequency | The minimum frequency of radiation that releases electrons from a metal surface.
+D Electronvolt | The energy gained by an electron accelerated through a p.d. of one volt.
+D de Broglie wavelength | The wavelength associated with a moving particle.
+L Wave–particle duality | The photoelectric effect shows that radiation behaves as particles. Electron diffraction shows that particles behave as waves.
+I More intensity: more photons per second, so more electrons. Their greatest kinetic energy is unchanged.
+I Emission spectrum: bright lines on dark. Absorption spectrum: dark lines on a continuous spectrum.
+I Graph of greatest kinetic energy against f: gradient h, x-intercept f₀.
+C Brighter light below the threshold frequency still releases no electrons.
+C Change eV to J before using E = hf in SI units.
+C Energy levels are negative: a bound electron has less energy than a free one.
+## 23 Nuclear physics
+F Mass and energy | E = mc^2 \qquad \Delta E = c^2\Delta m |
+F Mass defect | \Delta m = Zm_p + (A - Z)m_n - m_{\text{nucleus}} |
+F Activity | A = \lambda N | Bq
+F Decay | x = x_0\,e^{-\lambda t} | x can be activity, number of nuclei or count rate
+F Decay constant and half-life | \lambda = \frac{0.693}{t_{1/2}} |
+D Mass defect | Mass of separate nucleons − mass of the nucleus.
+D Binding energy | Minimum energy to separate a nucleus into its nucleons.
+D Activity | Number of decays per unit time, A = λN.
+D Decay constant | The probability per unit time that a nucleus decays.
+D Half-life | The time for the number of undecayed nuclei, or the activity, to fall to half.
+D Fission | A heavy nucleus splits into two smaller nuclei, releasing energy.
+D Fusion | Light nuclei join to form a heavier nucleus, releasing energy.
+L Nature of decay | Random: you cannot tell which nucleus decays next. Spontaneous: outside conditions do not change it.
+I Binding energy per nucleon is greatest near iron-56. Fusion of light nuclei and fission of heavy ones both move towards the peak and release energy.
+I 1 u is equivalent to about 931 MeV.
+I A graph of ln A against t has gradient −λ.
+C Stability depends on binding energy per nucleon, not total binding energy.
+C Use the same time unit for λ and t.
+C Binding energy is the energy needed to separate the nucleons. It is not stored energy that the nucleus "has".
+## 24 Medical physics
+F Acoustic impedance | Z = \rho c | kg m⁻² s⁻¹
+F Intensity reflection coefficient | \frac{I_R}{I_0} = \frac{(Z_1 - Z_2)^2}{(Z_1 + Z_2)^2} |
+F Attenuation | I = I_0\,e^{-\mu x} |
+F Shortest X-ray wavelength | \lambda_{\min} = \frac{hc}{eV} | V is the accelerating p.d.
+F Annihilation | E = 2m_ec^2 = 2hf | Two photons of 0.511 MeV in opposite directions
+D Piezo-electric effect | A crystal produces a p.d. when it changes shape, and changes shape when a p.d. is applied.
+D Specific acoustic impedance | The product of the density of a medium and the speed of sound in it.
+D Contrast | Difference in blackening between areas; needs different μ.
+D Tracer | A substance with radioactive nuclei that is taken into the body and absorbed by the tissue being studied.
+D Annihilation | A particle meets its antiparticle and their mass turns into gamma photons.
+I Gel is used in ultrasound because air and skin have very different Z, so almost everything would reflect.
+I CT: X-ray images of one slice from many angles make a 2D image. Many slices make a 3D image.
+I PET: a positron tracer gives pairs of gamma photons. Their arrival times locate the tracer.
+I A higher tube p.d. gives harder (more penetrating) X-rays. A larger heater current gives more intensity.
+C Annihilation photons travel in opposite directions so that momentum is conserved.
+C Contrast is the difference in blackening. Sharpness is how clear the edges are.
+C A CT scan gives a higher dose than a single X-ray image.
+## 25 Astronomy and cosmology
+F Radiant flux intensity | F = \frac{L}{4\pi d^2} | W m⁻²
+F Wien's displacement law | \lambda_{\max} \propto \frac{1}{T} | \(\lambda_{\max}T = 2.9 \times 10^{-3}\) m K
+F Stefan–Boltzmann law | L = 4\pi\sigma r^2T^4 |
+F Redshift | \frac{\Delta\lambda}{\lambda} \approx \frac{\Delta f}{f} \approx \frac{v}{c} |
+F Hubble's law | v \approx H_0d |
+D Luminosity | Total power of radiation emitted by a star.
+D Radiant flux intensity | F = L/(4πd²).
+D Standard candle | An object of known luminosity, used to find distances.
+D Radiant flux intensity | Power per unit area received at the observer, at right angles to the radiation.
+D Redshift | An increase in the wavelength of light from a source that is moving away.
+L Wien's displacement law | The wavelength of greatest intensity from a hot object is inversely proportional to its thermodynamic temperature.
+L Hubble's law | The recession speed of a galaxy is proportional to its distance from us.
+I To find the radius of a star: T from Wien's law, L from the flux and distance, then r from the Stefan–Boltzmann law.
+I Redshift of distant galaxies shows that the Universe is expanding, which supports the Big Bang theory.
+C Hotter stars look bluer: a higher T means a shorter wavelength of greatest intensity.
+C Luminosity is what the star gives out. Flux is what reaches us.
+C T is raised to the power 4. Doubling T gives 16 times the luminosity.
+## Planning, analysis and evaluation (Paper 5)
+F Power law | y = ax^n \;\Rightarrow\; \lg y = n\lg x + \lg a | Gradient n, intercept lg a
+F Exponential | y = ae^{kx} \;\Rightarrow\; \ln y = kx + \ln a | Gradient k, intercept ln a
+F Uncertainty in a logarithm | \Delta(\ln x) \approx \frac{\Delta x}{x} \qquad \Delta(\lg x) = \lg(x + \Delta x) - \lg x |
+F Uncertainty in the gradient | \Delta m = \lvert m_{\text{best}} - m_{\text{worst}} \rvert |
+F Uncertainty in the intercept | \Delta c = \lvert c_{\text{best}} - c_{\text{worst}} \rvert |
+D Worst acceptable line | The steepest or shallowest straight line that passes through all the error bars.
+D Error bar | A line through a plotted point that shows its absolute uncertainty.
+I Plan: say what you change, what you measure, what you keep constant, and how you measure each one.
+I Draw a labelled diagram of the apparatus as it is set up for the experiment.
+I State the graph to plot, why it should be a straight line, and how the gradient and intercept give the constants.
+I Give a safety precaution with its reason.
+C Say "keep … constant". "Control the variables" alone gets no mark.
+C A logarithm has no unit. Write the heading as ln (V / V).
+C Work out constants with units and a sensible number of significant figures.

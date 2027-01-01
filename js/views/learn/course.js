@@ -37,6 +37,10 @@ export default async function course(root, { params, session }) {
         h('span', h('strong', `Topic quiz · ${Math.min(20, n)} Qs`), h('small', best ? `Best ${best.score}/${best.total} · ${best.points} pts` : 'Shuffled questions · earn points'))));
   }
 
+  const bookRow = () => h('a', { class: 'module module-book', href: P.resources(c.id) }, h('span', { class: 'bk-ic', 'aria-hidden': 'true' }, '📘'),
+    h('span', h('strong', 'Student Resources'), h('span', { class: 'muted small' }, 'Formulas, definitions, laws, important points and points of confusion in one book. Pick what you need and download it as a PDF.')),
+    h('span', { class: 'btn small' }, 'Open the book'));
+
   add(root,
     P.preview ? h('div', { class: 'preview-banner' }, '👀 Student preview. Progress is not saved. ',
       h('a', { href: `#/staff/courses/${c.id}` }, 'Back to the course builder')) : null,
@@ -49,7 +53,8 @@ export default async function course(root, { params, session }) {
           h('h1', { class: 'course-hero-title' }, c.title),
           c.subtitle ? h('p', { class: 'course-hero-sub' }, c.subtitle) : null,
           next ? h('a', { class: 'btn hero-btn', href: P.page(next.id) }, s.done ? `Continue: ${next.title} →` : 'Start the course →')
-            : pages.length ? h('span', { class: 'hero-done' }, '🏆 Course complete!') : null)),
+            : pages.length ? h('span', { class: 'hero-done' }, '🏆 Course complete!') : null,
+          ' ', h('a', { class: 'btn ghost hero-book', href: P.resources(c.id) }, '📘 Student Resources'))),
       h('div', { class: 'course-hero-ring' }, progressRing(s.pct, 110), h('div', { class: 'small' }, `${s.done}/${s.total} pages`),
         Object.keys(pyq.counts).length || totalPoints ? h('div', { class: 'points-pill', title: 'Quiz points (best quiz per chapter) + practice points + simulator missions' }, `⭐ ${totalPoints} points`) : null)),
     c.description ? h('section', { class: 'card' }, h('p', { class: 'pre', style: { margin: 0 } }, c.description)) : null,
@@ -73,5 +78,5 @@ export default async function course(root, { params, session }) {
         pyqRow(ch),
         ch.pages.length ? h('div', { class: 'module-export' }, exportMenu(() => chapterSpec(ch, i), { label: 'Export chapter' })) : null);
       return box;
-    })) : h('div', { class: 'card empty-state' }, h('div', { class: 'empty-emoji' }, '📭'), h('p', { class: 'muted' }, 'This course has no chapters yet.')));
+    }), bookRow()) : h('div', { class: 'card empty-state' }, h('div', { class: 'empty-emoji' }, '📭'), h('p', { class: 'muted' }, 'This course has no chapters yet.')));
 }

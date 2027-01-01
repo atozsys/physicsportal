@@ -5,6 +5,7 @@ import {
   levelLabel, levelOptions, DIFFICULTY, badge, debounce, add } from '../../ui.js';
 import { renderQuestion, snippet, noShuffleReason } from '../../render.js';
 import { flagDialog, countsFor } from '../../flags.js';
+import { KIND_LABEL, oldBadge } from '../../kinds.js';
 
 const PAGE = 25;
 
@@ -19,11 +20,16 @@ export async function loadLookups() {
 const NO_SQL = /bulk_update_questions|question_tags|Could not find the function|schema cache/i;
 const sqlHint = (e) => (NO_SQL.test(e.message) ? new Error('Run SQL 0021 (supabase/migrations/0021_insights.sql) in Supabase to switch this on.') : e);
 
+// Is questions.off_syllabus there (SQL 0030)?
+let marksReady = null;
+export const hasSyllabusMarks = () => (marksReady ??= sb.from('questions').select('off_syllabus').limit(1).then(({ error }) => !error, () => false));
+
 // Shared filter bar + paged list. Used here and in the test builder.
 // opts: {onPick(question) -> adds to a test, pickedIds:Set, admin,
 //        bulk: true -> tick boxes and bulk actions (admin question bank)}
 export function questionBrowser(look, opts = {}) {
-  const f = { text: '', paper: '', chapter: '', type: '', difficulty: '', level: '', active: 'true', tag: '' };
+  const f = { text: '', paper: '', chapter: '', type: '', difficulty: '', level: '', active: 'true', tag: '', syl: opts.onPick ? 'now' : '' };   // a test starts with the current syllabus
+  let marks = false;
   let page = 0;
   let lastCount = 0;
   let pageIds = [];
@@ -43,6 +49,8 @@ export function questionBrowser(look, opts = {}) {
       const codes = look.chapters.filter((c) => (c.levels || []).includes(f.level)).map((c) => `"${c.code}"`);
       qry = codes.length ? qry.or(`level.eq.${f.level},chapter_code.in.(${codes.join(',')})`) : qry.eq('level', f.level);
     }
+    if (marks && f.syl === 'now' && !f.paper) qry = qry.is('off_syllabus', null);   // a whole paper keeps all its questions
+    if (marks && f.syl === 'old') qry = qry.not('off_syllabus', 'is', null);
     if (f.active) qry = qry.eq('is_active', f.active === 'true');
     if (f.text) {
       const t = `%${f.text.replace(/[%,()]/g, ' ')}%`;
@@ -55,8 +63,9 @@ export function questionBrowser(look, opts = {}) {
 
   async function run() {
     clear(listBox).append(h('div', { class: 'loading' }, 'Loading…'));
+    marks = await hasSyllabusMarks();
     const qry = applyFilters(sb.from('questions')
-      .select('id, source_ref, type, stem, options, answer, marks, chapter_code, difficulty, level, images, is_active, question_number, mark_scheme, explanation, shuffle_choices, dup_key, tags, paper:papers(code)', { count: 'exact' })
+      .select(`id, source_ref, type, stem, options, answer, marks, chapter_code, difficulty, level, images, is_active, question_number, mark_scheme, explanation, shuffle_choices, dup_key, tags, ${marks ? 'off_syllabus, ' : ''}paper:papers(code)`, { count: 'exact' })
       .order('created_at', { ascending: false }).order('source_ref').order('question_number'));
     const { data, error, count } = await qry.range(page * PAGE, page * PAGE + PAGE - 1);
     if (error) { errorToast(error); return; }
@@ -108,13 +117,14 @@ export function questionBrowser(look, opts = {}) {
       tick,
       h('div', { class: 'q-row-main', onclick: () => opts.onOpen ? opts.onOpen(row, run) : null },
         h('div', { class: 'q-row-meta' },
-          badge(row.type === 'mcq' ? 'MCQ' : 'Structured', row.type === 'mcq' ? 'info' : 'warn'),
+          badge(KIND_LABEL[row.type], row.type === 'mcq' ? 'info' : 'warn'),
           row.chapter_code ? badge(row.chapter_code) : null,
           row.difficulty ? badge(DIFFICULTY[row.difficulty]) : null,
           row.level ? badge(levelLabel(row.level)) : null,
           h('span', { class: 'muted small' }, row.source_ref || row.paper?.code || ''),
           h('span', { class: 'muted small' }, `${row.marks} mk`),
           row.images?.length ? h('span', { class: 'muted small' }, '🖼') : null,
+          row.off_syllabus ? h('span', { class: 'badge warn' }, `Out of syllabus: ${row.off_syllabus}`) : null,
           row.is_active ? null : badge('Hidden', 'bad'),
           (row.tags || []).map((t) => h('button', { type: 'button', class: 'tag-chip', title: `Show only “${t}”`,
             onclick: (e) => { e.stopPropagation(); tagInput.value = t; f.tag = t; page = 0; run(); } }, `#${t}`))),
@@ -159,7 +169,8 @@ export function questionBrowser(look, opts = {}) {
         h('button', { type: 'button', class: 'btn ghost small', onclick: () => bulk({ is_active: false }, 'Hidden') }, 'Hide'),
         h('button', { type: 'button', class: 'btn ghost small', onclick: () => bulk({ is_active: true }, 'Shown') }, 'Show'),
         select([{ value: '', label: 'More changes…' }, { value: 'chapter', label: 'Set chapter' }, { value: 'difficulty', label: 'Set difficulty' },
-          { value: 'level', label: 'Set level' }, { value: 'add_tag', label: 'Add a tag' }, { value: 'remove_tag', label: 'Remove a tag' }], '',
+          { value: 'level', label: 'Set level' }, { value: 'add_tag', label: 'Add a tag' }, { value: 'remove_tag', label: 'Remove a tag' },
+          { value: 'off', label: 'Mark out of syllabus' }, { value: 'on', label: 'Mark back in the syllabus' }], '',
         { class: 'small-select', onchange: (e) => { const v = e.target.value; e.target.value = ''; if (v) bulkDialog(v); } }),
       ] : null);
   }
@@ -190,7 +201,12 @@ export function questionBrowser(look, opts = {}) {
 
   function bulkDialog(kind) {
     let input; let title; let make;
-    if (kind === 'chapter') {
+    if (kind === 'on') { bulk({ off_syllabus: null }, 'Back in the syllabus'); return; }
+    if (kind === 'off') {
+      title = 'Mark out of syllabus';
+      input = h('input', { placeholder: 'e.g. Logic gates', required: true, maxlength: 80 });
+      make = () => [{ off_syllabus: input.value.trim() }, 'Marked out of syllabus'];
+    } else if (kind === 'chapter') {
       title = 'Set chapter';
       input = select([{ value: '', label: '— no chapter —' }, ...look.chapters.map((c) => ({ value: c.code, label: `${c.code} ${c.name}` }))], '');
       make = () => [{ chapter_code: input.value || null }, 'Chapter set'];
@@ -218,7 +234,7 @@ export function questionBrowser(look, opts = {}) {
       if (await bulk(...m2)) m.close();
     } },
     h('p', { class: 'muted' }, `Applies to the ${chosen.size} selected question(s).`),
-    field(title, input, kind.endsWith('tag') ? 'Several tags: separate with commas.' : null),
+    field(kind === 'off' ? 'Which topic?' : title, input, kind === 'off' ? 'They stay in full papers. Practice, quizzes, games and worksheets leave them out unless someone asks for them.' : kind.endsWith('tag') ? 'Several tags: separate with commas.' : null),
     h('div', { class: 'actions' }, h('button', { class: 'btn', type: 'submit' }, 'Apply')));
     const m = modal(title, form);
     input.focus();
@@ -229,9 +245,10 @@ export function questionBrowser(look, opts = {}) {
     h('input', { type: 'search', placeholder: 'Search text or paper ref', oninput: debounce((e) => { f.text = e.target.value.trim(); page = 0; run(); }, 350) }),
     select([{ value: '', label: 'All papers' }, ...look.papers.map((p) => ({ value: p.id, label: p.code }))], '', { onchange: set('paper') }),
     select([{ value: '', label: 'All chapters' }, ...look.chapters.map((c) => ({ value: c.code, label: `${c.code} ${c.name}` }))], '', { onchange: set('chapter') }),
-    select([{ value: '', label: 'Any type' }, { value: 'mcq', label: 'MCQ' }, { value: 'structured', label: 'Structured' }], '', { onchange: set('type') }),
+    select([{ value: '', label: 'Any type' }, { value: 'mcq', label: 'MCQ' }, { value: 'structured', label: 'Structured' }, { value: 'practical', label: 'Practical skills' }], '', { onchange: set('type') }),
     select([{ value: '', label: 'Any difficulty' }, { value: 1, label: 'Easy' }, { value: 2, label: 'Medium' }, { value: 3, label: 'Hard' }], '', { onchange: set('difficulty') }),
     select([{ value: '', label: 'Any level' }, ...levelOptions().slice(1), { value: 'none', label: 'No level set' }], '', { onchange: set('level') }),
+    select([{ value: '', label: 'Old and current syllabus' }, { value: 'now', label: 'Current syllabus only' }, { value: 'old', label: 'Out of syllabus only' }], f.syl, { 'aria-label': 'Syllabus', onchange: set('syl') }),
     h('span', { class: 'tag-filter-wrap' }, tagInput, tagList),
     opts.admin ? select([{ value: 'true', label: 'Visible' }, { value: 'false', label: 'Hidden' }, { value: '', label: 'Visible + hidden' }], 'true', { onchange: set('active') }) : null);
 
@@ -338,7 +355,7 @@ export function questionEditor(qn, look, onSaved, presetPaper = null) {
     e.target.value = ''; drawImgs(); updatePreview();
   } });
 
-  const typeSel = select([{ value: 'mcq', label: 'Multiple choice' }, { value: 'structured', label: 'Structured (marked by teacher)' }], qn.type, { name: 'type' });
+  const typeSel = select([{ value: 'mcq', label: 'Multiple choice' }, { value: 'structured', label: 'Structured (marked by teacher)' }, { value: 'practical', label: 'Practical skills (marked by teacher)' }], qn.type, { name: 'type' });
   const form = h('form', { class: 'editor', onsubmit: save, oninput: debounce(() => updatePreview(), 300) },
     h('div', { class: 'grid-3' },
       field('Type', typeSel),
@@ -371,7 +388,7 @@ export function questionEditor(qn, look, onSaved, presetPaper = null) {
       isNew ? h('span') : h('button', { class: 'btn ghost danger-text', type: 'button', onclick: del }, 'Delete'),
       h('button', { class: 'btn', type: 'submit' }, isNew ? 'Create question' : 'Save changes')));
 
-  const syncType = () => { form.classList.toggle('is-structured', typeSel.value === 'structured'); };
+  const syncType = () => { form.classList.toggle('is-structured', typeSel.value !== 'mcq'); };
   typeSel.addEventListener('change', syncType);
   syncType();
   drawImgs();
@@ -381,7 +398,7 @@ export function questionEditor(qn, look, onSaved, presetPaper = null) {
     return {
       type: d.type, paper_id: d.paper_id || null, question_number: d.question_number === '' ? null : Number(d.question_number),
       stem: d.stem, options: d.type === 'mcq' ? readOpts() : [], answer: d.type === 'mcq' ? (d.answer || '').trim().toUpperCase() || null : null,
-      mark_scheme: d.type === 'structured' ? readScheme() : [], marks: Number(d.marks || 0),
+      mark_scheme: d.type !== 'mcq' ? readScheme() : [], marks: Number(d.marks || 0),
       chapter_code: d.chapter_code || null, difficulty: d.difficulty ? Number(d.difficulty) : null, level: d.level || null,
       topic: d.topic || null, tags: d.tags.split(',').map((t) => t.trim()).filter(Boolean),
       images, explanation: d.explanation || null, is_active: d.is_active,
