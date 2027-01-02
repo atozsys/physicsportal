@@ -131,6 +131,7 @@ export function go(hash) {
 }
 
 // ---------- Shell -----------------------------------------------------
+let work = null;   // pop-up for work given by a teacher (learners only)
 function shell() {
   const role = session.profile.role;
   const link = ([href, label]) => (/\/practice$/.test(href)
@@ -151,7 +152,7 @@ function shell() {
     menuBtn, h('a', { class: 'brand', href: home() }, h('span', { class: 'logo' }, h('span', '⚛')), PORTAL_NAME), userMenu);
   const main = h('main', { class: 'main', id: 'main' });
   clear(app).append(header, role === 'student' ? notices.tickerSlot() : null, h('div', { class: 'layout' }, nav, main));
-  if (role !== 'student') flags.startStaff(role === 'admin'); else notices.startStudent(session.user.id);
+  if (role !== 'student') flags.startStaff(role === 'admin'); else { notices.startStudent(session.user.id); import('./views/student/assigned.js').then((m) => { work = m; if (session?.user && session.profile.role === 'student') m.start(session.user.id); }).catch((e) => console.warn(e)); }
   nav.addEventListener('click', (e) => { if (e.target.tagName === 'A') nav.classList.remove('open'); });
 }
 
@@ -264,7 +265,7 @@ async function loadProfile(user) {
 async function onSession(s) {
   if (!s?.user) {
     session.user = null; session.profile = null;
-    notices.stop(); flags.stopStaff();
+    notices.stop(); flags.stopStaff(); work?.stop();
     theme.setUser(null);
     if (recovery.pending) {
       // Reset link that expired or was already used.
@@ -278,7 +279,7 @@ async function onSession(s) {
   }
   if (recovery.pending) {
     // Arrived from a "reset your password" email: new password first.
-    notices.stop(); flags.stopStaff();
+    notices.stop(); flags.stopStaff(); work?.stop();
     session.user = null; session.profile = null;
     renderNewPassword(app, {
       email: s.user.email,
@@ -306,7 +307,7 @@ async function onSession(s) {
 }
 
 export async function logout() {
-  notices.stop(); flags.stopStaff();
+  notices.stop(); flags.stopStaff(); work?.stop();
   await sb.auth.signOut();
   session.user = null; session.profile = null;
   theme.setUser(null);
