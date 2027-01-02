@@ -75,7 +75,7 @@ export default async function tests(root, { session }) {
     const href = r.draft ? '#/worksheet' : `#/worksheet?open=${encodeURIComponent(r.p.id)}`;
     return face(r, href, [plural(r.n, 'question'), plural(r.marks, 'mark'), fmtDate(r.at, false)],
       h('span', { class: 'badge' }, 'In this browser'), h('span', { class: 'grow' }),
-      r.draft ? null : h('button', { type: 'button', class: 'btn ghost small danger-text', onclick: async () => { if (await confirmBox(`Delete “${r.title}”?`, { okText: 'Delete', danger: true })) { try { mine.remove(r.p.id); draw(); } catch (e) { errorToast(e); } } } }, 'Delete'),
+      h('button', { type: 'button', class: 'btn ghost small danger-text', onclick: async () => { if (await confirmBox(`Delete “${r.title}”?`, { okText: 'Delete', danger: true })) { try { if (r.draft) mine.dropDraft(); else mine.remove(r.p.id); draw(); } catch (e) { errorToast(e); } } } }, 'Delete'),
       h('a', { class: 'btn small', href }, r.draft ? 'Continue' : 'Open'));
   }
 
