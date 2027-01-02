@@ -163,7 +163,7 @@ export async function paperDocx(paper, { key = false } = {}) {
 
   async function block(b, num, last) {
     const lv = b.lv || 0; const left = IN[lv]; const n = num ? run(num, { b: fmt.num === '1b' }) : '';
-    if (b.t === 'fig') return (num ? para(n, { keep: true }) : '') + para(await pic(b.img, col - left), { left, align: 'center', before: 60, after: 60, keep: !last });
+    if (b.t === 'fig') return (num ? para(n, { keep: true }) : '') + para(await (b.real ? pic(b.img, col, 660) : pic(b.img, col - left)), { left: b.real ? 0 : left, align: 'center', before: 60, after: 60, keep: !last });
     if (b.t === 'tbl') return (num ? para(n, { keep: true }) : '') + dataTable(b.rows, col - left, left);
     if (b.t === 'space') return para('', { exact: mm(b.mm) });
     if (b.t === 'lines') {
@@ -182,7 +182,7 @@ export async function paperDocx(paper, { key = false } = {}) {
     const num = numText(fmt, n); const mcq = q.type === 'mcq'; let out = '';
     const bs = mcq ? parts(q.stem, q.images, { leftovers: true }).map((b) => ({ ...b, lv: 0 })) : writtenParts(q, fmt);
     if (!bs.length) bs.push({ t: 'p', s: '', lv: 0, labels: [] });
-    for (const [i, b] of bs.entries()) out += await block(b, i ? '' : num, i === bs.length - 1 && (!mcq || letterOnly(q)));
+    for (const [i, b] of bs.entries()) out += await block(q.type === 'practical' ? { ...b, real: true } : b, i ? '' : num, i === bs.length - 1 && (!mcq || letterOnly(q)));
     if (mcq && !letterOnly(q)) {
       const cols = optColumns(q, fmt); const w = col - IN[0]; const cells = [];
       for (const o of q.options) {

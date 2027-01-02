@@ -67,7 +67,7 @@ function questionNodes(q, n, p) {
   out[0].prepend(h('span', { class: cls('pm-n', fmt.num === '1b' && 'bold') }, numText(fmt, n)));
   if (fmt.source && q.paper) out[out.length - 1].append(h('div', { class: 'pm-src' }, `${q.paper}${q.question_number ? ` Q${q.question_number}` : ''}`));
   out[out.length - 1].classList.add('end');
-  out.forEach((x) => { x.classList.add('q'); });
+  out.forEach((x) => { x.classList.add('q'); if (q.type === 'practical') x.classList.add('real'); });
   return out;
 }
 
@@ -162,7 +162,8 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
       page = h('section', { class: cls('pm-page', fmt.border && 'framed'), style: { width: `${W}mm`, height: `${H}mm`, padding: `${fmt.mt}mm ${fmt.mr}mm ${fmt.mb}mm ${fmt.ml}mm` } },
         fmt.watermark ? h('div', { class: 'pm-wm' }, fmt.watermark) : null, h('div', { class: 'pm-run top' }), h('div', { class: 'pm-wide' }),
         h('div', { class: cls('pm-cols', fmt.cols === 2 && 'two', fmt.colLine && 'rule') }, Array.from({ length: fmt.cols }, () => h('div', { class: 'pm-col' }))), h('div', { class: 'pm-run bot' }));
-      const run = (sel, vals, line) => { const el = page.querySelector(sel); const has = vals.some((x) => x.trim()); el.hidden = !has; if (has) { el.classList.toggle('line', line); el.append(...vals.map(() => h('span', ' '))); } };
+      const run = (sel, vals, line) => { const el = page.querySelector(sel); const has = vals.some((x) => x.trim()); el.hidden = !has; if (has) { el.classList.toggle('line', line); el.append(...vals.map(() => h('span', '\u00a0')));   // not empty: its height counts when the page is filled
+        } };
       run('.pm-run.top', fmt.hdr, fmt.hdrLine); run('.pm-run.bot', fmt.ftr, fmt.ftrLine);
       if (!pages.length && !fmt.hdrFirst) page.querySelector('.pm-run.top').hidden = true;
       pages.push(page); root.append(page); colNo = 0; col = page.querySelectorAll('.pm-col')[0];
