@@ -12,7 +12,7 @@ import { h, add, clear, errorToast, toast, select, modal, confirmBox, debounce, 
 import { LEVELS } from '../config.js';
 import { renderQuestion, snippet, inlineHtml } from '../render.js';
 import { fileName } from '../course/export.js';
-import { FONTS, SIZES, FIELDS, PRESETS, newPaper, fixPaper, store, fromBank, questions, total, hasAnswers, versioned, mark } from '../paper/model.js';
+import { FONTS, SIZES, FIELDS, PRESETS, PAPERS, about, newPaper, fixPaper, store, fromBank, questions, total, hasAnswers, versioned, mark } from '../paper/model.js';
 import { buildPages, printPages, richHtml, pageMm } from '../paper/pages.js';
 import { withOld, oldArg, oldTick, oldCount, hasPractical, KIND_LABEL, oldBadge } from '../kinds.js';
 
@@ -44,7 +44,7 @@ export default async function paperMaker(root, { session, query }) {
   const guest = !session?.user;
   const staff = !guest && session.profile.role !== 'student';
   const db = store(guest ? 'guest' : session.user.id);
-  const f = { kind: 'mix', levels: [], chapters: [], years: [], diff: '', search: '', count: 10, order: 'random' };
+  const f = { kind: 'mix', levels: [], papers: [], chapters: [], years: [], diff: '', search: '', count: 10, order: 'random' };
   let cat; let old = false; let hits = null; let tab = query?.get('tab') === 'save' ? 'save' : 'find'; let part = 'paper'; let left = null;
 
   async function loadCat() {
@@ -59,7 +59,30 @@ export default async function paperMaker(root, { session, query }) {
       h('p', { class: 'muted' }, missingFn(e) ? 'It switches on once the site owner runs the latest database update (SQL 0024).' : e.message)));
     return;
   }
+  // Papers to choose from: those of this kind and level that hold questions.
+  let inBank = null;   // codes such as 0625/5; null = not known (yet)
+  const papersFor = () => PAPERS.filter((x) => (f.kind === 'mix' || x.kind === f.kind) && (x.kind !== 'practical' || hasPractical(cat)) && (!inBank || inBank.has(x.code))
+    && (!f.levels.length || f.levels.some((l) => (/^igcse/.test(l) ? x.code.startsWith('0625') : x.code.startsWith('9702') && (l !== 'as' || /[123]$/.test(x.code)) && (l !== 'a2' || /[45]$/.test(x.code))))));
+  rpc(staff ? 'worksheet_catalog' : guest ? 'guest_catalog' : 'practice_catalog', { p_levels: [] }).then((c) => {
+    if (!c?.papers?.length) return; inBank = new Set(c.papers.map((x) => String(x.code).slice(0, 6))); if (tab === 'find') drawSide();
+  }).catch(() => { /* all papers stay in the list */ });
+  // The bank is asked for one paper at a time (its code is found like a word).
   async function fetchQs(o = {}) {
+    const papers = f.papers.filter((c) => papersFor().some((x) => x.code === c));
+    if (old || !papers.length || o.args) return fetchSome(o);
+    const word = f.search.trim(); const want = o.limit || f.count; const rows = [];
+    if (word) {   // a word and a paper: look for the word, keep the chosen papers
+      const all = await fetchSome({ ...o, limit: cat.per_call || 60 });
+      return all.filter((q) => papers.some((c) => String(q.paper || '').startsWith(c))).slice(0, want);
+    }
+    for (const [i, c] of papers.entries()) {
+      const n = Math.ceil((want - rows.length) / (papers.length - i)); if (n <= 0) break;
+      rows.push(...await fetchSome({ ...o, limit: n, exclude: [...(o.exclude || []), ...rows.map((q) => q.id)], args: { p_search: c } }));
+    }
+    if (f.order === 'random') for (let i = rows.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [rows[i], rows[j]] = [rows[j], rows[i]]; }
+    return rows;
+  }
+  async function fetchSome(o = {}) {
     const a = { p_kind: f.kind, ...oldArg(cat), p_levels: f.levels, p_chapters: f.chapters, p_years: f.years, p_difficulty: f.diff ? Number(f.diff) : null, p_order: f.order,
       p_seed: `${Date.now()}:${Math.random()}`, p_limit: o.limit || f.count, p_exclude: questions(paper).map((q) => q.id).filter((i) => /^[0-9a-f-]{36}$/.test(i)).concat(o.exclude || []) };
     const rows = old ? await rpc('worksheet_questions', { ...a, p_papers: [], ...o.args }) : await rpc('paper_questions', { ...a, p_search: f.search.trim() || null, ...o.args });
@@ -127,7 +150,7 @@ export default async function paperMaker(root, { session, query }) {
   async function swap(i) {
     const q = paper.items[i].q;
     try {
-      const [n] = await fetchQs({ limit: 1, args: { p_kind: q.type === 'structured' ? 'written' : q.type, p_chapters: q.chapter_code ? [q.chapter_code] : f.chapters, p_order: 'random', p_years: [], p_difficulty: null, ...(old ? {} : { p_search: null }) } });
+      const [n] = await fetchQs({ limit: 1, args: { p_kind: q.type === 'structured' ? 'written' : q.type, p_chapters: q.chapter_code ? [q.chapter_code] : f.chapters, p_order: 'random', p_years: [], p_difficulty: null, ...(old ? {} : { p_search: /^(0625|9702)\/\d/.test(q.paper || '') ? q.paper.slice(0, 6) : null }) } });
       if (!n) { toast('No other question on this topic.', 'warn'); return; }
       paper.items[i] = { k: 'q', q: n }; changed({ now: true });
     } catch (e) { errorToast(e); }
@@ -206,10 +229,14 @@ export default async function paperMaker(root, { session, query }) {
           : h('button', { type: 'button', class: 'btn small', onclick: () => { paper.items.push({ k: 'q', q }); drawHits(); changed({ now: true }); } }, '+ Add'),
         h('button', { type: 'button', class: 'btn ghost small', onclick: () => modal('Question', h('div', renderQuestion({ ...q, stem: q.stem.replace(/\n?\{\{(lines|space):\d+\}\}/g, '') }, { showKey: true })), { wide: true }) }, 'Look')))));
     };
+    const paperRow = () => { const list = papersFor(); if (!list.length) return null; const pick = (c) => () => { f.papers = c ? flip(f.papers, c) : []; drawSide(); }; const on = (c) => f.papers.includes(c); const any = !list.some((x) => on(x.code));
+      return h('div', { class: 'ws-row' }, h('span', { class: 'px-label' }, 'Papers '), h('div', { class: 'px-chips' }, chip('Any paper', any, pick(null))),
+        [['0625', 'IGCSE'], ['9702', 'AS & A Level']].map(([s, l]) => { const c = list.filter((x) => x.code.startsWith(s)); return c.length ? h('div', h('div', { class: 'px-block-name' }, l), h('div', { class: 'px-chips' }, c.map((x) => chip(`${x.label}: ${x.note}`, on(x.code), pick(x.code), x.code)))) : null; })); };
     setTimeout(drawHits);
     return [h('h3', 'From the question bank'),
       h('div', { class: 'px-seg small' }, [['mix', 'All'], ['mcq', 'MCQ'], ['written', 'Theory'], ...(hasPractical(cat) ? [['practical', 'Practical']] : [])].map(([k, l]) => h('button', { type: 'button', class: f.kind === k ? 'on' : '', onclick: () => { f.kind = k; drawSide(); } }, l))),
       h('div', { class: 'ws-row' }, h('div', { class: 'px-chips' }, chip('All levels', !f.levels.length, () => setLevel([])), LEVELS.map((l) => chip(l.label, f.levels.includes(l.value), () => setLevel(flip(f.levels, l.value)))))),
+      old ? null : paperRow(),
       h('div', { class: 'ws-row' }, h('span', { class: 'px-label' }, 'Topics '), cnt), topics, oldTick(oldCount(cat, f.kind), () => { withOld(cat); drawSide(); }),
       old ? null : field('Word in the question', h('input', { type: 'search', value: f.search, maxlength: 80, placeholder: 'e.g. transformer', oninput: (e) => { f.search = e.target.value; }, onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); go(false); } } })),
       h('div', { class: 'pm-4' },
@@ -268,8 +295,9 @@ export default async function paperMaker(root, { session, query }) {
       field('Instructions (one on each line)', txt(info, 'instr', { rows: 5 })),
       h('h3', 'Students fill in'), h('div', { class: 'px-chips' }, Object.entries(FIELDS).map(([k, l]) => chip(l, fmt.fields.includes(k), () => { fmt.fields = Object.keys(FIELDS).filter((z) => (z === k ? !fmt.fields.includes(k) : fmt.fields.includes(z))); changed({ now: true }); drawSide(); }))),
       h('h3', 'Header on every page'), three('hdr'), h('div', { class: 'pm-checks' }, chk(fmt, 'hdrLine', 'Line under the header'), chk(fmt, 'hdrFirst', 'Also on the first page')),
-      h('h3', 'Footer on every page'), three('ftr'), h('div', { class: 'pm-checks' }, chk(fmt, 'ftrLine', 'Line above the footer')),
-      h('p', { class: 'pm-tokens' }, 'You can use: {page} {pages} {title} {school} {subject} {class} {date} {teacher} {version} {turn} ({turn} prints “[Turn over”).')];
+      h('h3', 'Footer on every page'), three('ftr'), h('div', { class: 'pm-checks' }, chk(fmt, 'ftrAbout', 'Class and topics on the left'), chk(fmt, 'ftrDate', 'Date of printing on the right (dd/mm/yyyy)'), chk(fmt, 'ftrLine', 'Line above the footer')),
+      fmt.ftrAbout ? h('p', { class: 'muted small' }, `Now: “${about(paper) || paper.info.subject}”. With more than three topics only the class is printed.`) : null,
+      h('p', { class: 'pm-tokens' }, 'You can use: {page} {pages} {title} {school} {subject} {class} {about} {date} {printed} {teacher} {version} {turn} ({turn} prints “[Turn over”).')];
   }
   function formatTab() {
     const { fmt } = paper;
@@ -281,7 +309,7 @@ export default async function paperMaker(root, { session, query }) {
     h('h3', 'Text'), h('div', { class: 'pm-2' }, field('Font', sel(fmt, 'font', Object.entries(FONTS).map(([k, v]) => [k, v.label]))), field('Size (pt)', num(fmt, 'pt', 7, 20, 0.5)), field('Line spacing', num(fmt, 'line', 1, 2.5, 0.05)), field('Gap between questions (mm)', num(fmt, 'gap', 0, 40))),
     h('h3', 'Questions'), h('div', { class: 'pm-2' }, field('Numbers', sel(fmt, 'num', [['1', '1.'], ['1b', '1 (bold)'], ['Q', 'Q1'], ['Q.', 'Q1.'], [')', '1)']])), field('Choices', sel(fmt, 'opt', [['A', 'A'], ['A.', 'A.'], ['(a)', '(a)'], ['a)', 'a)']])), field('Choices in a row', sel(fmt, 'optCols', [['auto', 'Automatic'], ['1', '1'], ['2', '2'], ['4', '4']])), field('Marks', sel(fmt, 'marks', [['[]', '[3]'], ['()', '(3)'], ['word', '3 marks'], ['none', 'Hidden']]))),
     h('div', { class: 'pm-checks' }, chk(fmt, 'mcqMarks', 'Show marks on multiple choice too'), chk(fmt, 'total', 'Show totals (paper and long questions)'), chk(fmt, 'keep', 'Keep each question on one page'), chk(fmt, 'source', 'Show question codes (e.g. 0625/42/M/J/25 Q3)')),
-    h('h3', 'Space for answers'), h('div', { class: 'pm-3' }, field('Style', sel(fmt, 'lines', [['ruled', 'Lines'], ['dotted', 'Dotted lines'], ['blank', 'Empty space'], ['box', 'Box'], ['none', 'None']])), field('Line gap (mm)', num(fmt, 'lineMm', 5, 20, 0.5)), field('How much', sel(fmt, 'linesPer', [[0.5, 'Half'], [1, 'Normal'], [1.5, '1.5 ×'], [2, 'Double']]))),
+    h('h3', 'Space for answers'), field('Layout', sel(fmt, 'space', [['exam', 'Exam style: space for working, answer on the right'], ['lines', 'Lines under every part']])), h('div', { class: 'pm-3' }, field('Style', sel(fmt, 'lines', [['ruled', 'Lines'], ['dotted', 'Dotted lines'], ['blank', 'Empty space'], ['box', 'Box'], ['none', 'None']])), field('Line gap (mm)', num(fmt, 'lineMm', 5, 20, 0.5)), field('How much', sel(fmt, 'linesPer', [[0.5, 'Half'], [1, 'Normal'], [1.5, '1.5 ×'], [2, 'Double']]))),
     h('h3', 'Answers'), h('div', { class: 'pm-checks' }, chk(fmt, 'bubble', 'Add an answer sheet with circles (multiple choice)'), chk(fmt, 'key', 'Print the answers after the paper'), chk(fmt, 'keyScheme', 'Mark schemes in the answers'), chk(fmt, 'keyWhy', 'Explanations in the answers'))];
   }
   function saveTab() {

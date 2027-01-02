@@ -11,7 +11,7 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - `js/report.js`: test result reports and PDF export
 - `js/parts.js`: written questions part by part: answers, marks and notes for (a), (b)(i)...; tests done on paper have only a total (SQL 0025)
 - `js/course/*.js`: course pages, editor, Canvas import/export, diagrams (`diagrams.js` is large, so search it with grep instead of reading it whole)
-- `js/paper/*.js`: question paper maker engine (`model.js` data and formats, `pages.js` print pages, `word.js` .docx files); the editor is `js/views/paper.js`; `online.js` turns a paper into an online test and back (staff)
+- `js/paper/*.js`: question paper maker engine (`model.js` data and formats, `pages.js` print pages, `word.js` .docx files); the editor is `js/views/paper.js`; `space.js` room for answers in exam style (working space, answer on the right, lines only for words); `online.js` turns a paper into an online test and back (staff)
 - `js/views/staff/tests.js`: "Tests & papers", one list of online tests (database) and papers to print (browser); `js/views/staff/papers.js`: past papers, first a class choice (`?class=igcse` or `alevel`), then by year
 - `js/course/tidy.js` + `js/views/staff/course-tidy.js`: admin clean-up of course pages (discussion lines, classroom videos, Canvas links) with undo; the Canvas import uses the same line rules
 - Class games (`js/views/games.js` = set-up page for staff, learners and visitors at `#/games`): `js/games/rules.js` (games, rule types such as pass, buzzer, knockout; scores), `scene.js` (canvas animations in a strip under the question; they never make the game wait; `preview()` = live tiles), `strip.js` (tiles on Simulators and Practice), `sound.js` (made by the browser), `host.js` (big screen), `player.js` (phones, public address `#/play/CODE`), `net.js` (Supabase live channel; nothing is stored), `css/games.css` (loaded only there). Visitors get questions from `guest_questions` and answers one at a time from `guest_check`
@@ -22,7 +22,7 @@ Static website (GitHub Pages) + Supabase backend. Plain HTML/CSS/JS modules, no 
 - `js/views/learn/resources.js` + `content/book/*.txt` + `css/book.css`: "Student Resources", a printable cheat sheet at the end of each course (one line = one entry: F formula, D definition, L law, I important point, C confusion; `G key` = a diagram from `js/views/learn/book-figs.js` for the line above)
 - `js/present.js`: full-screen slides for course pages and papers
 - `js/views/staff/*.js`: admin and teacher pages
-- `js/views/student/*.js`: student pages
+- `js/views/student/*.js`: student pages (`assigned.js` = pop-up for work given by a teacher)
 - `js/views/learn/*.js`: course learning pages and quizzes
 - `js/views/*.js`: shared public pages (home, dashboard, practice, guest-practice, paper, sims, login, signup)
 - Accounts: one "learner" (role `student`) with everything open; only the admin fills Nikhil's Physics classes, Sec 3 to Sec 6 (`js/views/staff/physics-class.js`, SQL 0024, 0030; code word `bw` in the database). Everyone else is "General" and needs no class

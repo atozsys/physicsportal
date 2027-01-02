@@ -7,7 +7,7 @@
 .pm-cols.two { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9mm; position: relative; }
 .pm-cols.two.rule::before { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: .2mm solid #999; }
 .pm-col { min-height: 0; overflow: hidden; position: relative; }
-.pm-run { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4mm; font-size: .82em; }
+.pm-run { display: grid; grid-template-columns: 1fr auto 1fr; gap: 4mm; font-size: .82em; line-height: 1.25; }
 .pm-run[hidden] { display: none; }
 .pm-run span:nth-child(3) { text-align: right; }
 .pm-run.top { padding-bottom: 1.5mm; margin-bottom: 3mm; } .pm-run.top.line { border-bottom: .25mm solid #000; }
@@ -42,8 +42,14 @@
 .pm-line { border-bottom: .22mm solid #555; } .pm-line.dotted { border-bottom: .3mm dotted #333; } .pm-line.blank { border-bottom: 0; }
 .pm-b.q.pm-line { padding: 0; margin-left: 2.2em; } .pm-b.q.pm-line.lv1 { margin-left: 4.2em; } .pm-b.q.pm-line.lv2 { margin-left: 6.2em; }
 .pm-b.q.pm-box { margin: 1mm 0 1mm 2.2em; border: .25mm solid #444; } .pm-b.q.pm-box.lv1 { margin-left: 4.2em; } .pm-b.q.pm-box.lv2 { margin-left: 6.2em; }
-.pm-line + .pm-p, .pm-box + .pm-p { padding-top: 2.2mm; }
-.pm-line .pm-src { position: absolute; right: 0; top: 100%; }
+.pm-line + .pm-p, .pm-box + .pm-p, .pm-ans + .pm-p, .pm-fill + .pm-p { padding-top: 2.2mm; }
+/* Exam style answers: on the right, or a label with dots to the edge. */
+.pm-ans { text-align: right; padding-top: 1mm; padding-bottom: .5mm; } .pm-end { padding-left: 2mm; white-space: nowrap; }
+.pm-line .pm-end, .pm-box .pm-end { position: absolute; right: 0; bottom: -.38em; line-height: 1.1; background: #fff; } .pm-box .pm-end { bottom: 1mm; right: 1.5mm; }
+.pm-fill { display: flex; align-items: flex-end; min-height: 8mm; } .pm-fill i { flex: 1; min-width: 20mm; margin: 0 0 .22em 1.5mm; border-bottom: .3mm dotted #333; }
+.pm-line .pm-src { position: absolute; right: 0; top: calc(100% + 1.6mm); } .pm-line + .pm-tot, .pm-fill + .pm-tot { padding-top: 1.8mm; }
+/* A label alone, such as (e) above a figure, still takes its line. */
+.pm-p:has(> .pm-lab) { min-height: 1.4em; }
 .pm-fig { text-align: center; padding: 1mm 0; } .pm-fig img { max-width: 100%; max-height: 95mm; object-fit: contain; }
 /* Practical papers: real size, students measure on the figures with a ruler. */
 .pm-b.real .pm-fig img { max-height: 235mm; } .pm-b.real:has(> .pm-fig) { padding-left: 0; }

@@ -11,6 +11,7 @@
 //   {{figure}}     the next picture      {{tbl:...}}  a table
 //   {{lines:4}}    four answer lines     {{space:40}} 40 mm of empty space
 import { tokens, shuffledView } from '../render.js';
+import { examParts } from './space.js';
 
 export const FONTS = {
   times: { label: 'Times New Roman', css: '"Times New Roman", "Liberation Serif", Tinos, serif', word: 'Times New Roman' },
@@ -29,8 +30,10 @@ const baseFmt = {
   school: '', tagline: '', logo: '', logoMm: 20,
   fields: ['name', 'class', 'date'], showMeta: true,
   hdr: ['', '', ''], ftr: ['', 'Page {page} of {pages}', ''], hdrLine: false, ftrLine: true, hdrFirst: true,
+  ftrAbout: true, ftrDate: false,   // class and topics on the left, date of printing on the right
   num: '1', opt: 'A', optCols: 'auto', marks: '[]', mcqMarks: false, total: true,
-  lines: 'ruled', lineMm: 8, linesPer: 1, keep: true, source: false,
+  space: 'exam',                // exam: room for working, answer on the right | lines: lines under every part
+  lines: 'dotted', lineMm: 8, linesPer: 1, keep: true, source: false,
   key: false, keyScheme: true, keyWhy: false, bubble: false,
 };
 
@@ -183,6 +186,7 @@ export function parts(text, images = [], { leftovers = false } = {}) {
 export function writtenParts(q, fmt) {
   const ps = parts(q.stem, q.images, { leftovers: true });
   if (fmt.lines === 'none') return ps.filter((p) => p.t !== 'lines' && p.t !== 'space');
+  if (fmt.space === 'exam') return examParts(ps, Number(q.marks) || 2, fmt.linesPer, fmt.lineMm);
   const scale = (n) => Math.max(1, Math.round(n * fmt.linesPer));
   if (ps.some((p) => p.t === 'lines' || p.t === 'space')) return ps.map((p) => (p.t === 'lines' ? { ...p, n: scale(p.n) } : p));
   const out = [];
@@ -241,9 +245,43 @@ export function versioned(p) {
   }) };
 }
 
+// The papers of each course, to choose from. kind: as in js/kinds.js
+export const PAPERS = [
+  { code: '0625/1', label: 'Paper 1', note: 'Core multiple choice', kind: 'mcq' }, { code: '0625/2', label: 'Paper 2', note: 'Extended multiple choice', kind: 'mcq' },
+  { code: '0625/3', label: 'Paper 3', note: 'Core theory', kind: 'written' }, { code: '0625/4', label: 'Paper 4', note: 'Extended theory', kind: 'written' },
+  { code: '0625/5', label: 'Paper 5', note: 'Practical test', kind: 'practical' }, { code: '0625/6', label: 'Paper 6', note: 'Alternative to practical', kind: 'practical' },
+  { code: '9702/1', label: 'Paper 1', note: 'AS multiple choice', kind: 'mcq' }, { code: '9702/2', label: 'Paper 2', note: 'AS structured questions', kind: 'written' },
+  { code: '9702/3', label: 'Paper 3', note: 'AS practical skills', kind: 'practical' }, { code: '9702/4', label: 'Paper 4', note: 'A Level structured questions', kind: 'written' },
+  { code: '9702/5', label: 'Paper 5', note: 'A Level planning, analysis and evaluation', kind: 'practical' },
+];
+
+// What the paper is about, for the footer: "IGCSE Physics · Light, Sound". With
+// many topics only the class is given.
+const COURSE = { '0625': 'IGCSE', 9702: 'A Level' };
+export function about(p) {
+  const qs = questions(p); const uniq = (a) => [...new Set(a.filter(Boolean))];
+  const course = uniq(qs.map((q) => COURSE[String(q.paper || '').slice(0, 4)] || (/^(P|IP)\d/.test(q.chapter_code || '') ? 'IGCSE' : /^(A|AP)\d/.test(q.chapter_code || '') ? 'A Level' : ''))).sort().reverse();
+  const nums = uniq(qs.filter((q) => q.chapter_code === 'IP1').map((q) => String(q.paper || '')[5])).sort();
+  const topics = uniq(qs.map((q) => (q.chapter_code === 'IP1' ? `Practical skills (Paper${nums.length > 1 ? 's' : ''} ${nums.join(' and ')})` : q.chapter_name)));
+  const list = topics.join(', '); const cls = p.info.cls.trim();
+  return [cls, [cls ? '' : course.join(' and '), p.info.subject].filter(Boolean).join(' '), topics.length <= 3 && list.length <= 90 ? list : ''].filter(Boolean).join(' · ');
+}
+export const printDate = (d = new Date()) => [d.getDate(), d.getMonth() + 1, d.getFullYear()].map((n) => String(n).padStart(2, '0')).join('/');
+// The footer as printed: the teacher's own words, then the class and topics
+// (left) and the date of printing (right) when these are ticked.
+export function footer(p) {
+  const f = [...p.fmt.ftr]; const has = (t) => p.fmt.ftr.some((x) => x.includes(t));
+  const join = (a, b) => (a.trim() && fillTokens(a, p, 1, 2).trim() ? `${a} · ${b}` : b);
+  const a = p.fmt.ftrAbout && !has('{about}') ? about(p).replace(/[{}]/g, '') : '';
+  // The title or subject of the paper need not be said twice.
+  if (a) f[0] = fillTokens(f[0], p, 1, 2).trim() && a.includes(fillTokens(f[0], p, 1, 2).trim()) ? a : join(f[0], a);
+  if (p.fmt.ftrDate && !has('{printed}')) f[2] = join(f[2], printDate());
+  return f;
+}
+
 // {page} {pages} {title}... in the running header and footer.
 export function fillTokens(text, p, page, pages) {
-  const v = { page, pages, title: p.info.title, school: p.fmt.school, subject: p.info.subject, class: p.info.cls, date: p.info.date, teacher: p.info.teacher, version: p.version,
+  const v = { page, pages, title: p.info.title, school: p.fmt.school, subject: p.info.subject, class: p.info.cls, date: p.info.date, teacher: p.info.teacher, version: p.version, about: about(p), printed: printDate(),
     turn: page < pages ? '[Turn over' : '' };
   return String(text || '').replace(/\{(\w+)\}/g, (m, k) => (k in v ? String(v[k]) : m));
 }

@@ -5,7 +5,7 @@
 import { h } from '../ui.js';
 import { imageUrl } from '../supa.js';
 import { inlineHtml } from '../render.js';
-import { FONTS, SIZES, FIELDS, parts, writtenParts, partMarks, runs, numText, optText, markText, letterOnly, versioned, fillTokens, headFacts, schemeOf, total } from './model.js';
+import { FONTS, SIZES, FIELDS, parts, writtenParts, partMarks, runs, numText, optText, markText, letterOnly, versioned, fillTokens, footer, headFacts, schemeOf, total } from './model.js';
 
 const esc = (s) => inlineHtml(s);
 const mathHtml = (r) => inlineHtml(r.display ? `\\[${r.s}\\]` : `\\(${r.s}\\)`);
@@ -20,15 +20,22 @@ function tbl(rows) {
 }
 const cls = (...a) => a.filter(Boolean).join(' ');
 
+// The dots of an answer on the right, long enough to write on.
+export function longDots(s, fmt) { const n = (s.match(/\.{6,}|…{2,}/g) || []).length; return s.replace(/\.{6,}|…{2,}/g, '.'.repeat(Math.round((fmt.cols === 2 ? 26 : 50) / (n > 1 ? 1.7 : 1)))); }
+
 // One parsed block of question text -> small DOM blocks.
 function partNodes(p, fmt) {
   const lv = p.lv ? `lv${p.lv}` : '';
   if (p.t === 'fig') return [h('div', { class: cls('pm-b', lv) }, fig(p.img))];
   if (p.t === 'tbl') return [h('div', { class: cls('pm-b', lv) }, tbl(p.rows))];
-  if (p.t === 'space') return [h('div', { class: 'pm-b', style: { height: `${p.mm}mm` } })];
+  if (p.t === 'space') return [h('div', { class: cls('pm-b', 'pm-room'), style: { height: `${p.mm}mm` } }, p.title ? h('b', p.title) : null)];
+  const mk = p.marks && markText(fmt, p.marks) ? h('span', { class: 'pm-end' }, markText(fmt, p.marks)) : null;
+  if (p.t === 'mark') return mk ? [h('div', { class: cls('pm-b', 'pm-ans', lv) }, mk)] : [];
+  if (p.t === 'ans') return [h('div', { class: cls('pm-b', 'pm-ans', lv) }, h('span', { html: richHtml(longDots(p.s, fmt)) }), mk)];
+  if (p.t === 'fill') return [h('div', { class: cls('pm-b', 'pm-fill', lv) }, (p.labels || []).map(([l, t]) => h('span', { class: `pm-lab l${l}` }, t)), h('span', { html: richHtml(p.s.replace(/(?:\.{6,}|…{2,})\s*$/, '')) }), h('i'), mk)];
   if (p.t === 'lines') {
-    if (fmt.lines === 'box') return [h('div', { class: cls('pm-b', 'pm-box', lv), style: { height: `${p.n * fmt.lineMm}mm` } })];
-    return Array.from({ length: p.n }, () => h('div', { class: cls('pm-b', 'pm-line', fmt.lines, lv), style: { height: `${fmt.lineMm}mm` } }));
+    if (fmt.lines === 'box') return [h('div', { class: cls('pm-b', 'pm-box', lv), style: { height: `${p.n * fmt.lineMm}mm` } }, mk)];
+    return Array.from({ length: p.n }, (_, i) => h('div', { class: cls('pm-b', 'pm-line', fmt.lines, lv), style: { height: `${fmt.lineMm}mm` } }, i === p.n - 1 ? mk : null));
   }
   return [h('div', { class: cls('pm-b', 'pm-p', lv) },
     p.labels.map(([l, t]) => h('span', { class: `pm-lab l${l}` }, t)),
@@ -57,7 +64,12 @@ function questionNodes(q, n, p) {
     }
     if (fmt.mcqMarks) out[out.length - 1]?.append(h('span', { class: 'pm-m own' }, markText(fmt, q.marks)));
   } else {
-    writtenParts(q, fmt).forEach((x) => out.push(...partNodes(x, fmt)));
+    // Room for working and the answer under it are one block, so a page never ends between them.
+    let room = 0;
+    writtenParts(q, fmt).forEach((x, i, all) => {
+      if (x.t === 'space' && !x.title && ['ans', 'mark'].includes(all[i + 1]?.t)) { room = x.mm; return; }
+      const ns = partNodes(x, fmt); if (room && ns[0]) ns[0].style.paddingTop = `${room}mm`; room = 0; out.push(...ns);
+    });
     const inText = partMarks(q);
     if (fmt.marks !== 'none' && (!inText || (fmt.total && inText !== undefined && parts(q.stem).filter((x) => x.marks).length > 1))) {
       out.push(h('div', { class: 'pm-b pm-tot' }, inText ? `[Total: ${q.marks}]` : markText(fmt, q.marks)));
@@ -152,7 +164,7 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
   root.style.setProperty('--pm-gap', `${fmt.gap}mm`);
   const host = h('div', { class: 'pm-measure', 'aria-hidden': 'true' }, root); document.body.append(host);
   try {
-    const gs = groups(p, part);
+    const gs = groups(p, part); const ftr = footer(p);
     // Load every picture first, so heights are right.
     const pre = h('div', { class: 'pm-col', style: { width: `${W - fmt.ml - fmt.mr}mm` } }, gs.flatMap((g) => g.nodes || [])); root.append(pre);
     await waitImages(pre); try { await document.fonts?.ready; } catch { /* ignore */ }
@@ -162,9 +174,9 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
       page = h('section', { class: cls('pm-page', fmt.border && 'framed'), style: { width: `${W}mm`, height: `${H}mm`, padding: `${fmt.mt}mm ${fmt.mr}mm ${fmt.mb}mm ${fmt.ml}mm` } },
         fmt.watermark ? h('div', { class: 'pm-wm' }, fmt.watermark) : null, h('div', { class: 'pm-run top' }), h('div', { class: 'pm-wide' }),
         h('div', { class: cls('pm-cols', fmt.cols === 2 && 'two', fmt.colLine && 'rule') }, Array.from({ length: fmt.cols }, () => h('div', { class: 'pm-col' }))), h('div', { class: 'pm-run bot' }));
-      const run = (sel, vals, line) => { const el = page.querySelector(sel); const has = vals.some((x) => x.trim()); el.hidden = !has; if (has) { el.classList.toggle('line', line); el.append(...vals.map(() => h('span', '\u00a0')));   // not empty: its height counts when the page is filled
+      const run = (sel, vals, line) => { const el = page.querySelector(sel); const has = vals.some((x) => x.trim()); el.hidden = !has; if (has) { el.classList.toggle('line', line); el.append(...vals.map((x) => h('span', fillTokens(x, p, 88, 99) || '\u00a0')));   // not empty: its height counts when the page is filled
         } };
-      run('.pm-run.top', fmt.hdr, fmt.hdrLine); run('.pm-run.bot', fmt.ftr, fmt.ftrLine);
+      run('.pm-run.top', fmt.hdr, fmt.hdrLine); run('.pm-run.bot', ftr, fmt.ftrLine);
       if (!pages.length && !fmt.hdrFirst) page.querySelector('.pm-run.top').hidden = true;
       pages.push(page); root.append(page); colNo = 0; col = page.querySelectorAll('.pm-col')[0];
     };
@@ -178,15 +190,17 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
       if (g.brk) { if (col.childElementCount || colNo || page.querySelector('.pm-wide').childElementCount) newPage(); sticky = []; continue; }
       if (g.wide) { page.querySelector('.pm-wide').append(...g.nodes); g.nodes.forEach((x) => onGroup?.(g, x)); continue; }
       onGroup?.(g, g.nodes[0]);
-      const fresh = () => col.childElementCount === sticky.length;
+      const used = col.childElementCount > sticky.length;   // something is already here
       const moveSticky = () => { const s = sticky; next(); col.append(...s); };
       col.append(...g.nodes);
       if (over()) {
         let placed = false;
         if (g.keep || g.stick || g.nodes.length < 3) {
-          if (!fresh()) { g.nodes.forEach((x) => x.remove()); moveSticky(); col.append(...g.nodes); placed = !over(); }
-          // A page that opens with the big heading has less room: try a full one.
-          if (!placed && pages.length === 1 && page.querySelector('.pm-wide').childElementCount && colNo === 0 && !fresh()) { g.nodes.forEach((x) => x.remove()); moveSticky(); col.append(...g.nodes); placed = !over(); }
+          // On page 1, under the heading and instructions, a long question starts at
+          // once; a short one that does not fit gets a full page.
+          const first = pages.length === 1 && colNo === 0 && ![...col.querySelectorAll('.q')].some((x) => !g.nodes.includes(x));
+          const tall = first && g.q && g.q.type !== 'mcq' && g.nodes.reduce((t, x) => t + x.offsetHeight, 0) > page.clientHeight * 0.45;
+          if (!tall && (used || (first && page.querySelector('.pm-wide').childElementCount))) { g.nodes.forEach((x) => x.remove()); moveSticky(); col.append(...g.nodes); placed = !over(); }
           if (!placed && g.q) long.push(g.n);
         }
         if (!placed) {
@@ -196,7 +210,7 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
             if (!over()) return;
             const prev = g.nodes[i - 1];
             // Do not leave a lone first line, or text apart from its first answer line.
-            const back = prev && prev.parentElement === col && (i === 1 || (x.classList.contains('pm-line') && prev.classList.contains('pm-p'))) && col.childElementCount > 2 ? [prev, x] : [x];
+            const back = prev && prev.parentElement === col && (i === 1 || x.classList.contains('pm-tot') || (/\bpm-(line|ans|room|fill)\b/.test(x.className) && prev.classList.contains('pm-p'))) && col.childElementCount > 2 ? [prev, x] : [x];
             if (col.childElementCount <= back.length) return;   // taller than a page: leave it
             back.forEach((b) => b.remove());
             if (i === 0 || back.length === 2 && i === 1) moveSticky(); else next();
@@ -209,7 +223,7 @@ export async function buildPages(paper, { part = 'paper', onGroup } = {}) {
     while (pages.length > 1 && !page.querySelector('.pm-b, .pm-head')) { pages.pop().remove(); page = pages[pages.length - 1]; }
     pages.forEach((pg, i) => {
       const put = (sel, vals) => pg.querySelectorAll(`${sel} span`).forEach((s, k) => { s.textContent = fillTokens(vals[k], p, i + 1, pages.length); });
-      put('.pm-run.top', fmt.hdr); put('.pm-run.bot', fmt.ftr);
+      put('.pm-run.top', fmt.hdr); put('.pm-run.bot', ftr);
     });
     return { el: root, count: pages.length, long };
   } finally { host.remove(); }

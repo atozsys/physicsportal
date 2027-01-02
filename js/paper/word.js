@@ -2,8 +2,8 @@
 // XML files. Maths becomes real Word equations, pictures are kept, and page
 // headers and footers use Word's own page numbers, so everything can be edited.
 import { imageUrl } from '../supa.js';
-import { FONTS, parts, writtenParts, partMarks, runs, numText, optText, markText, letterOnly, versioned, headFacts, schemeOf, total, FIELDS } from './model.js';
-import { optColumns, pageMm } from './pages.js';
+import { FONTS, parts, writtenParts, partMarks, runs, numText, optText, markText, letterOnly, versioned, headFacts, schemeOf, total, FIELDS, footer, about, printDate } from './model.js';
+import { optColumns, pageMm, longDots } from './pages.js';
 
 // ---------- Zip (stored, no compression) ------------------------------------
 const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xedb88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
@@ -165,17 +165,21 @@ export async function paperDocx(paper, { key = false } = {}) {
     const lv = b.lv || 0; const left = IN[lv]; const n = num ? run(num, { b: fmt.num === '1b' }) : '';
     if (b.t === 'fig') return (num ? para(n, { keep: true }) : '') + para(await (b.real ? pic(b.img, col, 660) : pic(b.img, col - left)), { left: b.real ? 0 : left, align: 'center', before: 60, after: 60, keep: !last });
     if (b.t === 'tbl') return (num ? para(n, { keep: true }) : '') + dataTable(b.rows, col - left, left);
-    if (b.t === 'space') return para('', { exact: mm(b.mm) });
+    if (b.t === 'space') return b.title ? para(run(b.title, { b: true }), { left, keep: true }) + para('', { exact: mm(b.mm) }) : para('', { exact: mm(b.mm), keep: true });
+    const mk = b.marks ? markText(fmt, b.marks) : '';
+    if (b.t === 'mark') return mk ? para(run(mk), { align: 'right', before: 20, after: 20 }) : '';
+    if (b.t === 'ans') return para(inline(longDots(b.s, fmt)) + (mk ? run(`  ${mk}`) : ''), { left, align: 'right', before: 60, after: 40 });
     if (b.t === 'lines') {
       const h = mm(fmt.lineMm);
       if (fmt.lines === 'box') return table([[para('', { exact: h * b.n })]], [col - left], { ind: left }) + para('', { exact: 80 });
-      return Array.from({ length: b.n }, () => para(lead ? run('\t') : '', { left, exact: h, tabs: lead ? [[col, 'right', lead]] : [] })).join('');
+      return Array.from({ length: b.n }, (_, i) => { const m = i === b.n - 1 ? mk : ''; return para((lead ? run(m ? '\t' : '\t\u00a0') : '') + (m ? run(`${lead ? '' : '\t'}\t${m}`.replace(/^\t\t/, '\t')) : ''), { left, exact: h, tabs: lead ? (m ? [[col - m.length * em * 0.55 - 60, 'left', lead], [col, 'right']] : [[col, 'right', lead]]) : [[col, 'right']] }); }).join('');
     }
     // Number, (a), (i) each at its own tab.
     const labs = b.labels || []; const first = num ? 0 : labs.length ? IN[labs[0][0] - 1] : left; const stops = [];
     let lead0 = n; let at = num ? 0 : first;
     labs.forEach(([l, t], i) => { const pos = IN[l - 1]; if (at !== pos || (num && i === 0)) { lead0 += run('\t'); stops.push([pos]); } lead0 += run(t); at = pos + 1; });
     if (num || labs.length) { lead0 += run('\t'); stops.push([left]); }
+    if (b.t === 'fill') { const end = mk ? col - mk.length * em * 0.55 - 60 : col - 1; return para(lead0 + inline(`${b.s.replace(/(?:\.{6,}|…{2,})\s*$/, '').trim()} `) + run('\t') + (mk ? run(`\t${mk}`) : ''), { left, hang: left - first, before: 60, after: 20, tabs: [...stops, [end, 'left', 'dot'], ...(mk ? [[col, 'right']] : [])] }); }
     return para(lead0 + inline(b.s) + (b.marks ? run(`\t${markText(fmt, b.marks)}`) : ''), { left, hang: left - first, before: 30, after: 30, keep: !last && !b.marks, tabs: [...stops, [col, 'right']] });
   }
   async function question(q, n) {
@@ -268,14 +272,14 @@ export async function paperDocx(paper, { key = false } = {}) {
   }
 
   // Running header and footer: {page} and {pages} are Word fields.
-  const plainTok = (s) => s.replace(/\{(\w+)\}/g, (m, k) => ({ title: info.title, school: fmt.school, subject: info.subject, class: info.cls, date: info.date, teacher: info.teacher, version: p.version, turn: '[Turn over' }[k] ?? m));
+  const plainTok = (s) => s.replace(/\{(\w+)\}/g, (m, k) => ({ title: info.title, school: fmt.school, subject: info.subject, class: info.cls, date: info.date, teacher: info.teacher, version: p.version, about: about(p), printed: printDate(), turn: '[Turn over' }[k] ?? m));
   const runLine = (vals, ln, side) => {
     if (!vals.some((v) => v.trim())) return '';
     const one = (v) => plainTok(v).split(/(\{pages?\})/).map((s) => (s === '{page}' ? field('PAGE') : s === '{pages}' ? field('NUMPAGES') : s ? run(s) : '')).join('');
     return para(`${one(vals[0])}${run('\t')}${one(vals[1])}${run('\t')}${one(vals[2])}`, { tabs: [[full / 2, 'center'], [full, 'right']], bdr: ln ? line(side, 6, '000000', 4) : '' });
   };
   const wm = fmt.watermark ? `<w:p><w:r><w:pict><v:shapetype id="_x0000_t136" coordsize="21600,21600" o:spt="136" adj="10800" path="m@7,l@8,m@5,21600l@6,21600e"><v:formulas><v:f eqn="sum #0 0 10800"/><v:f eqn="prod #0 2 1"/><v:f eqn="sum 21600 0 @1"/><v:f eqn="sum 0 0 @2"/><v:f eqn="sum 21600 0 @3"/><v:f eqn="if @0 @3 0"/><v:f eqn="if @0 21600 @1"/><v:f eqn="if @0 0 @2"/><v:f eqn="if @0 @4 21600"/></v:formulas><v:path textpathok="t"/><v:textpath on="t" fitshape="t"/></v:shapetype><v:shape id="wm1" o:spid="_x0000_s2049" type="#_x0000_t136" style="position:absolute;margin-left:0;margin-top:0;width:420pt;height:90pt;rotation:315;z-index:-251658752;mso-position-horizontal:center;mso-position-horizontal-relative:margin;mso-position-vertical:center;mso-position-vertical-relative:margin" fillcolor="#d9d9d9" stroked="f"><v:fill opacity=".5"/><v:textpath style="font-family:&quot;Arial&quot;;font-size:1pt" string="${x(fmt.watermark)}"/></v:shape></w:pict></w:r></w:p>` : '';
-  const hdr = wm + runLine(fmt.hdr, fmt.hdrLine, 'bottom'); const ftr = runLine(fmt.ftr, fmt.ftrLine, 'top');
+  const hdr = wm + runLine(fmt.hdr, fmt.hdrLine, 'bottom'); const ftr = runLine(footer(p), fmt.ftrLine, 'top');
   const sections = fmt.cols === 2 ? [{ body: head, cols: 1 }, { body: (key ? '' : instr) + body, cols: 2, noTitle: true }] : [{ body: head + (key ? '' : instr) + body, cols: 1 }];
   return pack({ sections, media, font: FONTS[fmt.font].word, pt: fmt.pt, lineH: Math.max(1, fmt.line - 0.15), page, margins: [fmt.mt, fmt.mr, fmt.mb, fmt.ml], hdr, ftr, firstHdr: fmt.hdrFirst || !fmt.hdr.some((v) => v.trim()) ? true : wm || para(''), border: fmt.border, colLine: fmt.colLine, title: info.title });
 }
