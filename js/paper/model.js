@@ -112,6 +112,7 @@ export function store(userId) {
     remove(id) { write('list', read('list', []).filter((x) => x.id !== id)); },
     draft: () => read('draft', null),
     saveDraft(p) { try { write('draft', p); } catch { /* the paper itself is still on screen */ } },
+    dropDraft() { localStorage.removeItem(key('draft')); },
     formats: () => read('formats', []),
     saveFormat(name, p) {
       const f = { name, fmt: p.fmt, info: { subject: p.info.subject, teacher: p.info.teacher, time: p.info.time, instr: p.info.instr, title: p.info.title } };
@@ -261,8 +262,13 @@ const COURSE = { '0625': 'IGCSE', 9702: 'A Level' };
 export function about(p) {
   const qs = questions(p); const uniq = (a) => [...new Set(a.filter(Boolean))];
   const course = uniq(qs.map((q) => COURSE[String(q.paper || '').slice(0, 4)] || (/^(P|IP)\d/.test(q.chapter_code || '') ? 'IGCSE' : /^(A|AP)\d/.test(q.chapter_code || '') ? 'A Level' : ''))).sort().reverse();
-  const nums = uniq(qs.filter((q) => q.chapter_code === 'IP1').map((q) => String(q.paper || '')[5])).sort();
-  const topics = uniq(qs.map((q) => (q.chapter_code === 'IP1' ? `Practical skills (Paper${nums.length > 1 ? 's' : ''} ${nums.join(' and ')})` : q.chapter_name)));
+  // Practical topics (SQL 0031) read "Electricity (practical)": the papers are named once, after the topics.
+  const prac = qs.filter((q) => /^(IP|AP)\d/.test(q.chapter_code || ''));
+  const nums = uniq(prac.map((q) => String(q.paper || '')[5])).sort();
+  const topics = uniq([...qs.filter((q) => !prac.includes(q)).map((q) => q.chapter_name),
+    ...prac.map((q) => (/^(IP1|AP1|AP2)$/.test(q.chapter_code) ? 'Practical skills' : String(q.chapter_name || '').replace(/ \(practical\)$/, '')))]);
+  if (prac.length && topics.length) topics[topics.length - 1] += nums.length ? ` (practical, Paper${nums.length > 1 ? 's' : ''} ${nums.join(' and ')})` : ' (practical)';
+  topics.forEach((t, i) => { topics[i] = t.replace('Practical skills (practical, ', 'Practical skills ('); });
   const list = topics.join(', '); const cls = p.info.cls.trim();
   return [cls, [cls ? '' : course.join(' and '), p.info.subject].filter(Boolean).join(' '), topics.length <= 3 && list.length <= 90 ? list : ''].filter(Boolean).join(' · ');
 }

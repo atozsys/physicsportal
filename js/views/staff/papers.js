@@ -3,7 +3,7 @@ import {
   h, clear, card, pageHead, modal, field, select, formData, toast, errorToast, confirmBox,
   levelLabel, levelOptions, debounce, badge, DIFFICULTY, add } from '../../ui.js';
 import { renderQuestion } from '../../render.js';
-import { loadLookups, questionEditor } from './questions.js';
+import { loadLookups, questionEditor, chapterLabel } from './questions.js';
 import { paperCode, linkButton, questionUrl } from '../../qlink.js';
 
 const SESSIONS = { 'Feb/Mar': 'fm', 'May/June': 'mj', 'Oct/Nov': 'on', School: 'sc' };   // name -> colour class (css/paper.css)
@@ -144,7 +144,7 @@ export default async function papers(root, { session, query }) {
           admin ? h('button', { class: 'btn', onclick: () => questionEditor(null, look, refill, p.id) }, '+ Add question to this paper') : null),
         h('p', { class: 'muted small' }, 'Address: ', h('a', { href: questionUrl(p.code), target: '_blank' }, questionUrl(p.code))),
         qs.length ? qs.map((qq) => h('div', { class: 'paper-q', 'data-q': qq.question_number },
-          h('div', { class: 'q-row-meta' }, badge(qq.chapter_code || '—'), qq.difficulty ? badge(DIFFICULTY[qq.difficulty]) : null, qq.is_active ? null : badge('Hidden', 'bad'), linkButton(p.code, qq.question_number),
+          h('div', { class: 'q-row-meta' }, badge(qq.chapter_code ? chapterLabel(look, qq.chapter_code) : '—'), qq.difficulty ? badge(DIFFICULTY[qq.difficulty]) : null, qq.is_active ? null : badge('Hidden', 'bad'), linkButton(p.code, qq.question_number),
             admin ? h('button', { class: 'btn ghost small', onclick: () => questionEditor(qq, look, refill) }, 'Edit') : null),
           renderQuestion(qq, { number: qq.question_number, showKey: true }))) : h('div', { class: 'empty' }, 'No questions in this paper yet.'));
       if (at) { body.querySelector(`[data-q="${CSS.escape(String(at))}"]`)?.scrollIntoView({ block: 'start' }); at = null; }

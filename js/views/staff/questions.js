@@ -17,6 +17,8 @@ export async function loadLookups() {
   return { chapters, papers };
 }
 
+export const chapterLabel = (look, code) => [code, look.chapters.find((c) => c.code === code)?.name].filter(Boolean).join(' ');
+
 const NO_SQL = /bulk_update_questions|question_tags|Could not find the function|schema cache/i;
 const sqlHint = (e) => (NO_SQL.test(e.message) ? new Error('Run SQL 0021 (supabase/migrations/0021_insights.sql) in Supabase to switch this on.') : e);
 
@@ -118,7 +120,7 @@ export function questionBrowser(look, opts = {}) {
       h('div', { class: 'q-row-main', onclick: () => opts.onOpen ? opts.onOpen(row, run) : null },
         h('div', { class: 'q-row-meta' },
           badge(KIND_LABEL[row.type], row.type === 'mcq' ? 'info' : 'warn'),
-          row.chapter_code ? badge(row.chapter_code) : null,
+          row.chapter_code ? badge(chapterLabel(look, row.chapter_code)) : null,
           row.difficulty ? badge(DIFFICULTY[row.difficulty]) : null,
           row.level ? badge(levelLabel(row.level)) : null,
           h('span', { class: 'muted small' }, row.source_ref || row.paper?.code || ''),
